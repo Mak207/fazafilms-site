@@ -7,7 +7,7 @@
   const KEY = 'publicist-corpus6-favorites-v1';
   let favorites;
   try { favorites = new Set(JSON.parse(localStorage.getItem(KEY) || '[]').map(Number)); } catch (_) { favorites = new Set(); }
-  const state = { apartments: [], sections: [], rooms: new Set(), onlyFavorites: false, limit: 12, selected: null, planMode: 'plan', mode: 'grid', sharedIds: null };
+  const state = { apartments: [], sections: [], rooms: new Set(), onlyFavorites: false, onlyDiscount: false, budgetMode: 'price', limit: 12, selected: null, planMode: 'plan', mode: 'grid', sharedIds: null };
   const heart = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20.8 4.6a5.4 5.4 0 0 0-7.6 0L12 5.8l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6L12 21l8.8-8.8a5.4 5.4 0 0 0 0-7.6Z"/></svg>';
   const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const roomName = a => a.rooms === 0 ? 'Студия' : `${a.rooms}-комнатная`;
@@ -19,6 +19,39 @@
 
   const inputValue = id => { const el = $(id); return el && el.value !== '' ? Number(el.value.replace(',', '.')) : null; };
   const announce = text => { const el = $('#live-status'); if (el) el.textContent = text; };
+  const paymentInputs = { paymentMax: '#payment-max', paymentDown: '#payment-down', paymentRate: '#payment-rate', paymentYears: '#payment-years' };
+  const paymentDefaults = { paymentMax: '', paymentDown: '2000000', paymentRate: '18', paymentYears: '20' };
+  function getPaymentScenario() {
+    const downPayment = inputValue('#payment-down'), annualRate = inputValue('#payment-rate'), years = inputValue('#payment-years'), maxMonthlyPayment = inputValue('#payment-max'), errors = {};
+    if (downPayment === null || !Number.isFinite(downPayment) || downPayment < 0) errors.paymentDown = 'Введите взнос не меньше нуля.';
+    if (annualRate === null || !Number.isFinite(annualRate) || annualRate < 0 || annualRate > 100) errors.paymentRate = 'Введите ставку от 0 до 100%.';
+    if (!Number.isInteger(years) || years < 1 || years > 40) errors.paymentYears = 'Введите целое число лет от 1 до 40.';
+    if (maxMonthlyPayment !== null && (!Number.isFinite(maxMonthlyPayment) || maxMonthlyPayment < 0)) errors.paymentMax = 'Введите платёж не меньше нуля или оставьте поле пустым.';
+    return { active: state.budgetMode === 'payment', valid: !Object.keys(errors).length, downPayment, annualRate, years, maxMonthlyPayment, errors };
+  }
+  function paymentForApartment(a, scenario = getPaymentScenario()) {
+    if (!scenario.valid) return NaN;
+    const price = Number(a.displayPrice ?? a.price);
+    if (!Number.isFinite(price) || price <= 0) return NaN;
+    const principal = Math.max(0, price - scenario.downPayment), months = scenario.years * 12, rate = scenario.annualRate / 1200;
+    return principal === 0 ? 0 : rate === 0 ? principal / months : principal * rate / -Math.expm1(-months * Math.log1p(rate));
+  }
+  function paymentMarkup(a) {
+    const scenario = getPaymentScenario();
+    if (!scenario.active || !scenario.valid) return '';
+    return `<span class="price-payment"><span>Расчётный платёж</span><strong>${money.format(paymentForApartment(a, scenario))} / мес.</strong></span>`;
+  }
+  function syncBudgetControls(scenario = getPaymentScenario()) {
+    const active = scenario.active;
+    $('#price-budget').hidden = active; $('#payment-budget').hidden = !active; $('#payment-scenario').hidden = !active;
+    ['#price-min', '#price-max'].forEach(id => { $(id).disabled = active; });
+    Object.entries(paymentInputs).forEach(([key, id]) => { $(id).disabled = !active; $(id).setAttribute('aria-invalid', String(active && !!scenario.errors[key])); });
+    $$('[data-budget-mode]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.budgetMode === state.budgetMode)));
+    $('#filter-discount').checked = state.onlyDiscount;
+    $('#discount-count').textContent = state.apartments.filter(hasDiscount).length;
+    $('#payment-error').hidden = !active || scenario.valid;
+    $('#payment-error').textContent = active ? Object.values(scenario.errors).join(' ') : '';
+  }
   function syncFavoriteButtons() {
     $$('[data-favorite]').forEach(button => {
       const id = Number(button.dataset.favorite), active = favorites.has(id);
@@ -42,8 +75,13 @@
   const SEARCH_KEY = 'publicist-corpus6-saved-search-v1';
   function searchParamsFromState() {
     const params = new URLSearchParams(location.search);
-    [...Object.keys(queryInputs), 'rooms', 'sort', 'mode', 'favorites', 'ids'].forEach(key => params.delete(key));
-    Object.entries(queryInputs).forEach(([key, selector]) => { const value = $(selector)?.value; if(value)params.set(key,value); });
+    [...Object.keys(queryInputs), ...Object.keys(paymentInputs), 'rooms', 'sort', 'mode', 'favorites', 'ids', 'discount', 'budget'].forEach(key => params.delete(key));
+    Object.entries(queryInputs).forEach(([key, selector]) => { if(state.budgetMode==='payment' && ['priceMin','priceMax'].includes(key))return;const value = $(selector)?.value; if(value)params.set(key,value); });
+    if(state.onlyDiscount)params.set('discount','1');
+    if(state.budgetMode==='payment'){
+      params.set('budget','payment');
+      Object.entries(paymentInputs).forEach(([key,selector])=>{const value=$(selector).value;if(key!=='paymentMax'||value!=='')params.set(key,value);});
+    }
     if(state.sharedIds)params.set('ids',[...state.sharedIds].sort((a,b)=>a-b).join(','));
     if(state.rooms.size)params.set('rooms',[...state.rooms].sort().join(','));
     if(state.onlyFavorites)params.set('favorites','1');
@@ -60,6 +98,9 @@
   function readURL() {
     const params=new URLSearchParams(location.search);
     Object.entries(queryInputs).forEach(([key,selector])=>{const el=$(selector);if(el){const value=params.get(key)||'';el.value=el.type==='number'?value.replace(',','.'):value;}});
+    Object.entries(paymentInputs).forEach(([key,selector])=>{const value=params.has(key)?params.get(key):paymentDefaults[key];$(selector).value=value.replace(',','.');});
+    state.budgetMode=params.get('budget')==='payment'?'payment':'price';
+    state.onlyDiscount=params.get('discount')==='1';
     state.rooms=new Set((params.get('rooms')||'').split(',').filter(Boolean).map(Number).filter(x=>[0,1,2,3].includes(x)));
     state.onlyFavorites=params.get('favorites')==='1';
     state.sharedIds=params.has('ids')?new Set((params.get('ids')||'').split(',').map(Number).filter(id=>state.apartments.some(a=>a.id===id))):null;
@@ -76,12 +117,15 @@
     try{const item=JSON.parse(localStorage.getItem(SEARCH_KEY)||'null');if(!item)return;history.pushState(null,'',location.pathname+(item.query?'?'+item.query:'')+'#apartments');readURL();render({urlMode:'none'});$('#search-status').textContent='Сохранённый поиск восстановлен.';announce('Сохранённый поиск восстановлен');}catch(_){$('#search-status').textContent='Сохранённый поиск недоступен.';}
   }
   function renderChess(apartments) {
+    const payment = getPaymentScenario();
     return [...new Set(apartments.map(a=>a.entrance))].sort((a,b)=>a-b).map(entrance=>{
       const group=apartments.filter(a=>a.entrance===entrance),floors=[...new Set(group.map(a=>a.floor))].sort((a,b)=>b-a);
-      return `<section class="chess-building"><h3>Подъезд ${entrance}<span>${group.length} в подборке</span></h3>${floors.map(floor=>`<div class="chess-floor"><span class="chess-floor-label">${floor}<small>этаж</small></span><div class="chess-flats">${group.filter(a=>a.floor===floor).sort((a,b)=>a.number-b.number).map(a=>`<a class="chess-flat ${favorites.has(a.id)?'is-saved':''}" href="#flat${a.id}" data-flat-id="${a.id}" title="${escape(roomName(a))}, №${a.number}, ${money.format(a.price)}"><span>№ ${a.number}</span><strong>${number.format(a.area)} м²</strong><small>${escape(roomName(a))}</small></a>`).join('')}</div></div>`).join('')}</section>`;
+      return `<section class="chess-building"><h3>Подъезд ${entrance}<span>${group.length} в подборке</span></h3>${floors.map(floor=>`<div class="chess-floor"><span class="chess-floor-label">${floor}<small>этаж</small></span><div class="chess-flats">${group.filter(a=>a.floor===floor).sort((a,b)=>a.number-b.number).map(a=>`<a class="chess-flat ${favorites.has(a.id)?'is-saved':''}" href="#flat${a.id}" data-flat-id="${a.id}" title="${escape(roomName(a))}, №${a.number}, ${money.format(a.price)}"><span>№ ${a.number}</span><strong>${number.format(a.area)} м²</strong><small>${escape(roomName(a))}</small>${payment.active && payment.valid ? `<small class="chess-payment">${money.format(paymentForApartment(a,payment))} / мес.</small>` : ''}</a>`).join('')}</div></div>`).join('')}</section>`;
     }).join('');
   }
   function filteredApartments() {
+    const payment = getPaymentScenario();
+    if (payment.active && !payment.valid) return [];
     const entrance = inputValue('#filter-entrance');
     const floorMin = inputValue('#floor-min'), floorMax = inputValue('#floor-max');
     const areaMin = inputValue('#area-min'), areaMax = inputValue('#area-max');
@@ -93,7 +137,9 @@
       (floorMin === null || a.floor >= floorMin) && (floorMax === null || a.floor <= floorMax) &&
       (areaMin === null || a.area >= areaMin) && (areaMax === null || a.area <= areaMax) &&
       (kitchenMin === null || a.kitchenArea >= kitchenMin) && (kitchenMax === null || a.kitchenArea <= kitchenMax) &&
-      (priceMin === null || a.price >= priceMin * 1000000) && (priceMax === null || a.price <= priceMax * 1000000) &&
+      (payment.active ? (payment.maxMonthlyPayment === null || paymentForApartment(a, payment) <= payment.maxMonthlyPayment) :
+        (priceMin === null || a.price >= priceMin * 1000000) && (priceMax === null || a.price <= priceMax * 1000000)) &&
+      (!state.onlyDiscount || hasDiscount(a)) &&
       (!state.onlyFavorites || favorites.has(a.id)) && (!state.sharedIds || state.sharedIds.has(a.id)) &&
       (!finish || a.finish===finish) && (!view || a.view.split(',').map(s=>s.trim()).includes(view)) &&
       (!orientation || a.windowOrientation.split(',').map(s=>s.trim()).includes(orientation))
@@ -103,6 +149,7 @@
     return selected.sort(sorters[sorting]);
   }
   function render(options = {}) {
+    const payment = getPaymentScenario(); syncBudgetControls(payment);
     const all = filteredApartments(), visible = all.slice(0, state.limit), grid = $('#apartment-grid');
     grid.dataset.viewMode=state.mode;
     grid.innerHTML = state.mode==='chess' ? renderChess(all) : visible.map(a => `<article class="apartment-card" data-flat-id="${a.id}">
@@ -111,11 +158,14 @@
         <div class="plan-thumbnail"><img src="${escape(a.thumbAsset)}" alt="Планировка квартиры №${a.number}" loading="lazy" decoding="async" width="680" height="680"></div>
         <div class="card-data"><h3>${number.format(a.area)} <span>м²</span></h3><span class="apartment-number">№ ${a.number}</span></div>
         <p class="apartment-meta">Корпус 6 <span>·</span> Подъезд ${a.entrance} <span>·</span> Этаж ${a.floor}</p>
-        <p class="apartment-price">${priceMarkup(a)}</p><span class="card-link">Смотреть планировку</span>
+        <p class="apartment-price">${priceMarkup(a)}${paymentMarkup(a)}</p><span class="card-link">Смотреть планировку</span>
       </a></article>`).join('');
-    $('#results-count').textContent = all.length;
-    $('#results-label').textContent = state.onlyFavorites ? 'в избранном по вашим параметрам' : 'квартир по вашим параметрам';
+    const invalidPayment = payment.active && !payment.valid;
+    $('#results-count').textContent = invalidPayment ? '—' : all.length;
+    $('#results-label').textContent = invalidPayment ? 'проверьте условия расчёта' : state.onlyFavorites ? 'в избранном по вашим параметрам' : 'квартир по вашим параметрам';
     $('#empty-state').hidden = all.length !== 0;
+    $('#empty-state h3').textContent = invalidPayment ? 'Проверьте условия расчёта' : 'Попробуем другие параметры?';
+    $('#empty-state p').textContent = invalidPayment ? 'Исправьте выделенные поля взноса, ставки, срока или платежа — после этого появятся подходящие квартиры.' : 'В этой подборке нет подходящих вариантов. Измените фильтры или вернитесь ко всему каталогу.';
     $('#show-more').hidden = state.mode==='chess' || visible.length >= all.length;
     $('#show-more').textContent = `Показать ещё ${Math.min(12, Math.max(0, all.length - visible.length))}`;
     $('#shown-count').textContent = all.length ? `Показано ${state.mode==='chess'?all.length:visible.length} из ${all.length}` : '';
@@ -131,8 +181,10 @@
     window.dispatchEvent(new CustomEvent('k6:render',{detail:{apartments:all}}));
   }
   function resetFilters() {
-    state.rooms.clear(); state.onlyFavorites = false; state.limit = 12; state.sharedIds=null;
+    state.rooms.clear(); state.onlyFavorites = false; state.onlyDiscount = false; state.budgetMode = 'price'; state.limit = 12; state.sharedIds=null;
     $$('#filter-form input').forEach(el => { el.value = ''; });
+    Object.entries(paymentInputs).forEach(([key,selector])=>{$(selector).value=paymentDefaults[key];});
+    $('#filter-discount').checked=false;
     ['#filter-entrance','#filter-finish','#filter-view','#filter-orientation'].forEach(id=>$(id).value='');
     render({urlMode:'push'}); announce('Фильтры сброшены');
   }
@@ -171,7 +223,7 @@
     if(location.hash!==`#flat${id}`)history.pushState(null,'',location.pathname+location.search+`#flat${id}`);
     $('#flat-title').textContent=`${roomName(a)} · ${number.format(a.area)} м²`;
     $('#flat-subtitle').textContent=`Квартира №${a.number} · Корпус 6`;
-    $('#detail-price').innerHTML=priceMarkup(a);
+    $('#detail-price').innerHTML=priceMarkup(a)+paymentMarkup(a);
     $('#flat-facts').innerHTML=[['Подъезд',a.entrance],['Этаж',a.floor],['Площадь',`${number.format(a.area)} м²`],['Площадь кухни',`${number.format(a.kitchenArea)} м²`],['Потолки',`${number.format(a.ceilingHeight)} м`],['Отделка',a.finish],['Окна',a.view.replaceAll(',',', ')]].map(([key,value])=>`<div><dt>${escape(key)}</dt><dd>${escape(value)}</dd></div>`).join('');
     $('#official-flat').href=a.sourceURL;
     const favorite=$('#detail-favorite');favorite.dataset.favorite=String(a.id);favorite.innerHTML=heart+'<span>В избранное</span>';
@@ -212,6 +264,7 @@
   }
   function bindEvents() {
     document.addEventListener('click',event=>{
+      const budgetButton=event.target.closest('button[data-budget-mode]');if(budgetButton){state.budgetMode=budgetButton.dataset.budgetMode==='payment'?'payment':'price';state.limit=12;render({urlMode:'push'});return;}
       const favorite=event.target.closest('[data-favorite]');if(favorite){event.preventDefault();toggleFavorite(Number(favorite.dataset.favorite));return;}
       const room=event.target.closest('[data-room]');if(room){const key=room.dataset.room;if(key==='all')state.rooms.clear();else {const value=Number(key);if(state.rooms.has(value))state.rooms.delete(value);else state.rooms.add(value);}state.limit=12;render({urlMode:'push'});return;}
       const modeButton=event.target.closest('button[data-view-mode]');if(modeButton){state.mode=modeButton.dataset.viewMode;state.limit=12;render({urlMode:'push'});return;}
@@ -220,9 +273,9 @@
       const imageButton=event.target.closest('[data-lightbox]');if(imageButton){$('#lightbox-image').src=imageButton.dataset.lightbox;$('#lightbox-image').alt=imageButton.dataset.caption;$('#lightbox-caption').textContent=imageButton.dataset.caption;$('#image-dialog').showModal();document.body.classList.add('dialog-open');}
     });
     $('#filter-form').addEventListener('submit',event=>event.preventDefault());
-    let timer;$('#filter-form').addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(()=>{state.limit=12;render();},100);});
+    let timer;$('#filter-form').addEventListener('input',event=>{if(event.target.type==='checkbox')return;clearTimeout(timer);timer=setTimeout(()=>{state.limit=12;render();},100);});
     $('#sort-order').addEventListener('change',()=>{state.limit=12;render({urlMode:'push'});});
-    $('#filter-form').addEventListener('change',event=>{if(event.target.tagName==='SELECT'){state.limit=12;render({urlMode:'push'});}});
+    $('#filter-form').addEventListener('change',event=>{if(event.target.id==='filter-discount'){state.onlyDiscount=event.target.checked;state.limit=12;render({urlMode:'push'});}else if(event.target.tagName==='SELECT'){state.limit=12;render({urlMode:'push'});}});
     $('#save-search').addEventListener('click',saveSearch);$('#load-search').addEventListener('click',loadSearch);
     try{$('#load-search').disabled=!localStorage.getItem(SEARCH_KEY);}catch(_){}
     $$('[data-reset-filters]').forEach(button=>button.addEventListener('click',resetFilters));
@@ -253,6 +306,6 @@
       $('#catalogue-loading').innerHTML='Не удалось загрузить каталог. <a href="https://publicist.ru/apartments" target="_blank" rel="noopener noreferrer">Открыть квартиры на сайте DOGMA</a>.';
     }
   }
-  window.PublicistK6={state,get favorites(){return favorites;},filteredApartments,render,openFlat,closeFlat,announce,money,number,roomName,escape,toggleFavorite,apartments:()=>state.apartments};
+  window.PublicistK6={state,get favorites(){return favorites;},filteredApartments,render,openFlat,closeFlat,announce,money,number,roomName,escape,toggleFavorite,getPaymentScenario,paymentForApartment,updateURL,apartments:()=>state.apartments};
   init();
 })();
