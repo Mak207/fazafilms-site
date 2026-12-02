@@ -185,7 +185,12 @@
   }
 
   function mortgageValues(a) {
-    if (!mortgageState.has(a.id)) mortgageState.set(a.id, { downPayment: String(Math.round(priceOf(a) * 0.3)), annualRate: '18', years: '20', touched: false });
+    const shared = api.getPaymentScenario?.();
+    const sharedKey = shared?.active && shared.valid ? JSON.stringify([shared.downPayment, shared.annualRate, shared.years]) : null;
+    const previous = mortgageState.get(a.id);
+    if (sharedKey && (!previous || previous.sharedKey !== sharedKey)) {
+      mortgageState.set(a.id, { downPayment: String(Math.min(priceOf(a), shared.downPayment)), annualRate: String(shared.annualRate), years: String(shared.years), touched: false, sharedKey });
+    } else if (!previous) mortgageState.set(a.id, { downPayment: String(Math.round(priceOf(a) * 0.3)), annualRate: '18', years: '20', touched: false, sharedKey: null });
     return mortgageState.get(a.id);
   }
 
@@ -202,7 +207,7 @@
       ['annualRate', 'Годовая ставка, %', '0', '100', '0.1'],
       ['years', 'Срок, лет', '1', '40', '1']
     ];
-    return `<details class="k6-mortgage"><summary>Рассчитать платёж<span aria-hidden="true">＋</span></summary><div class="k6-mortgage-inner"><p class="k6-small">Ваш сценарий для квартиры №${a.number}. Измените ставку, взнос и срок.</p><div class="k6-mortgage-fields">${fields.map(([key, label, min, max, step]) => `<label class="k6-field" for="k6-m-${key}"><span>${label}</span><input id="k6-m-${key}" data-k6-mortgage="${key}" type="number" inputmode="decimal" min="${min}" max="${max}" step="${step}" value="${escape(values[key])}" aria-describedby="k6-m-${key}-error"><small id="k6-m-${key}-error" class="k6-field-error" hidden></small></label>`).join('')}</div><div class="k6-down-presets" role="group" aria-label="Варианты первоначального взноса"><span>Взнос</span>${[20, 30, 50].map(percent => `<button type="button" data-k6-action="mortgage-percent" data-k6-percent="${percent}">${percent}%</button>`).join('')}</div><div id="k6-mortgage-result" aria-live="polite" aria-atomic="true"></div><p class="k6-small k6-mortgage-note">Расчёт с постоянной ставкой и равными ежемесячными платежами. Страхование и комиссии не учтены. Сценарий не является предложением банка.</p></div></details>`;
+    return `<details class="k6-mortgage"><summary>Рассчитать платёж<span aria-hidden="true">＋</span></summary><div class="k6-mortgage-inner"><p class="k6-small">${api.getPaymentScenario?.().active && api.getPaymentScenario().valid ? `Условия из подбора для квартиры №${a.number}. Можно уточнить расчёт для этой квартиры.` : `Ваш сценарий для квартиры №${a.number}. Измените ставку, взнос и срок.`}</p><div class="k6-mortgage-fields">${fields.map(([key, label, min, max, step]) => `<label class="k6-field" for="k6-m-${key}"><span>${label}</span><input id="k6-m-${key}" data-k6-mortgage="${key}" type="number" inputmode="decimal" min="${min}" max="${max}" step="${step}" value="${escape(values[key])}" aria-describedby="k6-m-${key}-error"><small id="k6-m-${key}-error" class="k6-field-error" hidden></small></label>`).join('')}</div><div class="k6-down-presets" role="group" aria-label="Варианты первоначального взноса"><span>Взнос</span>${[20, 30, 50].map(percent => `<button type="button" data-k6-action="mortgage-percent" data-k6-percent="${percent}">${percent}%</button>`).join('')}</div><div id="k6-mortgage-result" aria-live="polite" aria-atomic="true"></div><p class="k6-small k6-mortgage-note">Расчёт с постоянной ставкой и равными ежемесячными платежами. Страхование и комиссии не учтены. Сценарий не является предложением банка.</p></div></details>`;
   }
 
   function updateMortgage(a) {
@@ -232,6 +237,7 @@
   }
 
   function linkForFlat(a) {
+    api.updateURL?.();
     const url = new URL(location.href);
     url.searchParams.delete('k6_compare');
     url.hash = `flat${a.id}`;
@@ -239,12 +245,14 @@
   }
 
   function linkForComparison() {
+    api.updateURL?.();
     const url = new URL(location.href);
     url.searchParams.set('k6_compare', [...compare].join(',')); url.hash = 'comparison';
     return url.href;
   }
 
   function linkForSearch() {
+    api.updateURL?.();
     const url = new URL(location.href);
     url.searchParams.delete('k6_compare'); url.hash = 'apartments';
     if (api.state.onlyFavorites) {
