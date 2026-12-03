@@ -9,7 +9,7 @@ if (!document.getElementById('k6-concierge-launcher')) {
   let guestToken='',sessionExpiresAt=0;
   const guestHeaders=()=>guestToken?{Authorization:'Bearer '+guestToken}:{};
   const el = (tag, cls, text) => {const node=document.createElement(tag); if(cls)node.className=cls; if(text!==undefined)node.textContent=text; return node;};
-  const link=document.createElement('link');link.rel='stylesheet';link.href=ASSETS+'widget.css?v=20261203-40a';document.head.append(link);
+  const link=document.createElement('link');link.rel='stylesheet';link.href=ASSETS+'widget.css?v=20261203-40c';document.head.append(link);
   const spacer=el('div','tc-dock-spacer');spacer.setAttribute('aria-hidden','true');document.body.prepend(spacer);
   const dock=el('div','tc-dock');dock.id='k6-concierge';
   const launcher=el('button','tc-launcher');launcher.id='k6-concierge-launcher';launcher.type='button';launcher.setAttribute('aria-label','Консьерж корпуса 6: задать вопрос голосом');launcher.setAttribute('aria-describedby','k6-concierge-status');
