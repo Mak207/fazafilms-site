@@ -1,0 +1,47 @@
+.fc-dock,.fc-dock *{box-sizing:border-box}.fc-dock{position:fixed;top:max(9px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:10000;display:flex;flex-direction:column;align-items:center;width:280px;max-width:calc(100vw - 24px);font-family:Arial,Helvetica,sans-serif;line-height:1.4;text-align:center;pointer-events:none;color:#214d39}
+.fc-dock-spacer{display:block;height:calc(140px + env(safe-area-inset-top,0px));flex:0 0 auto;pointer-events:none}
+.fc-launcher{--fc-flow-speed:7s;--fc-light-speed:8.5s;pointer-events:auto;position:relative;display:grid;place-items:center;width:70px;height:70px;padding:4px;border:0;border-radius:50%;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent;isolation:isolate}
+.fc-launcher:before{content:'';position:absolute;inset:1px;border-radius:50%;background:conic-gradient(from 25deg,#34e8ff99,#6570ffcc,#cb55ffd9,#ff56b8bf,#ffb84abf,#a4f56b99,#34e8ff99);filter:blur(7px);opacity:.68;animation:fc-halo-glow 6s ease-in-out infinite;z-index:-1}
+.fc-launcher:focus-visible{outline:3px solid #7753ec;outline-offset:5px}.fc-launcher:hover .fc-orb{filter:brightness(1.12)}
+.fc-orb{display:block;position:relative;width:60px;height:60px;border-radius:50%;overflow:hidden;isolation:isolate;background:radial-gradient(circle at 30% 23%,#c9ffff 0%,#39d8ef 20%,#6851e8 51%,#26164d 84%);box-shadow:inset -7px -9px 13px #16073d9e,inset 2px 2px 6px #f4ffffb8,0 0 0 1px #e0dcffcf,0 0 17px #8461ff59,0 5px 15px #15133d45;animation:fc-orb-breathe 5s ease-in-out infinite}
+.fc-orb-flow{position:absolute;inset:-36%;border-radius:42%;background:conic-gradient(from 15deg,#2cdeff 0deg,#5369ff 45deg,#a950ff 90deg,#ff4db9 135deg,#ff7150 180deg,#ffc94f 222deg,#b1f44e 262deg,#35efb0 310deg,#2cdeff 360deg);filter:blur(4px) saturate(1.15);mix-blend-mode:normal;opacity:.94;animation:fc-surface-flow var(--fc-flow-speed) linear infinite}
+.fc-orb-light{position:absolute;inset:-12%;border-radius:50%;background:radial-gradient(ellipse at 27% 28%,#f2ffffcf 0%,#92edff80 12%,transparent 32%),radial-gradient(ellipse at 75% 70%,#ff7bdfb3 0%,transparent 35%),radial-gradient(ellipse at 31% 83%,#ffdf7380 0%,transparent 31%);mix-blend-mode:screen;filter:blur(2px);opacity:.72;animation:fc-light-flow var(--fc-light-speed) ease-in-out infinite}
+.fc-orb-core{position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse at 30% 18%,#f3ffffb3 0%,transparent 25%),radial-gradient(ellipse at 65% 78%,transparent 20%,#180a4166 72%);box-shadow:inset -5px -7px 10px #1a084578,inset 1px 2px 3px #f9f1ff80;pointer-events:none}
+.fc-orb:after{content:'';position:absolute;inset:6px 7px 13px;border:1px solid #f3d9ff9c;border-bottom-color:transparent;border-left-color:transparent;border-radius:50%;transform:rotate(-25deg);pointer-events:none}
+.fc-launcher[data-state=listening]{--fc-flow-speed:3.7s;--fc-light-speed:4.7s}.fc-launcher[data-state=listening]:before{opacity:.96;background:conic-gradient(#35e5ffcc,#6f75ffeb,#cd65fff0,#ff63becf,#ffd16bd9,#79f6a4bf,#35e5ffcc)}.fc-launcher[data-state=listening] .fc-orb{box-shadow:inset -6px -8px 12px #18083d85,inset 2px 2px 6px #efffffc2,0 0 0 2px #aeeaffb3,0 0 20px #8f68ff99,0 0 29px #ff5ac04d;animation-duration:2.6s}
+.fc-launcher[data-state=speaking],.fc-launcher[data-state=greeting]{--fc-flow-speed:2.9s;--fc-light-speed:3.8s}.fc-launcher[data-state=speaking] .fc-orb-light,.fc-launcher[data-state=greeting] .fc-orb-light{opacity:.95}.fc-launcher[data-state=speaking] .fc-orb,.fc-launcher[data-state=greeting] .fc-orb{animation-duration:2s}.fc-launcher[data-state=searching],.fc-launcher[data-state=transcribing]{--fc-flow-speed:4.5s}
+.fc-launcher-hint{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;max-width:100%;margin-top:5px;padding:3px 9px;border-radius:14px;background:#fffdf5ed;box-shadow:0 2px 10px #163a3112;font-size:11px;line-height:1.4;letter-spacing:.1px;font-weight:400;pointer-events:none}
+.fc-dock .fc-email{display:flex;align-items:center;gap:4px;width:340px;max-width:calc(100vw - 24px);margin:7px 0 0;padding:4px;border:1px solid #d5dece;border-radius:24px;background:#fffdf5;box-shadow:0 4px 16px #082c2529;pointer-events:auto}
+.fc-dock .fc-email-input{display:block;flex:1 1 auto;min-width:0;width:0;height:34px;margin:0;padding:5px 7px;border:0;border-radius:16px;background:transparent;color:#173e30;font:400 16px/1.3 Arial,Helvetica,sans-serif;box-shadow:none;outline-offset:1px}
+.fc-dock .fc-email-input::placeholder{color:#697a6e;font-size:12px}.fc-dock .fc-email-input:focus-visible{outline:2px solid #b68b3d}.fc-dock .fc-email-input[readonly]{color:#697a6e}
+.fc-dock .fc-email-submit{flex:0 0 auto;min-height:34px;margin:0;padding:6px 11px;border:0;border-radius:17px;background:#1a4937;color:#fffdf5;font:600 12px/1.3 Arial,Helvetica,sans-serif;cursor:pointer;white-space:nowrap}.fc-dock .fc-email-submit:disabled{opacity:.65;cursor:wait}
+.fc-dock .fc-email-cancel{flex:0 0 28px;width:28px;height:34px;margin:0;padding:0;border:0;border-radius:17px;background:transparent;color:#496452;font:400 22px/1 Arial,Helvetica,sans-serif;cursor:pointer}.fc-dock .fc-email-submit:focus-visible,.fc-dock .fc-email-cancel:focus-visible,.fc-dock .fc-report-link:focus-visible{outline:2px solid #b68b3d;outline-offset:2px}
+.fc-dock .fc-email-feedback{max-width:340px;margin:4px 0 0;padding:3px 8px;border-radius:10px;background:#fffdf5f2;color:#43594c;font:400 11px/1.4 Arial,Helvetica,sans-serif;overflow-wrap:anywhere;pointer-events:auto}.fc-dock .fc-report-link{display:block;margin-top:6px;padding:5px 13px;border:1px solid #c7d4c3;border-radius:18px;background:#fffdf5;color:#1a4937;font:600 12px/1.4 Arial,Helvetica,sans-serif;text-decoration:underline;pointer-events:auto}
+.fc-dock [hidden]{display:none!important}.fc-launcher[data-state=awaiting_email]{--fc-flow-speed:9s;--fc-light-speed:11s}.fc-launcher[data-state=submitting]{--fc-flow-speed:4.5s}
+@keyframes fc-surface-flow{0%{transform:rotate(0deg) scale(1.02)}50%{transform:rotate(180deg) scale(1.12)}100%{transform:rotate(360deg) scale(1.02)}}
+@keyframes fc-light-flow{0%,100%{transform:translate(-5%,3%) rotate(-24deg)}45%{transform:translate(7%,-5%) rotate(42deg)}75%{transform:translate(3%,6%) rotate(95deg)}}
+@keyframes fc-orb-breathe{0%,100%{transform:scale(.97)}50%{transform:scale(1.035)}}@keyframes fc-halo-glow{0%,100%{opacity:.45}50%{opacity:.85}}
+@keyframes fc-calm-colour{0%,100%{opacity:.4}50%{opacity:.9}}
+@media(max-width:600px){.fc-dock{top:max(7px,env(safe-area-inset-top));width:250px}.fc-dock-spacer{height:calc(126px + env(safe-area-inset-top,0px))}.fc-launcher{width:62px;height:62px}.fc-orb{width:54px;height:54px}.fc-launcher-hint{font-size:10.5px;margin-top:4px}}
+@media(prefers-reduced-motion:reduce){.fc-orb,.fc-launcher:before{animation:none!important;transform:none!important}.fc-orb-flow{animation:fc-calm-colour 10s ease-in-out -2.7s infinite!important;transform:none!important}.fc-orb-light{animation:fc-calm-colour 12s ease-in-out -6s infinite reverse!important;transform:none!important}.fc-orb:after{transform:none!important}.fc-launcher:hover .fc-orb{filter:none}}
+/* Reserve the same compact upper dock while preserving FAZA's native sticky menu. */
+body.faza-concierge-mounted>.fc-dock-spacer{height:var(--faza-concierge-space,118px)}
+body.faza-concierge-mounted>.fc-dock-spacer::before{content:'';position:fixed;top:0;left:0;right:0;height:var(--faza-concierge-space,118px);background:var(--bg,#0b0b0d);z-index:49;pointer-events:none}
+body.faza-concierge-mounted>.nav{top:var(--faza-concierge-space,118px)}
+body.faza-concierge-mounted>section[id]{scroll-margin-top:calc(var(--faza-concierge-space,118px) + 100px)}
+/* The existing narrow header overflowed by 3px at 390px before the concierge.
+   Keep every native control visible and keep the language labels on one line. */
+@media(max-width:420px){
+ body.faza-concierge-mounted>.nav{gap:8px}
+ body.faza-concierge-mounted>.nav .nav__actions{gap:8px}
+ body.faza-concierge-mounted>.nav .lang-switch{gap:4px;flex-shrink:0}
+ body.faza-concierge-mounted>.nav .lang-switch a{padding-inline:7px;white-space:nowrap}
+ body.faza-concierge-mounted>.nav .nav__workplace{padding-inline:11px}
+ body.faza-concierge-mounted>.nav .nav__logo,body.faza-concierge-mounted>.nav .nav__burger{flex-shrink:0}
+}
+@media(max-width:380px){
+ body.faza-concierge-mounted>.nav{flex-wrap:wrap}
+ body.faza-concierge-mounted>.nav .nav__logo{order:0}
+ body.faza-concierge-mounted>.nav .nav__burger{order:1;margin-left:auto}
+ body.faza-concierge-mounted>.nav .nav__actions{order:2;flex-basis:100%;margin-left:0;justify-content:space-between}
+}
