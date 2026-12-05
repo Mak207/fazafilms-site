@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0b0d">
+  <title>ТАИФ-НК — интерактивная модель и фильм · ФАЗА</title>
+  <meta name="description" content="Инициативная концепция ФАЗА: интерактивная модель ТАИФ-НК и фильм о пути нефти внутри завода. Проектная страница.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="canonical" href="https://fazafilms.ru/projects/taif-nk/">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:title" content="ТАИФ-НК · Интерактивная модель и фильм">
+  <meta property="og:description" content="Путь нефти внутри завода. Инициативная концепция ФАЗА, рабочая версия.">
+  <meta property="og:url" content="https://fazafilms.ru/projects/taif-nk/">
+  <meta property="og:image" content="https://fazafilms.ru/projects/taif-nk/media/hero.webp">
+  <meta property="og:image:alt" content="Трёхмерная реконструкция оборудования ТАИФ-НК">
+  <link rel="stylesheet" href="./fonts/fonts.css">
+  <link rel="preload" as="image" href="./media/hero.webp" fetchpriority="high">
+  <link rel="stylesheet" href="./site.css?v=1">
+  <script src="./site.js?v=1" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#model">Перейти к модели</a>
+  <header class="site-header">
+    <a class="wordmark" href="/" aria-label="ФАЗА — главная">ФАЗА<span>.</span></a>
+    <span class="header-label">Проектная страница</span>
+    <nav class="project-nav" aria-label="Разделы проекта">
+      <a href="#model" data-start-model>Модель</a>
+      <a href="#film">Фильм</a>
+      <a href="#project">О проекте</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="project-title">
+      <div class="hero-art" aria-hidden="true">
+        <img src="./media/hero.webp" width="1920" height="1080" alt="" fetchpriority="high">
+      </div>
+      <div class="hero-content page-width">
+        <p class="eyebrow">Интерактивная модель и фильм</p>
+        <h1 id="project-title">ТАИФ-НК<span class="title-dot">.</span></h1>
+        <p class="hero-theme">Путь нефти<br>внутри завода</p>
+        <p class="hero-intro">От общей картины производства<br class="desktop-break"> к устройству отдельных установок.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#model" data-start-model>
+            Исследовать модель
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a class="button button-outline" href="#film">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 10 7-10 7z"/></svg>
+            Смотреть фрагмент
+          </a>
+        </div>
+        <p class="project-status"><span aria-hidden="true"></span>Инициативная концепция ФАЗА · Рабочая версия</p>
+      </div>
+      <div class="hero-bottom page-width" aria-hidden="true">
+        <span>ТАИФ-НК / Нижнекамск</span>
+        <span>Общая модель. Два способа исследовать.</span>
+      </div>
+    </section>
+
+    <section class="model-section page-width" id="model" aria-labelledby="model-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow"><span class="section-number">01</span> Интерактив</p>
+          <h2 id="model-title">Исследуйте площадку</h2>
+        </div>
+        <p class="section-description">Выбирайте ракурс, приближайте оборудование и открывайте источники прямо в модели.</p>
+      </div>
+      <div class="viewer-shell" id="viewerShell" data-state="idle">
+        <div class="viewer-placeholder" id="viewerPlaceholder">
+          <img src="./media/hero.webp" width="1920" height="1080" alt="Общий вид группы оборудования в трёхмерной модели" loading="lazy">
+          <div class="viewer-placeholder-content">
+            <button type="button" class="model-launch" id="modelLaunch">
+              <span class="launch-icon"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m16 3 12 7v12l-12 7-12-7V10zM4 10l12 7 12-7M16 17v12M10 6l12 7v7"/></svg></span>
+              <span class="launch-label">Открыть 3D-модель</span>
+              <span class="launch-hint">Вращайте, приближайте, выбирайте</span>
+            </button>
+          </div>
+        </div>
+        <iframe id="modelFrame" data-src="./interactive/index.html?embed=1" title="Интерактивная трёхмерная модель ТАИФ-НК" allow="fullscreen" allowfullscreen loading="lazy" aria-describedby="modelHelp" tabindex="0" hidden></iframe>
+      </div>
+      <div class="viewer-caption" id="modelHelp">
+        <p id="modelStatus" role="status" aria-live="polite">Перетаскивайте для вращения. Приближайте колесом или двумя пальцами.</p>
+        <a class="text-link" href="./interactive/index.html" target="_blank" rel="noopener">Открыть отдельно <span aria-hidden="true">↗</span><span class="sr-only"> в новой вкладке</span></a>
+      </div>
+      <noscript><p class="notice">Для просмотра на странице включите JavaScript или <a href="./interactive/index.html">откройте модель отдельно</a>.</p></noscript>
+    </section>
+
+    <section class="film-section" id="film" aria-labelledby="film-title">
+      <div class="page-width">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow"><span class="section-number">02</span> Фильм</p>
+            <h2 id="film-title">Первый фрагмент</h2>
+          </div>
+          <p class="section-description">От общего плана — к масштабу отдельных установок. Движение камеры внутри той же модели.</p>
+        </div>
+        <div class="film-frame" id="filmFrame">
+          <video id="projectFilm" controls playsinline preload="none" poster="./media/film-poster.webp" data-src="./media/taif-nk-film-v1.mp4" aria-label="Первый фрагмент фильма ТАИФ-НК — обзор оборудования">
+            Ваш браузер не поддерживает встроенное видео. <a href="./media/taif-nk-film-v1.mp4">Откройте видеофайл</a>.
+          </video>
+          <button type="button" class="film-launch" id="filmLaunch" aria-label="Воспроизвести первый фрагмент">
+            <span class="film-play-icon"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m12 7 14 9-14 9z"/></svg></span>
+            <span>Смотреть фрагмент</span>
+          </button>
+          <div class="film-fallback" id="filmFallback" hidden>
+            <p>Фрагмент пока недоступен</p>
+            <span>Ту же площадку можно исследовать в интерактивной модели.</span>
+            <div class="fallback-actions">
+              <button type="button" class="button button-outline" id="filmRetry">Попробовать ещё раз</button>
+              <a class="button button-primary" href="#model" data-start-model>Открыть модель</a>
+            </div>
+          </div>
+        </div>
+        <p class="film-caption" id="filmStatus" aria-live="polite">Рабочий фрагмент. Полный маршрут переработки развивается вместе с проектом.</p>
+        <noscript><p class="notice"><a href="./media/taif-nk-film-v1.mp4">Открыть видеофайл</a>.</p></noscript>
+      </div>
+    </section>
+
+    <section class="project-section page-width" id="project" aria-labelledby="project-heading">
+      <div class="project-intro">
+        <p class="eyebrow"><span class="section-number">03</span> О проекте</p>
+        <h2 id="project-heading">От пространства<br>к пониманию процесса</h2>
+        <p>Проект объединяет свободное исследование завода и последовательный рассказ о производстве. В центре — путь нефти внутри предприятия.</p>
+      </div>
+      <ol class="project-steps">
+        <li><span class="step-marker" aria-hidden="true">01</span><div><h3>Модель</h3><p>Площадка, оборудование и узнаваемые ракурсы. Основа для самостоятельного исследования.</p></div><span class="step-status">Собрана</span></li>
+        <li><span class="step-marker" aria-hidden="true">02</span><div><h3>Процессы</h3><p>Связи между установками и последовательность стадий, проверенные по открытым источникам.</p></div><span class="step-status is-progress">Уточняются</span></li>
+        <li><span class="step-marker" aria-hidden="true">03</span><div><h3>Фильм</h3><p>Переходы от площадки к отдельным аппаратам, движение потоков и объяснение происходящего.</p></div><span class="step-status is-progress">В работе</span></li>
+      </ol>
+
+      <details class="evidence">
+        <summary><span>Источники и достоверность модели</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+        <div class="evidence-body">
+          <div>
+            <p>Реконструкция подготовлена по открытым презентациям, фотографиям и материалам о предприятии. Назначение подтверждено для двух групп: производства водорода и производства азота и воздуха КИП.</p>
+            <p>Высоты и часть внешних размеров остаются оценочными. Привязка полного маршрута переработки уточняется. Происхождение данных и статус конкретного объекта доступны в карточках интерактива.</p>
+          </div>
+          <ul class="source-links">
+            <li><a href="https://makston-engineering.ru/f/421_taif-nk_glubokaya_pererabotka_nefti.pdf" target="_blank" rel="noopener">Презентация о глубокой переработке нефти <span aria-hidden="true">↗</span><span class="sr-only">, PDF в новой вкладке</span></a></li>
+            <li><a href="https://realnoevremya.ru/galleries/2207" target="_blank" rel="noopener">Фотографии предприятия <span aria-hidden="true">↗</span><span class="sr-only"> в новой вкладке</span></a></li>
+          </ul>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="page-width footer-content">
+      <a class="wordmark" href="/" aria-label="ФАЗА — главная">ФАЗА<span>.</span></a>
+      <p>Инициативная концепция студии ФАЗА</p>
+      <a class="text-link" href="mailto:project@fazafilms.ru">project@fazafilms.ru <span aria-hidden="true">↗</span></a>
+    </div>
+  </footer>
+</body>
+</html>
