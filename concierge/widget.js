@@ -3,8 +3,9 @@ import {PcmStreamPlayer} from './pcm_stream_player_guest_v01.js?v=20261204-41a';
 import {applySiteNavigation} from './site_bridge.js?v=20261204-41a';
 
 if (!document.getElementById('faza-concierge-launcher')) {
-  const API_ORIGIN='https://torgomer.ru',API_PREFIX='/api/faza/concierge';
-  const BASE=API_ORIGIN+API_PREFIX,ASSETS='/concierge/';
+  const API_ORIGIN='https://torgomer.ru',PRIMARY_API_PREFIX='/api/concierge/v1/sites/faza',LEGACY_API_PREFIX='/api/faza/concierge';
+  const PRIMARY_BASE=API_ORIGIN+PRIMARY_API_PREFIX,LEGACY_BASE=API_ORIGIN+LEGACY_API_PREFIX,ASSETS='/concierge/';
+  let activeBase=PRIMARY_BASE;
   // Public guest token only. It expires on the server and is never persisted.
   let guestToken='',sessionExpiresAt=0;
   const guestHeaders=()=>guestToken?{Authorization:'Bearer '+guestToken}:{};
@@ -65,6 +66,17 @@ if (!document.getElementById('faza-concierge-launcher')) {
     launcher.title=active?'Нажмите ещё раз, чтобы остановить':'Нажмите и задайте вопрос после приветствия';
   }
   function brief(text){return String(text||'').replace(/\s+/g,' ').slice(0,110);}
+  function isNetworkError(error){return error instanceof TypeError||/failed to fetch|fetch failed|networkerror|network request failed|load failed/i.test(String(error?.message||''));}
+  function friendlyError(error){return isNetworkError(error)?'Связь с консьержем прервалась. Нажмите на шар и повторите.':brief(error?.message||'Не удалось выполнить запрос. Попробуйте ещё раз.');}
+  function routeOrder(){return activeBase===PRIMARY_BASE?[PRIMARY_BASE,LEGACY_BASE]:[LEGACY_BASE,PRIMARY_BASE];}
+  async function fetchWithFailover(path,options={},allowRetry=true){
+    const bases=allowRetry?routeOrder():[activeBase];let lastError;
+    for(let i=0;i<bases.length;i++){
+      try{const response=await fetch(bases[i]+path,options);activeBase=bases[i];return response;}
+      catch(error){lastError=error;if(options.signal?.aborted||!isNetworkError(error)||i===bases.length-1)throw error;await new Promise(resolve=>setTimeout(resolve,250));}
+    }
+    throw lastError;
+  }
   function phase(name,text){dock.setAttribute('data-voice-phase',name);launcher.setAttribute('data-state',name);const next=brief(text||({preparing:'Подключаюсь…',greeting:'Здравствуйте!',listening:'Слушаю ваш вопрос',transcribing:'Распознаю вопрос…',searching:'Ищу ответ…',speaking:'Отвечаю…'})[name]||'Нажмите для быстрого ответа');if(status.textContent!==next)status.textContent=next;}
   function currentTurn(turn){return Boolean(turn)&&autoTurn===turn&&opened&&!turn.controller.signal.aborted;}
   function turnPhase(turn,name,text){if(currentTurn(turn)){turn.phase=name;phase(name,text);updateControls();}}
@@ -85,7 +97,7 @@ if (!document.getElementById('faza-concierge-launcher')) {
     const timeout=setTimeout(()=>controller.abort(),6500);
     const wasVoiceReady=voiceReady, wasAsrReady=asrReady;
     try{
-      const response=await fetch(BASE+'/health',{credentials:'omit',mode:'cors',headers:guestHeaders(),cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:controller.signal});
+      const response=await fetchWithFailover('/health',{credentials:'omit',mode:'cors',headers:guestHeaders(),cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:controller.signal});
       if(!response.ok)throw new Error('HEALTH_UNAVAILABLE');
       const health=await response.json();if(healthController!==controller)return;
       voiceReady=health.voice_ready===true;asrReady=health.asr_ready===true;
@@ -104,12 +116,13 @@ if (!document.getElementById('faza-concierge-launcher')) {
     if(signal?.aborted)abort();else signal?.addEventListener('abort',abort,{once:true});
     const timer=setTimeout(()=>{timedOut=true;controller.abort();},timeoutMs);
     try{
-      const response=await fetch(BASE+path,{method:'POST',credentials:'omit',mode:'cors',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json',...guestHeaders()},body:JSON.stringify(data),cache:'no-store',redirect:'error',signal:controller.signal,keepalive:path==='/cancel'||path==='/dialog/stop'});
+      const retryable=['/session','/chat','/transcribe','/cancel','/dialog/stop'].includes(path);
+      const response=await fetchWithFailover(path,{method:'POST',credentials:'omit',mode:'cors',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json',...guestHeaders()},body:JSON.stringify(data),cache:'no-store',redirect:'error',signal:controller.signal,keepalive:path==='/cancel'||path==='/dialog/stop'},retryable);
       let result={};try{result=await response.json();}catch(_){}
       if(controller.signal.aborted)throw new Error('Запрос остановлен.');
       if(!response.ok){if(response.status===401){connected=false;guestToken='';sessionExpiresAt=0;}const error=new Error(path==='/transcribe'&&response.status===422?'Не расслышал. Нажмите на шар и повторите.':typeof result.detail==='string'?result.detail:'Не удалось выполнить запрос. Попробуйте ещё раз.');error.status=response.status;throw error;}
       return result;
-    }catch(error){if(timedOut)throw new Error('Сервис отвечает слишком долго. Попробуйте ещё раз.');throw error;}
+    }catch(error){if(timedOut)throw new Error('Сервис отвечает слишком долго. Попробуйте ещё раз.');if(isNetworkError(error))throw new Error('Связь с консьержем прервалась. Нажмите на шар и повторите.');throw error;}
     finally{clearTimeout(timer);signal?.removeEventListener('abort',abort);}
   }
   function dialogFrom(reply){
@@ -242,7 +255,7 @@ if (!document.getElementById('faza-concierge-launcher')) {
     const epoch=++speechEpoch;const stopped=await stopResources();if(epoch!==speechEpoch||!opened||!voiceReady||(turn&&!currentTurn(turn)))return 'stopped';
     if(!stopped){status.textContent='Остановка звука не подтверждена. Попробуйте ещё раз.';return 'error';}
     speaking=true;updateControls();status.textContent=turn?.phase==='greeting'?'Сейчас поздороваюсь…':'Готовлю голосовой ответ…';
-    try{const id=uuid();activeSpeechRecord={requestId:id,phase:turn?.phase||'manual',epoch,turn};const result=await player.play({endpoint:BASE+'/speech',requestId:id,body:{reply_id:reply.reply_id,request_id:id}});
+    try{const id=uuid();activeSpeechRecord={requestId:id,phase:turn?.phase||'manual',epoch,turn};const result=await player.play({endpoint:activeBase+'/speech',requestId:id,body:{reply_id:reply.reply_id,request_id:id}});
       if(epoch!==speechEpoch||!opened||(turn&&!currentTurn(turn)))return 'stopped';
       if(result.status==='complete'&&!turn)status.textContent='Готов к следующему вопросу';return result.status;
     }catch(error){if(epoch===speechEpoch)status.textContent=error.status===429?'Сейчас голос занят. Попробуйте ещё раз.':'Голос пока недоступен. Попробуйте ещё раз.';return 'error';}
@@ -273,7 +286,7 @@ if (!document.getElementById('faza-concierge-launcher')) {
     try{await stopSpeech();await preparing;await connect(false,false,controller.signal);if(!valid())return;turnPhase(turn,'searching','Ищу ответ…');
       turn.rounds++;reply=await api('/chat',{text,request_id:requestId},controller.signal);if(!valid())return;
       if(hasResults(reply)){turnPhase(turn,'searching','Показываю результат…');presentation=await presentResults(reply,requestId,turn);}
-    }catch(error){if(valid()){failure=brief(error.message);status.textContent=failure;}}
+    }catch(error){if(valid()){failure=friendlyError(error);status.textContent=failure;}}
     finally{if(serial===chatSerial){chatController=null;setBusy(false);}}
     if(!valid())return;
     if(presentation&&presentation.status!=='applied'){endTurn(turn,navigationFailureMessage(presentation.error));return;}
@@ -366,7 +379,7 @@ if (!document.getElementById('faza-concierge-launcher')) {
       const text=typeof result.text==='string'?result.text.trim():'';
       if(!text||text.length>800){micMetrics(r,'empty_transcript');throw new Error('Не расслышал. Нажмите на шар и повторите.');}
       recognized=text;micMetrics(r,'ready');
-    }catch(error){if(r.epoch===micEpoch&&opened){failure=brief(error.message);if(r.phase==='transcribing')micMetrics(r,'error');status.textContent=failure;}else micMetrics(r,'cancelled');}finally{if(micCapture===r)micCapture=null;releaseMicBusy(r.epoch);}
+    }catch(error){if(r.epoch===micEpoch&&opened){failure=friendlyError(error);if(r.phase==='transcribing')micMetrics(r,'error');status.textContent=failure;}else micMetrics(r,'cancelled');}finally{if(micCapture===r)micCapture=null;releaseMicBusy(r.epoch);}
     if(r.turn&&currentTurn(r.turn)&&r.epoch===micEpoch){if(recognized)await submitText(recognized,{turn:r.turn});else endTurn(r.turn,failure||'Не удалось расслышать вопрос. Попробуйте ещё раз.');}
   }
   async function startRecording(turn=null,preparing=Promise.resolve(),{initial=false}={}){
@@ -409,7 +422,7 @@ if (!document.getElementById('faza-concierge-launcher')) {
         }
       }if(r.vad?.finishReason==='silence')finishAutomatic(r,'silence');else if(r.count>=r.rate*15){if(r.turn)finishAutomatic(r,'limit');else finishRecording();}};source.connect(processor);processor.connect(mute);mute.connect(context.destination);recording=r;
       recordingStatus(r);r.ticker=setInterval(()=>recordingStatus(r),500);r.timer=setTimeout(()=>r.turn?finishAutomatic(r,'limit'):finishRecording(),VAD.maxMs);if(turn)r.noSpeechTimer=setTimeout(()=>finishAutomatic(r,'no_speech'),VAD.noSpeechMs);
-    }catch(error){if(r)micMetrics(r,'error');if(epoch===micEpoch&&opened){const text=error.name==='NotAllowedError'?'Разрешите микрофон в браузере и нажмите на шар.':error.name==='OverconstrainedError'?'Микрофон недоступен. Проверьте подключение.':error.message==='MIC_UNAVAILABLE'||error.message==='MIC_CONTEXT_NOT_RUNNING'?'Не удалось включить микрофон. Попробуйте ещё раз.':error.message;if(turn)endTurn(turn,text);else status.textContent=text;}}
+    }catch(error){if(r)micMetrics(r,'error');if(epoch===micEpoch&&opened){const text=error.name==='NotAllowedError'?'Разрешите микрофон в браузере и нажмите на шар.':error.name==='OverconstrainedError'?'Микрофон недоступен. Проверьте подключение.':error.message==='MIC_UNAVAILABLE'||error.message==='MIC_CONTEXT_NOT_RUNNING'?'Не удалось включить микрофон. Попробуйте ещё раз.':friendlyError(error);if(turn)endTurn(turn,text);else status.textContent=text;}}
     finally{if(recording!==r){stream?.getTracks().forEach(t=>t.stop());if(context)await context.close().catch(()=>{});if(r)micMetrics(r,r.phase);if(micCapture===r)micCapture=null;}releaseMicBusy(epoch);}
   }
   document.addEventListener('keydown',event=>{if(event.key==='Escape'&&opened)stopAll();});
