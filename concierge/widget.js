@@ -1,5 +1,5 @@
 /* FAZA concierge: in-memory guest session, bounded mic, checked PCM stream. */
-import {PcmStreamPlayer} from './pcm_stream_player_guest_v01.js?v=20261204-41a';
+import {PcmStreamPlayer} from './pcm_stream_player_guest_v01.js?v=20261206-48b';
 import {applySiteNavigation} from './site_bridge.js?v=20261204-41a';
 
 if (!document.getElementById('faza-concierge-launcher')) {

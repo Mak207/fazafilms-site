@@ -8,7 +8,7 @@ export const STARTUP_GUARD_MIN_AUDIO_PER_WALL = 1.10;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const SHA = /^[0-9a-f]{64}$/;
 const API_ORIGIN = 'https://torgomer.ru';
-const SPEECH_PATH = '/api/faza/concierge/speech';
+const SPEECH_PATHS = new Set(['/api/concierge/v1/sites/faza/speech', '/api/faza/concierge/speech']);
 const B64 = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
 
 export class PcmStreamError extends Error {
@@ -26,7 +26,7 @@ function localURL(value) {
 
 function speechURL(value) {
   const u = new URL(value, location.href);
-  need(u.origin === API_ORIGIN && u.protocol === 'https:' && u.pathname === SPEECH_PATH &&
+  need(u.origin === API_ORIGIN && u.protocol === 'https:' && SPEECH_PATHS.has(u.pathname) &&
     !u.username && !u.password && !u.search && !u.hash, 'SPEECH_ENDPOINT_INVALID');
   return u.href;
 }
