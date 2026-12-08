@@ -1,0 +1,231 @@
+﻿<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="theme-color" content="#0b0d0c">
+  <meta name="referrer" content="no-referrer">
+  <title>Наукограды и транспортная инфраструктура — материалы проекта ФАЗА</title>
+  <meta name="description" content="Рабочая 3D-сцена зала «Центр и Черноземье» галереи «Путешествие по России»: зоны «Транспортная инфраструктура» и «Наукограды». Модуль с экранными лентами, площадка с макетами и маршрут посетителя.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230b0d0c'/%3E%3Ctext x='9' y='46' font-size='42' font-family='Arial' font-weight='700' fill='%23f1eee6'%3EФ%3C/text%3E%3Ccircle cx='53' cy='46' r='4' fill='%23ff8a45'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@400;500;600&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css?v=1">
+  <script defer src="./page.js?v=1"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./assets/three.module.min.js"
+      }
+    }
+  </script>
+  <script type="module" src="./scene.js?v=1"></script>
+</head>
+<body>
+  <a class="skip-link" href="#register">К списку позиций</a>
+
+  <header class="site-header">
+    <a class="brand" href="https://fazafilms.ru/" aria-label="Студия ФАЗА">ФАЗА<span>.</span></a>
+    <nav aria-label="Разделы страницы">
+      <a href="#concept">Концепция</a>
+      <a href="#interactive">3D-просмотр</a>
+      <a href="#register">Позиции</a>
+      <a href="#space">Пространство</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <p class="eyebrow">Рабочие материалы экспозиции</p>
+        <h1 id="page-title">ЦФО<span>.</span><br>Наукограды<br>и транспортная<br>инфраструктура<span>.</span></h1>
+        <p class="hero-lead">Зал ЦФО галереи «Путешествие по России»: панорама «Золотое кольцо России», модуль «Транспортная инфраструктура» с экранными лентами и площадка «Наукограды» с макетами кампуса.</p>
+      </div>
+    </section>
+
+    <section class="interactive" id="interactive" aria-labelledby="interactive-title">
+      <div class="section-heading interactive-heading">
+        <div>
+          <p class="eyebrow">Интерактивное согласование</p>
+          <h2 id="interactive-title">Пройдите зоны до монтажа</h2>
+        </div>
+        <p>Рабочая сцена зала собрана по схеме галереи от 20.10.2024 и сборке «Сборка Россиия.dwg»: модуль «Транспортная инфраструктура» с двумя экранными лентами, дорожным полотном и навесным экраном; площадка «Наукограды» с макетами городского кампуса, атомом и тарелкой связи. Вокруг — позиции 3.2 «Образование», 3.5 «IT-кластер» и 3.6 «Медицина».</p>
+      </div>
+
+      <div class="viewer-shell" data-viewer-state="loading">
+        <div class="viewer-stage">
+          <canvas id="exhibitionCanvas" aria-label="Интерактивная трёхмерная модель зон «Наукограды» и «Транспортная инфраструктура»"></canvas>
+          <div class="viewer-loading" id="viewerLoading" role="status">Собираем пространство…</div>
+          <div class="viewer-badge">М 1:1 <span>·</span> 4,2 м</div>
+          <div class="viewer-cameras" role="group" aria-label="Точки обзора">
+            <button type="button" data-camera="overview" class="is-active">Общий вид</button>
+            <button type="button" data-camera="transport">Транспорт</button>
+            <button type="button" data-camera="naukograds">Наукограды</button>
+            <button type="button" data-camera="visitor">Посетитель</button>
+            <button type="button" id="walkMode" aria-pressed="false">Прогулка</button>
+            <button type="button" id="viewerFullscreen" aria-pressed="false">На весь экран</button>
+          </div>
+          <p class="walk-hint" id="walkHint">WASD или стрелки · мышь — осмотр · Shift — быстрее</p>
+          <div class="walk-pad" aria-label="Управление прогулкой">
+            <button type="button" data-move="forward" aria-label="Вперёд">↑</button>
+            <button type="button" data-move="left" aria-label="Влево">←</button>
+            <button type="button" data-move="back" aria-label="Назад">↓</button>
+            <button type="button" data-move="right" aria-label="Вправо">→</button>
+          </div>
+        </div>
+
+        <aside class="viewer-panel" aria-label="Управление контентом и оценка">
+          <div class="viewer-zone-tabs" role="tablist" aria-label="Зоны зала">
+            <button type="button" role="tab" data-zone="transport" aria-selected="true">Транспорт</button>
+            <button type="button" role="tab" data-zone="naukograds" aria-selected="false">Наукограды</button>
+            <button type="button" role="tab" data-zone="ring" aria-selected="false">Золотое кольцо</button>
+          </div>
+
+          <section class="program-console" aria-label="Синхронный цикл зоны">
+            <div class="program-console-head">
+              <span>Зона 3 · единый цикл</span>
+              <strong id="programState">в эфире</strong>
+            </div>
+            <p id="programSubtitle">Магистрали, мосты и терминалы</p>
+            <div class="program-kpis" id="programKpis" aria-live="polite"></div>
+          </section>
+
+          <div class="viewer-content-card">
+            <div class="viewer-content-meta"><span id="screenPeriod">позиция 3.1</span><span id="screenIndex">01 / 03</span></div>
+            <h3 id="screenTitle">Транспортная инфраструктура</h3>
+            <p id="screenBody">Модуль с двумя экранными лентами, дорожным полотном и навесным экраном. Показывает пути, узлы и терминалы страны.</p>
+            <label class="viewer-select-label" for="screenSelect">Сюжет цикла</label>
+            <select id="screenSelect"></select>
+          </div>
+
+          <div class="viewer-object-card">
+            <p class="viewer-kicker">Физический объект</p>
+            <h3 id="modelTitle">Модуль «Транспортная инфраструктура»</h3>
+            <dl>
+              <div><dt>Габарит</dt><dd id="modelSize">8,4 × 2,6 × 1,15 м</dd></div>
+              <div><dt>Размещение</dt><dd id="modelPlacement">центр зала</dd></div>
+              <div><dt>Статус</dt><dd id="modelStatus">рабочая сцена, уточняется</dd></div>
+            </dl>
+          </div>
+
+          <form class="viewer-review" id="reviewForm">
+            <p class="viewer-kicker">Решение заказчика</p>
+            <div class="review-status" role="group" aria-label="Статус решения">
+              <button type="button" data-review="approved">Подходит</button>
+              <button type="button" data-review="changes">На доработку</button>
+            </div>
+            <label for="reviewNote">Комментарий к выбранному сюжету</label>
+            <textarea id="reviewNote" rows="3" placeholder="Например: увеличить площадку «Наукограды» и добавить экран"></textarea>
+            <div class="review-actions">
+              <button type="button" id="copyReviewLink">Скопировать этот вид</button>
+              <button type="button" id="downloadReview">Скачать решения</button>
+            </div>
+            <p class="review-help">Решения сохраняются в этом браузере. Для передачи команде скачайте JSON-файл.</p>
+            <p class="review-saved" id="reviewSaved" aria-live="polite"></p>
+          </form>
+        </aside>
+      </div>
+
+      <div class="physical-register" id="physicalRegister" aria-label="Физические макеты зон"></div>
+
+      <section class="scenario-board" aria-labelledby="scenario-title">
+        <div class="section-heading">
+          <p class="eyebrow">Короткие экранные истории</p>
+          <h2 id="scenario-title">Три сюжета единого цикла</h2>
+        </div>
+        <div class="scenario-grid" id="scenarioGrid"></div>
+      </section>
+    </section>
+
+    <section class="concept" id="concept" aria-labelledby="concept-title">
+      <div class="section-heading">
+        <p class="eyebrow">Концепция пространства</p>
+        <h2 id="concept-title">Подиум, экранные ленты и макеты</h2>
+      </div>
+      <div class="concept-grid">
+        <article>
+          <span>01</span>
+          <h3>Модуль «Транспортная инфраструктура»</h3>
+          <p>Вытянутый подиум с двумя экранными лентами по длинным сторонам и навесным экраном. Дорожное полотно проходит сквозь модуль и уходит в глубину зала.</p>
+        </article>
+        <article>
+          <span>02</span>
+          <h3>Площадка «Наукограды»</h3>
+          <p>Низкий подиум с макетами городского кампуса: жилые и лабораторные корпуса, «атом», тарелка связи и ветрогенератор. Рядом — экран с историей городов.</p>
+        </article>
+        <article>
+          <span>03</span>
+          <h3>Окружение зоны 3</h3>
+          <p>Позиции 3.2 «Образование и профессии будущего», 3.5 «IT-кластер» и 3.6 «Медицина» собраны как экранные панели и объект «Нитя», поддерживающие общий маршрут.</p>
+        </article>
+        <article>
+          <span>04</span>
+          <h3>Маршрут посетителя</h3>
+          <p>Пунктирный маршрут на полу связывает вход, транспортный модуль, наукограды и соседние позиции: у каждой точки обзора — своя тема и свой сюжет.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="register" id="register" aria-labelledby="register-title">
+      <div class="section-heading register-heading">
+        <div>
+          <p class="eyebrow">Состав экспозиции</p>
+          <h2 id="register-title">Позиции зала</h2>
+        </div>
+        <p>Рабочий список позиций по схеме зала «Центр и Черноземье»: две основные зоны и окружение.</p>
+      </div>
+
+      <div class="register-tools">
+        <div class="filters" role="group" aria-label="Фильтр по тематической зоне">
+          <button class="filter is-active" type="button" data-zone="all" aria-pressed="true">Все <span id="countAll">0</span></button>
+          <button class="filter" type="button" data-zone="transport" aria-pressed="false">Транспорт <span id="countTransport">0</span></button>
+          <button class="filter" type="button" data-zone="naukograds" aria-pressed="false">Наукограды <span id="countNaukograds">0</span></button>
+          <button class="filter" type="button" data-zone="ring" aria-pressed="false">Золотое кольцо <span id="countRing">0</span></button>
+          <button class="filter" type="button" data-zone="context" aria-pressed="false">Окружение <span id="countContext">0</span></button>
+        </div>
+        <label class="search-field">
+          <span>Поиск по позициям</span>
+          <input id="search" type="search" autocomplete="off" placeholder="Например, атом или терминалы">
+        </label>
+      </div>
+
+      <p class="result-count" id="resultCount" role="status" aria-live="polite">Показано 0 позиций</p>
+      <div class="exhibit-grid" id="exhibitGrid"></div>
+      <p class="empty-state" id="emptyState" hidden>По этому запросу ничего не найдено.</p>
+    </section>
+
+    <section class="space" id="space" aria-labelledby="space-title">
+      <div class="space-copy">
+        <p class="eyebrow">Принцип пространственной сборки</p>
+        <h2 id="space-title">Экран объясняет. Макет показывает.</h2>
+        <p>Модуль «Транспортная инфраструктура» держит центр зала и собирает внимание на маршрутах и узлах. Площадка «Наукограды» стоит сбоку от потока: её макеты читаются вблизи, а экран — на подходе. Обе зоны работают как единая пара: инфраструктура связывает территорию, наукограды объясняют, кто и как её создаёт.</p>
+      </div>
+      <div class="space-technical">
+        <figure class="wall-section">
+          <figcaption>Разрез модуля «Транспортная инфраструктура» <span>2,6 м</span></figcaption>
+          <div class="wall-stack" aria-label="Снизу вверх: полотно дороги, нижняя экранная лента, ниша с макетами, верхняя лента и навесной экран">
+            <div class="wall-segment wall-segment--upper"><strong>Навесной экран</strong><span>3,2 × 1,8 м</span></div>
+            <div class="wall-segment wall-segment--niche"><strong>Ниша с макетами</strong><span>0,55 м</span><i></i><i></i><i></i></div>
+            <div class="wall-segment wall-segment--lower"><strong>Экранная лента</strong><span>0,55 м</span></div>
+          </div>
+        </figure>
+        <dl class="space-specs">
+          <div><dt>Модуль</dt><dd>подиум 8,4 × 2,6 м, две экранные ленты по длинным сторонам</dd></div>
+          <div><dt>Площадка</dt><dd>4,2 × 3,6 × 0,4 м, макеты кампуса и экран 1,8 × 1,0 м</dd></div>
+          <div><dt>Сцена</dt><dd>контур зала ЦФО 15,2 × 23,6 м, высота 4,2 м — по схеме-сетке 19.12.24</dd></div>
+          <div><dt>Контент</dt><dd>единый цикл «магистрали → мосты → терминалы» и «кампус → лаборатории → города»</dd></div>
+        </dl>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <a class="brand" href="https://fazafilms.ru/">ФАЗА<span>.</span></a>
+    <p>Рабочая страница проекта · зоны 3.1 и 3.3 · <a class="footer-link" href="https://fazafilms.ru/projects/">Все проекты</a></p>
+    <a href="#page-title">К началу</a>
+  </footer>
+</body>
+</html>
+
