@@ -12,8 +12,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@400;500;600&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css?v=audit-20261209-2">
-  <script defer src="./page.js?v=audit-20261209-2"></script>
+  <link rel="stylesheet" href="./style.css?v=geometry-20261209-3">
+  <script defer src="./page.js?v=geometry-20261209-3"></script>
   <script type="importmap">
     {
       "imports": {
@@ -21,7 +21,7 @@
       }
     }
   </script>
-  <script type="module" src="./scene.js?v=audit-20261209-2"></script>
+  <script type="module" src="./scene.js?v=geometry-20261209-3"></script>
 </head>
 <body>
   <a class="skip-link" href="#register">К списку позиций</a>
@@ -51,17 +51,18 @@
           <p class="eyebrow">Интерактивное согласование</p>
           <h2 id="interactive-title">Пройдите зоны до монтажа</h2>
         </div>
-        <p>Рабочая сцена зала собрана по схеме галереи от 20.10.2024 и сборке «Сборка Россиия.dwg»: модуль «Транспортная инфраструктура» с двумя экранными лентами, дорожным полотном и навесным экраном; площадка «Наукограды» с макетами городского кампуса, атомом и тарелкой связи. Вокруг — позиции 3.2 «Образование», 3.5 «IT-кластер» и 3.6 «Медицина».</p>
+        <p>Рабочая сцена привязана к метрической геометрии сборочного DWG и схеме от 19.12.2024; названия экспонатов сопоставлены со схемой 20.10.2024: модуль «Транспортная инфраструктура» с двумя экранными лентами, дорожным полотном и навесным экраном; площадка «Наукограды» с макетами городского кампуса, атомом и тарелкой связи. Вокруг — позиции 3.2 «Образование», 3.5 «IT-кластер» и 3.6 «Медицина».</p>
       </div>
 
       <div class="viewer-shell" data-viewer-state="loading">
         <div class="viewer-stage">
           <canvas id="exhibitionCanvas" aria-label="Интерактивная трёхмерная модель зон «Наукограды» и «Транспортная инфраструктура»"></canvas>
           <div class="viewer-loading" id="viewerLoading" role="status">Собираем пространство…</div>
-          <div class="viewer-badge">М 1:1 <span>·</span> 4,2 м</div>
+          <div class="viewer-badge">План ≈ 20,5 × 31,9 м <span>·</span> H 4,2 м*</div>
           <div class="viewer-cameras" role="group" aria-label="Точки обзора">
             <button type="button" data-camera="overview" class="is-active">Общий вид</button>
             <button type="button" data-camera="plan">План сверху</button>
+            <button type="button" data-camera="axon">Аксонометрия</button>
             <button type="button" data-camera="ring">Золотое кольцо</button>
             <button type="button" data-camera="transport">Транспорт</button>
             <button type="button" data-camera="naukograds">Наукограды</button>
@@ -108,7 +109,7 @@
             <p class="viewer-kicker">Физический объект</p>
             <h3 id="modelTitle">Модуль «Транспортная инфраструктура»</h3>
             <dl>
-              <div><dt>Габарит</dt><dd id="modelSize">8,4 × 2,6 × 1,15 м</dd></div>
+              <div><dt>Габарит</dt><dd id="modelSize">≈ 6,4 × 4,25 м (пятно плана)</dd></div>
               <div><dt>Размещение</dt><dd id="modelPlacement">центр зала</dd></div>
               <div><dt>Статус</dt><dd id="modelStatus">рабочая сцена, уточняется</dd></div>
             </dl>
@@ -132,6 +133,7 @@
         </aside>
       </div>
 
+      <section class="geometry-audit" aria-label="Геометрическая привязка"><div><p class="eyebrow">Сверка с источниками</p><h3>Векторный план и сборочный DWG</h3></div><dl><div><dt>Габарит зоны</dt><dd>≈ 20,5 × 31,9 м</dd></div><div><dt>Площадь по контуру</dt><dd>≈ 456,5 м²</dd></div><div><dt>Схема контура и стен</dt><dd>19.12.2024</dd></div><div><dt>Медианное расхождение привязки</dt><dd>≈ 0,68 м</dd></div></dl><p>Плановая геометрия получена из векторной схемы 19.12.2024; масштаб оценён по стенам и подиуму DXF, экспортированному из сборочного DWG. Назначение экспонатов сопоставлено со схемой 20.10.2024. Это оценочная плановая привязка, не исполнительная BIM-модель. *Высота 4,2 м, детали и материалы экспонатов — предварительные художественные решения. Аксонометрия — условный разрез стен.</p></section>
       <div class="physical-register" id="physicalRegister" aria-label="Физические макеты зон"></div>
 
       <section class="scenario-board" aria-labelledby="scenario-title">
@@ -216,9 +218,9 @@
           </div>
         </figure>
         <dl class="space-specs">
-          <div><dt>Модуль</dt><dd>подиум 8,4 × 2,6 м, две экранные ленты по длинным сторонам</dd></div>
+          <div><dt>Модуль</dt><dd>подиум ≈ 6,4 × 4,25 м, две экранные ленты по длинным сторонам</dd></div>
           <div><dt>Площадка</dt><dd>4,2 × 3,6 × 0,4 м, макеты кампуса и экран 1,8 × 1,0 м</dd></div>
-          <div><dt>Сцена</dt><dd>контур зала ЦФО 15,2 × 23,6 м, высота 4,2 м — по схеме-сетке 19.12.24</dd></div>
+          <div><dt>Сцена</dt><dd>контур зала ЦФО ≈ 20,5 × 31,9 м; высота 4,2 м предварительная</dd></div>
           <div><dt>Контент</dt><dd>единый цикл «магистрали → мосты → терминалы» и «кампус → лаборатории → города»</dd></div>
         </dl>
       </div>

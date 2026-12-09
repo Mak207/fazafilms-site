@@ -7,7 +7,7 @@ import { clone as cloneSkeleton } from "./assets/SkeletonUtils.js";
  *  ЦФО — зал «Центр и Черноземье»
  *  Галерея «Путешествие по России», зоны 3.1 «Транспортная
  *  инфраструктура» и 3.3 «Наукограды».
- *  Контур зала снят со схемы-сетки 19.12.24 (15,2 × 23,6 м, высота 4,2 м).
+ *  Векторный контур 19.12.24 с метрической привязкой к DXF; высоты предварительные.
  * ------------------------------------------------------------------ */
 
 const canvas = document.getElementById("exhibitionCanvas");
@@ -16,25 +16,10 @@ const shell = document.querySelector(".viewer-shell");
 const HALL_H = 4.2;
 
 /* контур зала в метрах: x — запад→восток, z — север→юг */
-const HALL = [
-  [15.17, 1.29],
-  [14.16, 0.00],
-  [9.33, 3.26],
-  [3.78, 7.01],
-  [3.07, 7.69],
-  [3.07, 8.51],
-  [3.53, 9.76],
-  [4.02, 10.20],
-  [4.02, 13.05],
-  [0.00, 13.05],
-  [0.00, 23.60],
-  [8.61, 23.60],
-  [8.61, 21.43],
-  [9.24, 20.04],
-  [15.20, 20.04],
-  [15.20, 1.29]
-];
-
+const HALL=[[20.4935,1.7403],[19.121,0.0],[5.1102,9.4787],[4.721,9.8966],[4.4866,10.2446],[4.2855,10.6821],[4.2112,10.9333],[4.1616,11.2053],[4.149,11.6988],[4.2111,12.0938],[4.3367,12.4759],[4.5244,12.8412],[4.7726,13.1854],[4.9891,13.4192],[5.4389,13.7833],[5.4389,17.6268],[0.0,17.6268],[0.0,31.8817],[11.6329,31.8817],[11.6441,28.7525],[11.7305,28.3632],[11.8942,28.0083],[12.126,27.6973],[12.4163,27.4393],[12.7558,27.2435],[13.135,27.1193],[13.5446,27.0758],[20.5412,27.0758],[20.5412,1.7403]];
+const SOURCE_WALLS=[[[20.348,1.7486],[18.9677,0.0098],[16.1932,1.8882],[16.2995,2.0453],[18.9339,0.262],[20.206,1.8749],[20.206,13.6256],[16.2091,13.6256],[16.2091,13.8153],[20.206,13.8153],[20.206,26.906],[17.9925,26.906],[17.9925,27.0841],[20.3957,27.0841],[20.3957,1.7486]],[[11.3092,31.7508],[1.4103,31.7508],[1.4103,31.3715],[0.6261,31.3715],[0.6261,28.867],[0.2719,28.867],[0.2719,17.8248],[5.4831,17.8248],[5.4831,13.8153],[14.7926,13.8153],[14.7926,13.6256],[5.3626,13.6256],[5.121,13.4415],[4.763,13.0801],[4.5036,12.7154],[4.3187,12.3308],[4.2086,11.9278],[4.174,11.5076],[4.1947,11.2142],[4.2478,10.9429],[4.327,10.6944],[4.5375,10.268],[4.7749,9.9395],[5.0685,9.6402],[14.5397,3.2342],[14.4333,3.0771],[4.9647,9.487],[4.5756,9.905],[4.3412,10.2529],[4.1401,10.6905],[4.0658,10.9416],[4.0162,11.2137],[4.0036,11.7072],[4.0656,12.1021],[4.1913,12.4843],[4.3789,12.8495],[4.6271,13.1937],[4.8437,13.4275],[5.2934,13.7916],[5.2934,17.6351],[-0.1455,17.6351],[-0.1455,31.89],[11.4874,31.89],[11.4986,28.7609],[11.585,28.3715],[11.7488,28.0167],[11.9805,27.7057],[12.2708,27.4476],[12.6103,27.2519],[12.9895,27.1276],[13.3992,27.0842],[15.058,27.0842],[15.058,26.906],[13.1858,26.9166],[12.7784,26.9987],[12.4038,27.1549],[12.0705,27.3769],[11.787,27.6562],[11.5618,27.9846],[11.4033,28.3538],[11.32,28.7553]]];
+const FP={"10":[[6.975,21.2665],[6.8185,21.2807],[6.6713,21.3216],[6.5357,21.3862],[6.527,21.3751],[6.3702,21.4194],[6.2034,21.4351],[5.981,21.4077],[5.7785,21.3302],[5.6024,21.2091],[5.4594,21.0512],[5.2969,20.6282],[4.978,20.0453],[4.5789,19.5312],[4.1109,19.0934],[3.5851,18.7397],[3.013,18.4776],[2.4058,18.3148],[1.987,18.2652],[1.4466,18.2749],[1.4466,25.8644],[1.7747,25.8794],[2.3254,25.8378],[2.905,25.7089],[3.271,25.5468],[3.8178,25.2052],[4.3413,24.7654],[4.8187,24.25],[5.4741,23.3345],[5.811,22.9744],[5.9943,22.848],[6.171,22.7984],[6.4138,22.83],[6.5676,22.8855],[6.7077,22.9655],[6.975,23.0095],[7.1749,22.9865],[7.3583,22.9209],[7.5201,22.8181],[7.6551,22.6831],[7.758,22.5213],[7.8235,22.3379],[7.8465,22.138],[7.8235,21.9382],[7.758,21.7547],[7.6551,21.5929],[7.5201,21.458],[7.3583,21.3551],[7.1749,21.2895]],"11":[[12.2508,23.4716],[12.0396,23.4574],[11.8371,23.416],[11.6451,23.3493],[11.4654,23.2591],[11.2999,23.1473],[11.1504,23.0158],[11.0188,22.8663],[10.9071,22.7008],[10.8169,22.5211],[10.7502,22.3291],[10.7088,22.1265],[10.6946,21.9154],[10.7088,21.7042],[10.7502,21.5016],[10.8169,21.3096],[10.9071,21.1299],[11.0188,20.9643],[11.1504,20.8149],[11.2999,20.6833],[11.4654,20.5715],[11.6451,20.4814],[11.8371,20.4146],[12.0396,20.3733],[12.2508,20.3591],[12.462,20.3733],[12.6645,20.4146],[12.8565,20.4814],[13.0362,20.5715],[13.2018,20.6833],[13.3512,20.8149],[13.4828,20.9643],[13.5945,21.1299],[13.6847,21.3096],[13.7514,21.5016],[13.7928,21.7042],[13.807,21.9154],[13.7928,22.1265],[13.7514,22.3291],[13.6847,22.5211],[13.5945,22.7008],[13.4828,22.8663],[13.3512,23.0158],[13.2018,23.1473],[13.0362,23.2591],[12.8565,23.3493],[12.6645,23.416],[12.462,23.4574]],"12":[[12.3892,27.1595],[12.2398,26.7916],[11.9062,26.2098],[11.6562,25.878],[11.4892,25.7014],[11.2888,25.5278],[10.907,25.2852],[10.5239,25.1275],[9.7836,24.9586],[9.1399,24.8888],[7.7418,24.9187],[4.4062,25.4197],[2.8902,25.7555],[1.5241,25.9073],[1.4103,31.7509],[11.314,31.7509],[11.3181,28.7686],[11.3824,28.4398],[11.5434,28.0298],[11.6745,27.8109],[11.8274,27.614],[12.1359,27.3259]],"13":[[17.0628,1.4008],[16.9267,1.7851],[16.8834,1.9964],[16.8659,2.2159],[16.8812,2.4401],[16.9364,2.6657],[17.0276,2.8674],[17.1419,3.0306],[17.6836,3.5212],[17.8035,3.6592],[17.9026,3.8256],[17.9735,4.0317],[18.0075,4.3588],[17.9292,5.0457],[17.7585,6.0049],[17.7853,6.1715],[17.905,6.4446],[18.3199,7.0917],[18.5663,7.6543],[18.6818,8.0665],[18.7761,8.7934],[18.8824,9.0721],[18.967,9.2198],[19.0956,9.3854],[19.2763,9.5465],[19.5233,9.6831],[19.7657,9.7544],[19.9846,9.7788],[20.2756,9.7615],[20.2882,1.8308],[18.9727,0.098]],"14":[[12.0098,11.058],[12.1518,11.2623],[12.3269,11.4026],[12.5789,11.488],[12.8577,11.4668],[13.0545,11.3793],[13.1481,11.3109],[15.9687,8.2246],[16.0919,7.9782],[16.1836,7.7368],[16.2442,7.5048],[16.2736,7.2862],[16.2721,7.0854],[16.2397,6.9064],[16.1764,6.7536],[16.0826,6.631],[15.878,6.4944],[15.6273,6.4286],[15.3722,6.4654],[15.19,6.5569],[15.096,6.631],[12.2899,8.2296],[12.1472,8.3337],[11.9895,8.4939],[11.8453,8.7179],[11.7536,8.9722],[11.7223,9.198],[11.7272,9.3766]],"15":[[8.8097,9.2112],[8.4299,9.2112],[7.9749,9.7172],[8.2026,10.0208],[8.3492,10.0208],[8.367,10.7417],[8.544,10.7923],[8.3416,11.0453],[8.582,11.8421],[8.329,12.386],[8.5061,12.7149],[8.6294,12.771],[8.8097,12.7898],[9.1006,12.386],[10.649,11.4937],[10.922,11.2603],[11.0991,10.7923],[11.2256,10.1346],[11.4532,9.9448],[11.4153,9.616],[10.7955,9.4389],[10.201,9.1101],[9.9101,8.6168],[9.5433,8.642]],"16":[[8.2026,11.3931],[8.1902,11.6077],[8.0953,12.0138],[7.916,12.3797],[7.6635,12.6944],[7.3488,12.947],[6.9828,13.1262],[6.5768,13.2211],[6.3622,13.2335],[6.1475,13.2211],[5.7415,13.1262],[5.3756,12.947],[5.0608,12.6944],[4.8083,12.3797],[4.6291,12.0138],[4.5342,11.6077],[4.5218,11.3931],[4.5342,11.1785],[4.6291,10.7724],[4.8083,10.4065],[5.0608,10.0918],[5.3756,9.8393],[5.7415,9.66],[6.1475,9.5651],[6.3622,9.5527],[6.5768,9.5651],[6.9828,9.66],[7.3488,9.8393],[7.6635,10.0918],[7.916,10.4065],[8.0953,10.7724],[8.1902,11.1785]],"19":[[14.1474,3.3929],[15.058,4.6801],[7.393,9.8684],[6.4413,8.6168]],"29":[[19.7127,2.0332],[19.6945,2.2367],[19.6419,2.4282],[19.5581,2.6046],[19.4465,2.7626],[19.31,2.8991],[19.152,3.0107],[18.9757,3.0945],[18.7841,3.1471],[18.5806,3.1653],[18.3772,3.1471],[18.1857,3.0945],[18.0093,3.0107],[17.8513,2.8991],[17.7149,2.7626],[17.6032,2.6046],[17.5195,2.4282],[17.4669,2.2367],[17.4487,2.0332],[17.4669,1.8297],[17.5195,1.6382],[17.6032,1.4618],[17.7149,1.3038],[17.8513,1.1674],[18.0093,1.0557],[18.1857,0.972],[18.3772,0.9194],[18.5806,0.9012],[18.7841,0.9194],[18.9757,0.972],[19.152,1.0557],[19.31,1.1674],[19.4465,1.3038],[19.5581,1.4618],[19.6419,1.6382],[19.6945,1.8297]],"30":[[19.3585,4.3289],[19.3585,8.4021],[19.2481,8.4514],[19.2027,8.5639],[19.2481,8.6763],[19.3585,8.7257],[19.3585,8.7711],[19.2481,8.8205],[19.2027,8.933],[19.2481,9.0454],[19.3585,9.0948],[19.3585,9.1402],[19.2481,9.1896],[19.2027,9.302],[19.2481,9.4145],[19.3585,9.4639],[19.3585,9.5275],[20.2059,9.5275],[20.2059,4.3289]],"34":[[18.3087,13.7268],[18.2771,13.4964],[18.2964,13.3281],[18.334,13.2208],[18.4011,13.1116],[18.6375,12.8794],[18.9232,12.6535],[18.9917,12.5631],[19.0457,12.3371],[19.0297,12.133],[18.9032,11.7156],[18.9198,11.4995],[19.0037,11.2928],[19.1435,11.1212],[19.2765,11.0315],[19.4264,10.9789],[19.9838,10.9244],[20.2692,10.9441],[20.2819,13.6509]],"38":[[5.8922,13.8406],[11.5122,13.8406],[11.7059,13.893],[11.8436,14.0307],[11.896,14.2244],[11.896,17.7067],[11.8436,17.9004],[11.7059,18.0381],[11.5122,18.0905],[5.8922,18.0905],[5.6985,18.0381],[5.5608,17.9004],[5.5084,17.7067],[5.5084,14.2244],[5.5608,14.0307],[5.6985,13.893]],"43":[[19.3459,17.2557],[18.993,17.2854],[18.5791,17.4072],[18.3524,17.5224],[18.1279,17.6843],[17.9166,17.9007],[17.7502,18.1456],[17.638,18.3899],[17.57,18.623],[17.5259,19.0126],[17.5179,22.1055],[17.5781,22.5207],[17.6567,22.7564],[17.7792,22.9986],[17.9545,23.2384],[18.165,23.4434],[18.385,23.5975],[18.6045,23.7078],[19.0022,23.8266],[19.3459,23.8582],[19.3459,23.1626],[19.039,23.0379],[18.8322,22.9002],[18.6249,22.6946],[18.4718,22.4625],[18.3779,22.2374],[18.3107,21.8751],[18.2904,18.9808],[18.3309,18.7861],[18.4197,18.567],[18.5743,18.3435],[18.7605,18.1742],[18.9495,18.0624],[19.3459,17.9514]],"57":[[10.5557,31.1817],[2.2066,31.1817],[2.0389,31.1546],[1.8932,31.0793],[1.7783,30.9644],[1.703,30.8187],[1.6759,30.651],[1.6759,27.5385],[1.703,27.3707],[1.7783,27.225],[1.8932,27.1101],[2.0389,27.0348],[2.2066,27.0077],[10.5557,27.0077],[10.7234,27.0348],[10.8691,27.1101],[10.984,27.225],[11.0593,27.3707],[11.0864,27.5385],[11.0864,30.651],[11.0593,30.8187],[10.984,30.9644],[10.8691,31.0793],[10.7234,31.1546]],"65":[[3.7414,22.1604],[3.7219,22.3541],[3.6659,22.5346],[3.5772,22.6979],[3.4598,22.8402],[3.3176,22.9576],[3.1543,23.0462],[2.9738,23.1022],[2.7801,23.1217],[2.5864,23.1022],[2.4059,23.0462],[2.2427,22.9576],[2.1004,22.8402],[1.983,22.6979],[1.8944,22.5346],[1.8384,22.3541],[1.8188,22.1604],[1.8384,21.9667],[1.8944,21.7862],[1.983,21.6229],[2.1004,21.4806],[2.2427,21.3633],[2.4059,21.2746],[2.5864,21.2186],[2.7801,21.1991],[2.9738,21.2186],[3.1543,21.2746],[3.3176,21.3633],[3.4598,21.4806],[3.5772,21.6229],[3.6659,21.7862],[3.7219,21.9667]],"69":[[13.9448,13.8041],[13.9448,14.8528],[12.8994,14.8528],[12.8994,14.7569],[12.3294,14.7569],[12.3294,16.1128],[12.1945,16.2082],[12.0897,16.3355],[12.0219,16.488],[11.9978,16.6592],[12.0219,16.8305],[12.0897,16.9831],[12.1945,17.1104],[12.3294,17.2057],[12.3294,18.2999],[11.3631,18.2999],[11.3631,18.6748],[12.3294,18.6748],[12.3294,19.3166],[12.8994,19.3166],[12.8994,17.2057],[13.0343,17.1104],[13.139,16.9831],[13.2068,16.8305],[13.2309,16.6593],[13.2068,16.488],[13.139,16.3355],[13.0343,16.2082],[12.8994,16.1128],[12.8994,15.2205],[13.9448,15.2205],[13.9448,15.8263],[14.3342,15.8263],[14.3342,13.8041]]};
+const HALL_W=20.5412,HALL_D=31.8817;
 const C = {
   floor: 0xe7e3d9,
   wall: 0xf1ede3,
@@ -72,7 +57,7 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x111210);
-scene.fog = new THREE.Fog(0x111210, 30, 60);
+scene.fog=new THREE.Fog(0x111210,52,105);
 
 const camera = new THREE.PerspectiveCamera(54, 1, 0.1, 140);
 
@@ -99,39 +84,14 @@ function canvasTexture(canvas, repeat) {
   return texture;
 }
 
-/* Пол: светлый полированный бетон с плитами */
-function floorTexture() {
-  const c = makeCanvas(1024, 1024);
-  const ctx = c.getContext("2d");
-  const g = ctx.createLinearGradient(0, 0, 1024, 1024);
-  g.addColorStop(0, "#efece3");
-  g.addColorStop(0.5, "#e7e3d8");
-  g.addColorStop(1, "#ece8dd");
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 1024, 1024);
-  ctx.globalAlpha = 0.5;
-  for (let i = 0; i < 2400; i += 1) {
-    ctx.fillStyle = i % 7 === 0 ? "#d9d4c7" : "#f5f2e9";
-    ctx.beginPath();
-    ctx.arc(Math.random() * 1024, Math.random() * 1024, 1 + Math.random() * 2.2, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.globalAlpha = 1;
-  ctx.strokeStyle = "rgba(160,152,136,0.28)";
-  ctx.lineWidth = 2;
-  for (let i = 1; i < 4; i += 1) {
-    ctx.beginPath();
-    ctx.moveTo((i * 1024) / 4, 0);
-    ctx.lineTo((i * 1024) / 4, 1024);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(0, (i * 1024) / 4);
-    ctx.lineTo(1024, (i * 1024) / 4);
-    ctx.stroke();
-  }
-  return c;
+function seededRandom(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};}
+function floorTexture(bump=false){
+ const c=makeCanvas(1024,1024),ctx=c.getContext("2d"),rnd=seededRandom(18641);
+ ctx.fillStyle=bump?"#888888":"#c5c2b9";ctx.fillRect(0,0,1024,1024);
+ for(let y=0;y<4;y++)for(let x=0;x<4;x++){let v=Math.floor(185+rnd()*18);ctx.fillStyle=bump?"#909090":`rgb(${v+9},${v+6},${v-2})`;ctx.fillRect(x*256+2,y*256+2,252,252);}
+ for(let i=0;i<18000;i++){ctx.globalAlpha=.16;ctx.fillStyle=bump?(i%4?"#bbb":"#555"):(i%7===0?"#807f78":i%3===0?"#9c9284":"#e7e4dc");ctx.beginPath();ctx.arc(rnd()*1024,rnd()*1024,.35+rnd()*1.5,0,Math.PI*2);ctx.fill();}
+ ctx.globalAlpha=1;return c;
 }
-
 /* Окна макетов зданий */
 function windowsTexture(seed) {
   const c = makeCanvas(256, 256);
@@ -294,104 +254,53 @@ function lavraTexture() {
  *  Свет
  * ------------------------------------------------------------------ */
 
-scene.add(new THREE.HemisphereLight(0xfffaf0, 0x2b2a25, 1.0));
-
-const keyLight = new THREE.DirectionalLight(0xfff3e0, 2.0);
-keyLight.position.set(16, 15, 10);
-keyLight.castShadow = true;
-keyLight.shadow.mapSize.set(mobileGPU ? 1024 : 2048, mobileGPU ? 1024 : 2048);
-keyLight.shadow.camera.left = -24;
-keyLight.shadow.camera.right = 24;
-keyLight.shadow.camera.top = 24;
-keyLight.shadow.camera.bottom = -24;
-keyLight.shadow.bias = -0.0005;
-scene.add(keyLight);
-
-const fillLight = new THREE.DirectionalLight(0xdfe8ff, 0.65);
-fillLight.position.set(-10, 9, -12);
-scene.add(fillLight);
-
-[[5, 4.0, 8], [11, 4.0, 12], [7, 4.0, 19]].forEach(function (p) {
-  const lamp = new THREE.PointLight(0xfff1d6, 26, 16, 2);
-  lamp.position.set(p[0], p[1], p[2]);
-  scene.add(lamp);
-});
-
-/* ------------------------------------------------------------------ *
- *  Оболочка зала: контур, стены, потолок
- * ------------------------------------------------------------------ */
-
-const hallShape = new THREE.Shape();
-HALL.forEach(function (p, i) {
-  if (i === 0) hallShape.moveTo(p[0], p[1]);
-  else hallShape.lineTo(p[0], p[1]);
-});
-hallShape.closePath();
-
-const hallGeometry = new THREE.ShapeGeometry(hallShape);
-hallGeometry.rotateX(Math.PI / 2); /* плоскость XY → XZ, нормаль вниз */
-
-const floor = new THREE.Mesh(
-  hallGeometry,
-  new THREE.MeshStandardMaterial({ map: canvasTexture(floorTexture(), [3, 3]), color: 0xffffff, roughness: 0.9, metalness: 0.04, side: THREE.DoubleSide })
-);
-floor.position.y = 0;
-floor.receiveShadow = true;
-scene.add(floor);
-
-/* потолок — та же форма, нормаль вниз, чтобы сверху сцена читалась как разрез */
-const ceiling = new THREE.Mesh(
-  hallGeometry.clone(),
-  new THREE.MeshStandardMaterial({ color: C.ceiling, roughness: 0.96, side: THREE.FrontSide })
-);
-ceiling.position.y = HALL_H;
-scene.add(ceiling);
-
-/* световая полоса потолка */
-const stripLight = new THREE.Mesh(
-  new THREE.BoxGeometry(11.0, 0.06, 0.5),
-  new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff3da, emissiveIntensity: 1.5 })
-);
-stripLight.position.set(8.0, HALL_H - 0.06, 9.0);
-scene.add(stripLight);
-
-/* стены по контуру */
-const wallMaterial = new THREE.MeshStandardMaterial({ color: C.wall, roughness: 0.93, side: THREE.DoubleSide });
-const wallMaterialShade = new THREE.MeshStandardMaterial({ color: C.wallShade, roughness: 0.95, side: THREE.DoubleSide });
-
-for (let i = 0; i < HALL.length; i += 1) {
-  const a = HALL[i];
-  const b = HALL[(i + 1) % HALL.length];
-  const dx = b[0] - a[0];
-  const dz = b[1] - a[1];
-  const len = Math.hypot(dx, dz);
-  if (len < 0.2) continue;
-  const wallMesh = new THREE.Mesh(new THREE.PlaneGeometry(len, HALL_H), i % 2 ? wallMaterial : wallMaterialShade);
-  wallMesh.position.set((a[0] + b[0]) / 2, HALL_H / 2, (a[1] + b[1]) / 2);
-  wallMesh.rotation.y = Math.atan2(-dz, dx);
-  wallMesh.receiveShadow = true;
-  scene.add(wallMesh);
-  /* плинтус */
-  const skirt = new THREE.Mesh(new THREE.BoxGeometry(len, 0.14, 0.05), new THREE.MeshStandardMaterial({ color: 0xbdb6a6, roughness: 0.8 }));
-  skirt.position.set((a[0] + b[0]) / 2, 0.07, (a[1] + b[1]) / 2);
-  skirt.rotation.y = Math.atan2(-dz, dx);
-  scene.add(skirt);
-}
-
+// PBR reflection environment generated once, with no external assets.
+const envScene=new THREE.Scene();envScene.background=new THREE.Color(0x626568);
+function envPanel(w,h,x,y,z,rx,ry,rgb){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color().setRGB(...rgb),side:THREE.DoubleSide}));m.position.set(x,y,z);m.rotation.set(rx,ry,0);envScene.add(m);}
+envPanel(18,12,0,8,0,Math.PI/2,0,[3,2.8,2.5]);envPanel(9,8,-8,2,1,0,Math.PI/2,[1.55,1.72,1.9]);envPanel(7,9,7,3,-4,0,-Math.PI/2,[2.1,1.78,1.36]);
+try{const pmrem=new THREE.PMREMGenerator(renderer);scene.environment=pmrem.fromScene(envScene,.06,.1,80).texture;scene.environmentIntensity=.58;pmrem.dispose();}catch(e){console.warn("Environment unavailable",e);}
+envScene.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose();}});
+scene.add(new THREE.HemisphereLight(0xfffaf0,0x535553,.78));
+const keyLight=new THREE.DirectionalLight(0xfff1dc,1.65);keyLight.position.set(8,19,24);keyLight.target.position.set(10,0,15);keyLight.castShadow=true;
+keyLight.shadow.mapSize.set(mobileGPU?1024:2048,mobileGPU?1024:2048);Object.assign(keyLight.shadow.camera,{left:-22,right:22,top:25,bottom:-25,near:.5,far:65});keyLight.shadow.bias=-.00015;keyLight.shadow.normalBias=.026;keyLight.shadow.radius=3;scene.add(keyLight,keyLight.target);
+const fillLight=new THREE.DirectionalLight(0xd6e8ff,.45);fillLight.position.set(-12,10,5);scene.add(fillLight);
+function shapeFrom(points,ox=0,oz=0){const sh=new THREE.Shape();points.forEach(([x,z],i)=>{if(!i)sh.moveTo(x-ox,-(z-oz));else sh.lineTo(x-ox,-(z-oz));});sh.closePath();return sh;}
+function flatGeometry(points){const geo=new THREE.ShapeGeometry(shapeFrom(points));geo.rotateX(-Math.PI/2);return geo;}
+function extruded(points,height,material,ox=0,oz=0,bevel=0){const geo=new THREE.ExtrudeGeometry(shapeFrom(points,ox,oz),{depth:height,bevelEnabled:bevel>0,bevelThickness:bevel,bevelSize:bevel,bevelSegments:2,steps:1});geo.rotateX(-Math.PI/2);const mesh=new THREE.Mesh(geo,material);mesh.castShadow=true;mesh.receiveShadow=true;return mesh;}
+function roundedPoints(w,d,r){const p=[];for(const [x,z,start] of [[w/2-r,d/2-r,0],[-w/2+r,d/2-r,Math.PI/2],[-w/2+r,-d/2+r,Math.PI],[w/2-r,-d/2+r,Math.PI*1.5]])for(let i=0;i<=6;i++){const a=start+i*Math.PI/12;p.push([x+r*Math.cos(a),z+r*Math.sin(a)]);}return p;}
+function roundBase(w,d,h,r,mat,y=0){const m=extruded(roundedPoints(w,d,r),h,mat,0,0,.008);m.position.y=y;return m;}
+function box(w,h,d,mat,x=0,y=0,z=0){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;return m;}
+const metalDark=new THREE.MeshStandardMaterial({color:0x343b40,roughness:.36,metalness:.64});
+const satinWhite=new THREE.MeshStandardMaterial({color:0xe9e9e3,roughness:.4,metalness:.08});
+const darkGlass=new THREE.MeshPhysicalMaterial({color:0x20323b,roughness:.15,metalness:.45,clearcoat:1,clearcoatRoughness:.1});
+const aluminum=new THREE.MeshStandardMaterial({color:0xbfc4c6,roughness:.29,metalness:.8});
+const hallGeometry=flatGeometry(HALL),positions=hallGeometry.attributes.position,uv=hallGeometry.attributes.uv;
+for(let i=0;i<positions.count;i++)uv.setXY(i,positions.getX(i)/2.4,positions.getZ(i)/2.4);uv.needsUpdate=true;
+const bumpMap=new THREE.CanvasTexture(floorTexture(true));bumpMap.wrapS=bumpMap.wrapT=THREE.RepeatWrapping;
+const floor=new THREE.Mesh(hallGeometry,new THREE.MeshPhysicalMaterial({map:canvasTexture(floorTexture(),[1,1]),bumpMap,bumpScale:.012,roughness:.62,metalness:.04,clearcoat:.22,clearcoatRoughness:.42}));floor.receiveShadow=true;scene.add(floor);
+const ceiling=new THREE.Mesh(flatGeometry(HALL),new THREE.MeshStandardMaterial({color:0xf0f0eb,emissive:0x9b9587,emissiveIntensity:.23,roughness:.88,side:THREE.BackSide}));ceiling.position.y=HALL_H;scene.add(ceiling);
+const wallsGroup=new THREE.Group(),wallMaterial=new THREE.MeshStandardMaterial({color:0xd9d8d0,roughness:.76}),skirtMaterial=new THREE.MeshStandardMaterial({color:0x41464a,roughness:.52,metalness:.22});
+SOURCE_WALLS.forEach(poly=>{const wall=extruded(poly,HALL_H-.12,wallMaterial);wall.position.y=.12;wall.castShadow=false;wallsGroup.add(wall);const skirt=extruded(poly,.12,skirtMaterial);skirt.castShadow=false;wallsGroup.add(skirt);});scene.add(wallsGroup);
+const stripLight=new THREE.Group(),diffuser=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xfff0cc,emissiveIntensity:2,roughness:.45});
+const fixtures=[[14.9,4.7],[10.5,8.2],[15.4,10.6],[8.8,16.2],[15.9,17.4],[4,21.6],[12.3,22.4],[17.5,23.6],[6.4,28.5]];
+fixtures.forEach(([x,z],i)=>{const a=box(i===3?4.8:3,.065,.19,metalDark,x,HALL_H-.055,z),b=box(i===3?4.72:2.92,.018,.13,diffuser,x,HALL_H-.1,z);a.castShadow=b.castShadow=false;stripLight.add(a,b);const l=new THREE.SpotLight(0xfff4e3,mobileGPU?36:55,14,Math.PI/4,.72,2);l.position.set(x,HALL_H-.13,z);l.target.position.set(x,0,z);scene.add(l,l.target);});scene.add(stripLight);
+const sourceInlays=new THREE.Group();
+for(const [id,color] of Object.entries({"10":0x91a99a,"11":0x9cae99,"12":0xb1bdc6,"13":0xd3b69a,"14":0xb6aca5,"15":0xc2bbb5,"16":0xa9bbc7,"29":0xa7b8a8,"34":0xc8b5a5,"43":0x9caa85,"57":0x9db0c4,"69":0xb7c4c9})){const m=new THREE.Mesh(flatGeometry(FP[id]),new THREE.MeshStandardMaterial({color,roughness:.8}));m.position.y=id==="57"?.013:.009;m.receiveShadow=true;sourceInlays.add(m);}scene.add(sourceInlays);
+const planOverlay=new THREE.Group();
+for(const [id,color] of Object.entries({"10":0x4ea986,"11":0x4ea986,"19":0xc1a36b,"38":0x617b97,"43":0x8eaa56,"57":0x678fd0})){planOverlay.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(FP[id].map(([x,z])=>new THREE.Vector3(x,.027,z))),new THREE.LineBasicMaterial({color,transparent:true,opacity:.8})));}planOverlay.visible=false;scene.add(planOverlay);
 /* ------------------------------------------------------------------ *
  *  Зона 2 «Золотое кольцо России» — диагональная панорама
  * ------------------------------------------------------------------ */
 
 const goldGroup = new THREE.Group();
-goldGroup.position.set(9.4, 0, 4.25);
-goldGroup.rotation.y = Math.atan2(-7.0, 10.4);
+goldGroup.position.set(10.75,0,6.631);goldGroup.rotation.y=.595;
 scene.add(goldGroup);
 
 const goldBand = new THREE.Mesh(
-  new THREE.BoxGeometry(11.4, 0.95, 0.4),
+  new THREE.BoxGeometry(9.28,1.05,1.42),
   new THREE.MeshStandardMaterial({ color: 0x3c4043, roughness: 0.65 })
 );
-goldBand.position.y = 0.48;
+goldBand.position.y=.54;goldBand.castShadow=true;goldBand.receiveShadow=true;
 goldGroup.add(goldBand);
 
 const goldCanvas = makeCanvas(2048, 256);
@@ -421,17 +330,17 @@ paintGold();
 const goldTexture = canvasTexture(goldCanvas);
 
 const goldScreen = new THREE.Mesh(
-  new THREE.PlaneGeometry(11.2, 0.86),
+  new THREE.PlaneGeometry(9.08,.91),
   new THREE.MeshStandardMaterial({ map: goldTexture, emissive: 0xffffff, emissiveMap: goldTexture, emissiveIntensity: 1.05, roughness: 0.5 })
 );
-goldScreen.position.set(0, 0.5, 0.22);
+goldScreen.position.set(0,.57,.721);
 goldScreen.userData.exhibitId = "ring-panorama";
-goldGroup.add(goldScreen);
+goldGroup.add(goldScreen);goldGroup.add(box(9.28,.045,1.42,aluminum,0,1.085,0));
 
 /* лавра — круглый макет у западного конца панорамы */
 const lavra = new THREE.Group();
-lavra.position.set(5.0, 0, 8.1);
-const lavraBase = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.6, 0.18, 36), new THREE.MeshStandardMaterial({ color: 0xcfc7b4, roughness: 0.85 }));
+lavra.position.set(6.362,0,11.393);
+const lavraBase = new THREE.Mesh(new THREE.CylinderGeometry(1.77,1.83,.18,64), new THREE.MeshStandardMaterial({ color: 0xcfc7b4, roughness: 0.85 }));
 lavraBase.position.y = 0.09;
 lavra.add(lavraBase);
 const lavraBody = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.85, 1.1), new THREE.MeshStandardMaterial({ color: 0xf1ece0, roughness: 0.8 }));
@@ -442,7 +351,11 @@ lavra.add(lavraBody);
 const lavraDome = new THREE.Mesh(new THREE.SphereGeometry(0.45, 20, 14, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ map: lavraTexture(), metalness: 0.35, roughness: 0.45 }));
 lavraDome.position.y = 1.02;
 lavra.add(lavraDome);
-scene.add(lavra);
+const goldMetal=new THREE.MeshPhysicalMaterial({color:0xc9a258,roughness:.24,metalness:.82,clearcoat:.26});
+lavraDome.material=goldMetal;lavraDome.scale.y=1.35;lavraDome.position.y=1.23;
+lavra.add(box(1.46,.11,1.46,metalDark,0,.98,0));
+for(const [x,z] of [[-.43,-.43],[.43,-.43],[-.43,.43],[.43,.43]]){const t=new THREE.Mesh(new THREE.CylinderGeometry(.13,.15,.41,20),satinWhite);t.position.set(x,1.18,z);lavra.add(t);const d=new THREE.Mesh(new THREE.SphereGeometry(.21,24,16),goldMetal);d.scale.set(.84,1.12,.84);d.position.set(x,1.46,z);lavra.add(d);lavra.add(box(.026,.20,.026,goldMetal,x,1.78,z));lavra.add(box(.13,.025,.025,goldMetal,x,1.82,z));}
+lavra.add(box(.035,.25,.035,goldMetal,0,1.97,0));lavra.add(box(.20,.03,.03,goldMetal,0,2.02,0));scene.add(lavra);
 
 /* звонница — небольшие колоколообразные объёмы */
 [-0.9, 0, 0.9].forEach(function (offset, i) {
@@ -450,7 +363,7 @@ scene.add(lavra);
     new THREE.CylinderGeometry(0.16 + i * 0.03, 0.3 + i * 0.04, 0.7, 18),
     new THREE.MeshStandardMaterial({ color: 0xd8c59a, metalness: 0.5, roughness: 0.4 })
   );
-  bell.position.set(8.6 + offset, 0.6, 5.6);
+  bell.position.set(14.02+offset,.6,8.97);bell.material.roughness=.29;bell.material.metalness=.83;bell.castShadow=true;
   bell.userData.exhibitId = "ring-bells";
   scene.add(bell);
 });
@@ -460,7 +373,7 @@ scene.add(lavra);
  * ------------------------------------------------------------------ */
 
 const binoc = new THREE.Group();
-binoc.position.set(13.6, 0, 3.6);
+binoc.position.set(18.58,0,2.03);
 const binocPost = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 1.1, 10), new THREE.MeshStandardMaterial({ color: 0x6d7378, metalness: 0.5, roughness: 0.4 }));
 binocPost.position.y = 0.55;
 binoc.add(binocPost);
@@ -474,7 +387,7 @@ binoc.userData.exhibitId = "context-education";
 scene.add(binoc);
 
 const drone = new THREE.Group();
-drone.position.set(14.2, 1.6, 5.4);
+drone.position.set(18.55,1.75,4.2);
 const droneBody = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.12, 0.34), new THREE.MeshStandardMaterial({ color: 0x30363a, metalness: 0.3, roughness: 0.5 }));
 drone.add(droneBody);
 [[-0.32, -0.32], [0.32, -0.32], [-0.32, 0.32], [0.32, 0.32]].forEach(function (p) {
@@ -490,8 +403,7 @@ scene.add(drone);
 
 /* TORUM 785 */
 const torum = new THREE.Group();
-torum.position.set(12.6, 0, 7.4);
-torum.rotation.y = -0.5;
+torum.position.set(18.65,0,7.3);torum.rotation.y=Math.PI/2;
 const torumBody = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.6, 0.95), new THREE.MeshStandardMaterial({ color: 0xc9a227, roughness: 0.5 }));
 torumBody.position.y = 0.55;
 torumBody.castShadow = true;
@@ -506,130 +418,52 @@ torum.add(torumHead);
   wheel.position.set(p[0], 0.26, p[1]);
   torum.add(wheel);
 });
-scene.add(torum);
+torum.add(box(.64,.53,.74,darkGlass,-.40,1.02,0));torum.add(box(.75,.075,.82,satinWhite,-.4,1.33,0));for(let i=0;i<11;i++)torum.add(box(.045,.065,1.52,metalDark,.66+i*.026,.37,0));scene.add(torum);
 
 /* ------------------------------------------------------------------ *
  *  Зона 3.1 «Транспортная инфраструктура» — модуль в центре
  * ------------------------------------------------------------------ */
 
-const transport = new THREE.Group();
-transport.position.set(7.8, 0, 14.6);
-scene.add(transport);
-
-const road = new THREE.Mesh(new THREE.BoxGeometry(13.0, 0.02, 1.6), new THREE.MeshStandardMaterial({ color: C.asphalt, roughness: 0.85 }));
-road.position.set(0, 0.01, 0);
-road.receiveShadow = true;
-transport.add(road);
-const dashMat = new THREE.MeshStandardMaterial({ color: 0xf3efe2, emissive: 0xf3efe2, emissiveIntensity: 0.22 });
-for (let x = -6.0; x <= 6.0; x += 0.95) {
-  const dash = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.012, 0.1), dashMat);
-  dash.position.set(x, 0.025, 0);
-  transport.add(dash);
-}
-
-const body = new THREE.Mesh(new THREE.BoxGeometry(8.4, 0.62, 2.6), new THREE.MeshStandardMaterial({ color: C.transport, roughness: 0.5, metalness: 0.15 }));
-body.position.y = 0.31;
-body.castShadow = true;
-body.receiveShadow = true;
-body.userData.exhibitId = "transport-module";
-transport.add(body);
-
-const deck = new THREE.Mesh(new THREE.BoxGeometry(8.5, 0.06, 2.7), new THREE.MeshStandardMaterial({ color: 0xdfe7f2, roughness: 0.7 }));
-deck.position.y = 0.63;
-deck.castShadow = true;
-transport.add(deck);
-
-const wheelMat = new THREE.MeshStandardMaterial({ color: 0x2b2f33, roughness: 0.8 });
-[[-3.4, 1.05], [3.4, 1.05], [-3.4, -1.05], [3.4, -1.05], [-1.2, 1.05], [1.2, 1.05], [-1.2, -1.05], [1.2, -1.05]].forEach(function (p) {
-  const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.16, 20), wheelMat);
-  wheel.rotation.x = Math.PI / 2;
-  wheel.position.set(p[0], 0.34, p[1]);
-  wheel.castShadow = true;
-  transport.add(wheel);
-});
-
-function moduleStrip(z) {
-  const plane = new THREE.Mesh(
-    new THREE.PlaneGeometry(7.9, 0.55),
-    new THREE.MeshStandardMaterial({ map: stripTexture, emissive: 0xffffff, emissiveMap: stripTexture, emissiveIntensity: 1.2, roughness: 0.4 })
-  );
-  plane.position.set(0, 0.93, z);
-  plane.rotation.y = z > 0 ? Math.PI : 0;
-  plane.userData.exhibitId = "transport-module";
-  transport.add(plane);
-  const frame = new THREE.Mesh(new THREE.BoxGeometry(8.0, 0.62, 0.05), new THREE.MeshStandardMaterial({ color: 0x1d2c4c, roughness: 0.5 }));
-  frame.position.set(0, 0.93, z + (z > 0 ? 0.03 : -0.03));
-  transport.add(frame);
-}
-moduleStrip(1.31);
-moduleStrip(-1.31);
-
-/* навесной экран */
-const overheadGroup = new THREE.Group();
-overheadGroup.position.set(0.6, 3.15, -0.4);
-const overheadTex = overheadTexture(0);
-const overheadScreen = new THREE.Mesh(
-  new THREE.PlaneGeometry(2.8, 1.55),
-  new THREE.MeshStandardMaterial({ map: overheadTex, emissive: 0xffffff, emissiveMap: overheadTex, emissiveIntensity: 1.25, roughness: 0.4 })
-);
-overheadScreen.userData.exhibitId = "transport-module";
-overheadGroup.add(overheadScreen);
-const overheadBar = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.06, 0.08), new THREE.MeshStandardMaterial({ color: 0x33383c, metalness: 0.6, roughness: 0.4 }));
-overheadBar.position.set(0, 0.82, 0.02);
-overheadGroup.add(overheadBar);
-[-1.2, 1.2].forEach(function (x) {
-  const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.95, 6), new THREE.MeshStandardMaterial({ color: 0x444a4e }));
-  cable.position.set(x, 1.3, 0.02);
-  overheadGroup.add(cable);
-});
-transport.add(overheadGroup);
-
-/* мост с эстакадой у восточного конца полотна */
-const bridge = new THREE.Group();
-bridge.position.set(5.1, 0, 0);
-const bridgeDeck = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.16, 1.7), new THREE.MeshStandardMaterial({ color: 0xd7d3c8, roughness: 0.8 }));
-bridgeDeck.position.y = 1.15;
-bridgeDeck.castShadow = true;
-bridgeDeck.userData.exhibitId = "transport-road";
-bridge.add(bridgeDeck);
-[-0.78, 0.78].forEach(function (z) {
-  const rail = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.05, 0.05), new THREE.MeshStandardMaterial({ color: 0xb8b3a6, roughness: 0.6, metalness: 0.3 }));
-  rail.position.set(0, 1.45, z);
-  bridge.add(rail);
-});
-[-0.85, 0.85].forEach(function (x) {
-  const pier = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.15, 1.6), new THREE.MeshStandardMaterial({ color: 0xbdb8ab, roughness: 0.85 }));
-  pier.position.set(x, 0.58, 0);
-  pier.castShadow = true;
-  bridge.add(pier);
-});
-transport.add(bridge);
-
-/* рельсы вдоль полотна */
-[-2.6, 2.6].forEach(function () {
-  const rail = new THREE.Mesh(new THREE.BoxGeometry(12.4, 0.05, 0.1), new THREE.MeshStandardMaterial({ color: 0xa9b0b6, metalness: 0.7, roughness: 0.45 }));
-  rail.position.set(0, 0.03, 3.1);
-  transport.add(rail);
-});
-
+const transport=new THREE.Group(),TX=8.702,TZ=15.966,TW=6.388,TD=4.25;
+transport.position.set(TX,0,TZ);scene.add(transport);
+const baseMat=new THREE.MeshStandardMaterial({color:0x293d54,metalness:.18,roughness:.48});
+const topMat=new THREE.MeshPhysicalMaterial({color:0xe3e7e8,roughness:.38,metalness:.12,clearcoat:.3,clearcoatRoughness:.3});
+const toe=extruded(FP["38"],.12,metalDark,TX,TZ);transport.add(toe);
+const body=extruded(FP["38"],.58,baseMat,TX,TZ);body.position.y=.12;body.userData.exhibitId="transport-module";transport.add(body);
+transport.add(roundBase(TW-.12,TD-.12,.10,.31,topMat,.70));
+for(const sign of [-1,1]){const z=sign*(TD/2-.055);transport.add(box(TW-.6,.57,.085,metalDark,0,.405,z));const plane=new THREE.Mesh(new THREE.PlaneGeometry(TW-.75,.49),new THREE.MeshStandardMaterial({map:stripTexture,emissive:0xffffff,emissiveMap:stripTexture,emissiveIntensity:.92,roughness:.26}));plane.position.set(0,.405,sign*(TD/2+.012));plane.rotation.y=sign>0?0:Math.PI;plane.userData.exhibitId="transport-module";transport.add(plane);transport.add(box(TW-.52,.03,.035,aluminum,0,.72,z+sign*.022));}
+const road=box(5.65,.025,1.17,new THREE.MeshStandardMaterial({color:0x4a4b4d,roughness:.91}),0,.825,0);road.userData.exhibitId="transport-road";transport.add(road);
+const paintMat=new THREE.MeshStandardMaterial({color:0xece9df,roughness:.8});
+for(let x=-2.45;x<2.6;x+=.42)transport.add(box(.22,.006,.035,paintMat,x,.841,0));
+for(const z of [-.53,.53])transport.add(box(5.55,.006,.028,paintMat,0,.841,z));
+for(const z of [1.32,1.57]){const rail=box(5.3,.035,.038,aluminum,0,.84,z);rail.userData.exhibitId="transport-rail";transport.add(rail);}
+for(let x=-2.55;x<2.6;x+=.26)transport.add(box(.075,.023,.34,metalDark,x,.817,1.445));
+function miniCar(x,z,color,length=.37){const m=new THREE.Group();m.position.set(x,.86,z);m.add(box(length,.11,.17,new THREE.MeshPhysicalMaterial({color,metalness:.25,roughness:.27,clearcoat:.7}),0,.09,0));m.add(box(length*.52,.085,.15,darkGlass,-length*.03,.175,0));for(const a of [-1,1])for(const b of [-1,1]){const tire=new THREE.Mesh(new THREE.CylinderGeometry(.047,.047,.03,12),metalDark);tire.rotation.x=Math.PI/2;tire.position.set(a*length*.28,.047,b*.088);m.add(tire);}transport.add(m);}
+miniCar(-2.2,.25,0xe9e8e1);miniCar(-.65,-.25,0x3a668a);miniCar(1.42,.25,0xc17a45,.43);
+const bridge=new THREE.Group();bridge.position.set(1.60,.83,0);bridge.add(box(1.48,.085,1.2,topMat,0,.41,0));for(const z of [-.55,.55])bridge.add(box(1.49,.045,.045,aluminum,0,.57,z));for(const x of [-.59,.59])bridge.add(box(.11,.40,1.12,metalDark,x,.2,0));bridge.children[0].userData.exhibitId="transport-road";transport.add(bridge);
+for(let i=0;i<7;i++){const mat=new THREE.MeshStandardMaterial({color:[0x69838c,0xa36b50,0x78918b,0xc2b7a0][i%4],roughness:.6,metalness:.22});transport.add(box(.4,.16,.18,mat,-2.36+(i%4)*.43,.89,-1.34-Math.floor(i/4)*.24));}
+const terminal=roundBase(1.18,.92,.24,.05,satinWhite,.81);terminal.position.set(.9,.81,-1.31);transport.add(terminal);transport.add(box(1.24,.045,.98,darkGlass,.9,1.08,-1.31));
+const overheadGroup=new THREE.Group();overheadGroup.position.set(.2,3.04,-.55);const overheadTex=overheadTexture(0);overheadGroup.add(box(3.28,1.86,.13,metalDark));
+const overheadScreen=new THREE.Mesh(new THREE.PlaneGeometry(3.2,1.8),new THREE.MeshStandardMaterial({map:overheadTex,emissive:0xffffff,emissiveMap:overheadTex,emissiveIntensity:.93,roughness:.24}));overheadScreen.position.z=.071;overheadScreen.userData.exhibitId="transport-module";overheadGroup.add(overheadScreen);for(const x of [-1.32,1.32]){const cable=new THREE.Mesh(new THREE.CylinderGeometry(.014,.014,.29,10),aluminum);cable.position.set(x,1.065,0);overheadGroup.add(cable);}transport.add(overheadGroup);
 /* ------------------------------------------------------------------ *
  *  Зона 3.3 «Наукограды» — площадка на юго-западе
  * ------------------------------------------------------------------ */
 
 const naukograds = new THREE.Group();
-naukograds.position.set(3.4, 0, 18.6);
+naukograds.position.set(3.85,0,22);
 scene.add(naukograds);
 
-const platform = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.4, 3.6), new THREE.MeshStandardMaterial({ color: 0xcfd8d2, roughness: 0.8 }));
-platform.position.y = 0.2;
+const platform=roundBase(4.2,3.6,.38,.18,new THREE.MeshStandardMaterial({color:0x718a83,roughness:.51,metalness:.1}));
 platform.castShadow = true;
 platform.receiveShadow = true;
 platform.userData.exhibitId = "naukograd-platform";
 naukograds.add(platform);
 
-const platformTop = new THREE.Mesh(new THREE.BoxGeometry(4.0, 0.04, 3.4), new THREE.MeshStandardMaterial({ color: 0xe4e9e1, roughness: 0.9 }));
-platformTop.position.y = 0.42;
+const platformTop=roundBase(4.05,3.45,.045,.15,new THREE.MeshStandardMaterial({color:0xbfcfc2,roughness:.78}),.38);
 naukograds.add(platformTop);
+const pathMat=new THREE.MeshStandardMaterial({color:0xb5b7b2,roughness:.89});naukograds.add(box(3.55,.013,.26,pathMat,0,.436,-.08));naukograds.add(box(.25,.013,2.90,pathMat,.53,.437,0));
+const treeMat=new THREE.MeshStandardMaterial({color:0x617e5e,roughness:.88}),trunkMat=new THREE.MeshStandardMaterial({color:0x7c6f5c,roughness:.95});
+for(const [x,z] of [[-1.82,-.6],[-1.85,.85],[-1.1,-.38],[-.45,.25],[.9,-.35],[1.72,.1],[1.62,1.43]]){const t=new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,.23,8),trunkMat);t.position.set(x,.55,z);naukograds.add(t);const c=new THREE.Mesh(new THREE.IcosahedronGeometry(.15,1),treeMat);c.scale.y=1.16;c.position.set(x,.74,z);c.castShadow=true;naukograds.add(c);}
 
 const buildingMats = [
   new THREE.MeshStandardMaterial({ color: 0xe8e4d8, roughness: 0.85 }),
@@ -663,7 +497,7 @@ buildings.forEach(function (b, i) {
     new THREE.MeshStandardMaterial({ map: canvasTexture(windowsTexture(i)), emissive: 0xfff3c4, emissiveIntensity: 0.22, roughness: 0.6 })
   );
   win.position.set(b[0], 0.44 + b[4] / 2, b[2] + b[5] / 2 + 0.005);
-  naukograds.add(win);
+  naukograds.add(win);const back=win.clone();back.rotation.y=Math.PI;back.position.z=b[2]-b[5]/2-.006;naukograds.add(back);naukograds.add(box(b[3]+.025,.045,b[5]+.025,aluminum,b[0],.44+b[4]+.025,b[2]));
 });
 
 /* «Атом» */
@@ -732,7 +566,7 @@ const kioskScreen = new THREE.Mesh(
 );
 kioskScreen.position.set(0, 1.55, 0.02);
 kioskScreen.userData.exhibitId = "naukograd-screen";
-naukogradsScreen.add(kioskScreen);
+naukogradsScreen.add(box(1.92,1.10,.10,metalDark,0,1.55,-.043));naukogradsScreen.add(kioskScreen);const kioskBack=kioskScreen.clone();kioskBack.position.z=-.101;kioskBack.rotation.y=Math.PI;naukogradsScreen.add(kioskBack);
 naukograds.add(naukogradsScreen);
 
 /* аудиогид */
@@ -755,22 +589,22 @@ function wallPanel(id, label, color, z) {
     new THREE.PlaneGeometry(2.2, 1.65),
     new THREE.MeshStandardMaterial({ map: texture, emissive: 0xffffff, emissiveMap: texture, emissiveIntensity: 1.0, roughness: 0.5 })
   );
-  panel.position.set(15.14, 1.7, z);
+  panel.position.set(20.13,1.7,z);
   panel.rotation.y = -Math.PI / 2;
   panel.userData.exhibitId = id;
   scene.add(panel);
   const frame = new THREE.Mesh(new THREE.BoxGeometry(2.34, 1.79, 0.06), new THREE.MeshStandardMaterial({ color: 0x2b2f31, roughness: 0.6 }));
-  frame.position.set(15.18, 1.7, z);
+  frame.position.set(20.18,1.7,z);
   frame.rotation.y = -Math.PI / 2;
   scene.add(frame);
 }
-wallPanel("context-education", "3.2 Образование", "#b7df78", 8.6);
-wallPanel("context-it", "3.5 IT-кластер", "#52d5d7", 11.8);
-wallPanel("context-medicine", "3.6 Медицина", "#e5a39b", 15.0);
+wallPanel("context-education", "3.2 Образование", "#b7df78", 15.7);
+wallPanel("context-it", "3.5 IT-кластер", "#52d5d7", 20.55);
+wallPanel("context-medicine", "3.6 Медицина", "#e5a39b", 24.8);
 
 /* «Нитя» */
 const nityaGroup = new THREE.Group();
-nityaGroup.position.set(12.9, 1.7, 10.6);
+nityaGroup.position.set(12.251,1.75,21.915);
 const nityaBase = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.62, 1.1, 28), new THREE.MeshStandardMaterial({ color: 0xdad9d2, roughness: 0.75 }));
 nityaBase.position.y = -1.15;
 nityaBase.castShadow = true;
@@ -786,21 +620,16 @@ const nityaRing = new THREE.Mesh(new THREE.TorusGeometry(1.0, 0.03, 8, 60), new 
 nityaRing.rotation.x = Math.PI / 2.2;
 nityaRing.position.y = -0.4;
 nityaGroup.add(nityaRing);
-scene.add(nityaGroup);
+const nityaPlinth=roundBase(3.03,3.03,.15,1.46,new THREE.MeshStandardMaterial({color:0x80968e,roughness:.45,metalness:.15}));nityaPlinth.position.y=-1.75;nityaGroup.add(nityaPlinth);nitya.material=new THREE.MeshPhysicalMaterial({color:0xd7e9e5,metalness:.68,roughness:.19,clearcoat:.9,clearcoatRoughness:.14});nitya.scale.setScalar(1.15);scene.add(nityaGroup);
 
 /* «Моя поликлиника» */
-const clinic = new THREE.Group();
-clinic.position.set(2.4, 0, 21.8);
-const clinicBody = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.3, 2.2), new THREE.MeshStandardMaterial({ color: 0xf2f4ef, roughness: 0.75 }));
-clinicBody.position.y = 1.15;
-clinicBody.castShadow = true;
-clinicBody.userData.exhibitId = "context-medicine";
-clinic.add(clinicBody);
-const clinicBand = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.1, 2.3), new THREE.MeshStandardMaterial({ color: C.naukograds, emissive: C.naukograds, emissiveIntensity: 0.3 }));
-clinicBand.position.y = 2.24;
-clinic.add(clinicBand);
-scene.add(clinic);
-
+const clinic=new THREE.Group();clinic.position.set(6.381,0,29.095);
+clinic.add(roundBase(8.9,3.86,.07,.45,new THREE.MeshStandardMaterial({color:0xb2c4cd,roughness:.62})));
+const counter=roundBase(5.2,1.03,1,.24,satinWhite,.07);counter.position.z=.42;counter.userData.exhibitId="context-medicine";clinic.add(counter);
+const top=roundBase(5.28,1.11,.055,.26,new THREE.MeshPhysicalMaterial({color:0xf2f2eb,roughness:.29,clearcoat:.34}),1.07);top.position.z=.42;clinic.add(top);
+clinic.add(box(5.15,.055,.025,new THREE.MeshStandardMaterial({color:0x67b5ac,emissive:0x3b827c,emissiveIntensity:.6}),0,.83,.951));
+const clinicWall=box(6.9,2.6,.19,satinWhite,0,1.37,1.78);clinicWall.userData.exhibitId="context-medicine";clinic.add(clinicWall);
+const clinicTex=contextPanelTexture("МОЯ ПОЛИКЛИНИКА","#8fd4cc");const clinicScreen=new THREE.Mesh(new THREE.PlaneGeometry(3.7,1.7),new THREE.MeshStandardMaterial({map:clinicTex,emissive:0xffffff,emissiveMap:clinicTex,emissiveIntensity:.72,roughness:.3}));clinicScreen.rotation.y=Math.PI;clinicScreen.position.set(0,1.67,1.67);clinicScreen.userData.exhibitId="context-medicine";clinic.add(clinicScreen);scene.add(clinic);
 /* посетители: два деловых аватара из «Парка впечатлений» */
 const loader = new GLTFLoader();
 loader.setMeshoptDecoder(MeshoptDecoder);
@@ -819,6 +648,7 @@ const shadowTexture = (function () {
   return texture;
 })();
 const contactMaterial = new THREE.MeshBasicMaterial({ map: shadowTexture, transparent: true, depthWrite: false, toneMapped: false });
+const aoMaterial=contactMaterial.clone();aoMaterial.opacity=.64;for(const [x,z,w,d] of [[TX,TZ,TW+1,TD+1],[3.85,22,5.6,4.4],[12.25,21.92,4.1,4.1]]){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),aoMaterial);m.rotation.x=-Math.PI/2;m.position.set(x,.023,z);scene.add(m);}
 
 const PARK_PEOPLE = [
   { file: "aisha", speed: 0.92, start: 0 },
@@ -828,8 +658,8 @@ const AVATAR_ROOT = "./assets/models/park/";
 
 /* Visitor navigation: clearance-aware grid, independent destinations. */
 const AVATAR_RADIUS = 0.34;
-const GRID = 0.24;
-const NX = Math.ceil(15.2 / GRID), NZ = Math.ceil(23.6 / GRID);
+const GRID=.29;
+const NX=Math.ceil(HALL_W/GRID),NZ=Math.ceil(HALL_D/GRID);
 const obstacles = [];
 scene.updateMatrixWorld(true);
 function addBounds(object, whole = false) {
@@ -842,38 +672,22 @@ function addBounds(object, whole = false) {
   if (whole) add(object);
   else object.traverse(o => { if (o.isMesh) add(o); });
 }
-[goldGroup, lavra, binoc, torum, transport, naukograds, clinic].forEach(o => addBounds(o));
-addBounds(nityaGroup, true);
-addBounds(drone, true);
+[binoc,torum,naukograds,clinic].forEach(o=>addBounds(o));
+addBounds(drone,true);
 // The bell meshes and wall-mounted panels are separate scene children.
 scene.children.forEach(o => {
   if (o.isMesh && (o.userData.exhibitId || o.geometry?.type === "BoxGeometry")) {
     if (o.position.y > 0.08 && o.position.y < 2.0) addBounds(o, true);
   }
 });
-function pointInHall(x,z) {
-  let inside = false;
-  for (let i=0,j=HALL.length-1;i<HALL.length;j=i++) {
-    const [ax,az]=HALL[i], [bx,bz]=HALL[j];
-    if ((az>z)!==(bz>z) && x<(bx-ax)*(z-az)/(bz-az)+ax) inside=!inside;
-  }
-  return inside;
-}
-function wallDistance2(x,z,a,b) {
-  const dx=b[0]-a[0], dz=b[1]-a[1];
-  const t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1)));
-  return (x-a[0]-t*dx)**2+(z-a[1]-t*dz)**2;
-}
-function navigable(x,z,extra=0) {
-  const r=AVATAR_RADIUS+extra;
-  if (!pointInHall(x,z)) return false;
-  for(let i=0;i<HALL.length;i++) if(wallDistance2(x,z,HALL[i],HALL[(i+1)%HALL.length])<r*r) return false;
-  for(const b of obstacles) {
-    const dx=Math.max(b.x0-x,0,x-b.x1), dz=Math.max(b.z0-z,0,z-b.z1);
-    if(dx*dx+dz*dz<r*r) return false;
-  }
-  return true;
-}
+function inPoly(x,z,poly){let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const [ax,az]=poly[i],[bx,bz]=poly[j];if((az>z)!==(bz>z)&&x<(bx-ax)*(z-az)/(bz-az)+ax)inside=!inside;}return inside;}
+function pointInHall(x,z){return inPoly(x,z,HALL);}
+function edgesOf(poly){return poly.map((a,i)=>{const b=poly[(i+1)%poly.length];return {a,b,x0:Math.min(a[0],b[0]),x1:Math.max(a[0],b[0]),z0:Math.min(a[1],b[1]),z1:Math.max(a[1],b[1])};});}
+const hallEdges=edgesOf(HALL);
+const navPolygons=[...SOURCE_WALLS,FP["19"],FP["16"],FP["38"],FP["11"]].map(poly=>({poly,edges:edgesOf(poly),x0:Math.min(...poly.map(p=>p[0])),x1:Math.max(...poly.map(p=>p[0])),z0:Math.min(...poly.map(p=>p[1])),z1:Math.max(...poly.map(p=>p[1]))}));
+function nearEdges(x,z,r,edges){const r2=r*r;for(const e of edges){if(x<e.x0-r||x>e.x1+r||z<e.z0-r||z>e.z1+r)continue;const a=e.a,b=e.b,dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1)));if((x-a[0]-t*dx)**2+(z-a[1]-t*dz)**2<r2)return true;}return false;}
+function navigable(x,z,extra=0){const r=AVATAR_RADIUS+extra;if(!pointInHall(x,z)||nearEdges(x,z,r,hallEdges))return false;for(const b of navPolygons){if(x<b.x0-r||x>b.x1+r||z<b.z0-r||z>b.z1+r)continue;if(inPoly(x,z,b.poly)||nearEdges(x,z,r,b.edges))return false;}for(const b of obstacles){const dx=Math.max(b.x0-x,0,x-b.x1),dz=Math.max(b.z0-z,0,z-b.z1);if(dx*dx+dz*dz<r*r)return false;}return true;}
+
 function clearSegment(a,b,avoid=null,extra=0) {
   const n=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/0.045));
   for(let i=0;i<=n;i++) {
@@ -949,13 +763,7 @@ function planPath(start,goal,avoid=null) {
   }
   return null;
 }
-const POIS=[
-  [7.6,12.4,7.8,14.6],[7.8,16.9,7.8,14.6],
-  [6.9,18.5,3.4,18.6],[4.4,21.5,2.4,21.8],
-  [10.6,7.1,12.6,7.4],[10.9,10.6,12.9,10.6],
-  [13.9,16.6,15.2,15],[7.1,8.5,5,8.1],
-  [11.4,4.0,13.6,3.6],[5.6,22.4,3.4,18.6]
-].map(([x,z,lx,lz],id)=>({id,node:nearest(x,z),look:[lx,lz]})).filter(p=>p.node);
+const POIS=[[8.7,19.1,8.7,15.97],[12.7,17.7,8.7,15.97],[7.6,22.1,3.85,22],[7.2,26.3,6.381,29.095],[16.2,7,18.65,7.3],[15.8,21.9,12.25,21.92],[17,16.7,20.2,15.7],[9.2,11.7,6.36,11.39],[16.7,3.3,18.58,2.03],[10.4,7.7,10.75,6.63],[16,12.1,14.02,8.97],[9.5,24.5,3.85,22]].map(([x,z,lx,lz],id)=>({id,node:nearest(x,z),look:[lx,lz]})).filter(p=>p.node);
 const visitors=[];
 function chooseDestination(v,avoid=null) {
   const other=visitors.find(o=>o!==v);
@@ -976,7 +784,7 @@ function chooseDestination(v,avoid=null) {
   v.path=[];v.state="idle";v.wait=0.8+Math.random();return false;
 }
 function initVisitor(holder, person, mixer, walk, idle, play) {
-  const start=nearest(person.start===0?7.4:5.7,person.start===0?11.8:22.3);
+  const start=nearest(person.start===0?15.7:9.6,person.start===0?11.8:25.7);
   const v={holder,mixer,walk,idle,play,x:start.x,z:start.z,yaw:person.start===0?0:Math.PI,speed:person.speed,velocity:0,path:[],goal:null,poi:null,recent:[],state:"idle",wait:0.2+Math.random(),stuck:0,trips:0,walkWeight:0};
   holder.position.set(v.x,0,v.z);holder.rotation.y=v.yaw;
   scene.add(holder);visitors.push(v);return v;
@@ -1129,15 +937,8 @@ Promise.allSettled(PARK_PEOPLE.map(person=>loader.loadAsync(AVATAR_ROOT+person.f
  *  Камеры, орбита и прогулка
  * ------------------------------------------------------------------ */
 
-const CAMERAS = {
-  plan: {pos:new THREE.Vector3(7.6,29,11.81),target:new THREE.Vector3(7.6,0,11.8)},
-  overview: { pos: new THREE.Vector3(5.4, 3.1, 22.6), target: new THREE.Vector3(9.6, 0.6, 6.2) },
-  transport: { pos: new THREE.Vector3(7.8, 2.1, 20.2), target: new THREE.Vector3(7.8, 0.9, 14.6) },
-  naukograds: { pos: new THREE.Vector3(7.2, 2.0, 15.0), target: new THREE.Vector3(3.4, 0.9, 18.6) },
-  ring: { pos: new THREE.Vector3(9.8, 2.0, 10.4), target: new THREE.Vector3(9.4, 0.8, 4.3) },
-  visitor: { pos: new THREE.Vector3(5.2, 1.7, 22.4), target: new THREE.Vector3(8.6, 1.15, 11.6) }
-};
-
+const CAMERAS={plan:{pos:new THREE.Vector3(10.27,37,15.951),target:new THREE.Vector3(10.27,0,15.94)},axon:{pos:new THREE.Vector3(31,29,39),target:new THREE.Vector3(10.27,.5,15.94)},overview:{pos:new THREE.Vector3(10.4,3.25,25.9),target:new THREE.Vector3(8.6,.90,16)},transport:{pos:new THREE.Vector3(13.8,2.1,20.1),target:new THREE.Vector3(8.702,1,15.966)},naukograds:{pos:new THREE.Vector3(8.9,2.05,22.8),target:new THREE.Vector3(3.85,1,22)},ring:{pos:new THREE.Vector3(13.2,2.1,11.8),target:new THREE.Vector3(10.75,.85,6.631)},visitor:{pos:new THREE.Vector3(9.6,1.65,25.7),target:new THREE.Vector3(8.7,1.25,15.97)}};
+function applyArchitectureMode(name){const cut=name==="plan"||name==="axon";ceiling.visible=!cut;stripLight.visible=!cut;wallsGroup.scale.y=name==="axon"?.38:1;planOverlay.visible=name==="plan";}
 function presetOrbit(preset) {
   const dir = preset.pos.clone().sub(preset.target);
   return {
@@ -1172,9 +973,8 @@ function moveCamera(name) {
   currentCamera=CAMERAS[name]?name:"overview";
   document.querySelectorAll("[data-camera]").forEach(b=>{const active=b.dataset.camera===currentCamera;b.classList.toggle("is-active",active);b.setAttribute("aria-pressed",String(active));});
   window.dispatchEvent(new CustomEvent("camera:change",{detail:{camera:currentCamera}}));
-  ceiling.visible=currentCamera!=="plan";
-  stripLight.visible=currentCamera!=="plan";
-  if(currentCamera==="plan") preset.pos.y=Math.max(29,18/Math.max(.35,camera.aspect));
+  applyArchitectureMode(currentCamera);
+  if(currentCamera==="plan")preset.pos.y=Math.max(37,22/Math.max(.35,camera.aspect));
   view.anim = {
     fromPos: camera.position.clone(),
     toPos: preset.pos.clone(),
@@ -1215,7 +1015,7 @@ let walk = {
   active: false,
   yaw: -0.9,
   pitch: -0.02,
-  pos: new THREE.Vector3(5.2, 1.65, 22.4),
+  pos: new THREE.Vector3(9.6,1.65,25.7),
   keys: new Set(),
   dragging: false
 };
@@ -1280,9 +1080,9 @@ function setWalk(active,returnToOverview=true) {
   if(shell)shell.dataset.walking=String(active);
   if(walkButton){walkButton.setAttribute("aria-pressed",String(active));walkButton.classList.toggle("is-active",active);}
   if(active){
-    ceiling.visible=true;stripLight.visible=true;
+    applyArchitectureMode("visitor");
     document.querySelectorAll("[data-camera]").forEach(b=>{b.classList.remove("is-active");b.setAttribute("aria-pressed","false");});
-    const p=nearest(5.2,22.4);walk.pos.set(p.x,1.65,p.z);walk.yaw=-.9;walk.pitch=-.02;
+    const p=nearest(9.6,25.7);walk.pos.set(p.x,1.65,p.z);walk.yaw=-.9;walk.pitch=-.02;
     if(!mobileGPU&&canvas.requestPointerLock) {try{const result=canvas.requestPointerLock();result?.catch?.(()=>{});}catch(_){}}
   }else{
     if(document.pointerLockElement===canvas)document.exitPointerLock?.();
@@ -1478,7 +1278,8 @@ if (shell) shell.dataset.viewerState = "ready";
 const loading = document.getElementById("viewerLoading");
 if (loading) loading.style.display = "none";
 
-if(initialCameraName==="plan"){ceiling.visible=false;stripLight.visible=false;CAMERAS.plan.pos.y=Math.max(29,18/Math.max(.35,camera.aspect));view.position.copy(CAMERAS.plan.pos);orbit.radius=presetOrbit(CAMERAS.plan).radius;}
+applyArchitectureMode(initialCameraName);
+if(initialCameraName==="plan"){CAMERAS.plan.pos.y=Math.max(37,22/Math.max(.35,camera.aspect));view.position.copy(CAMERAS.plan.pos);orbit.radius=presetOrbit(CAMERAS.plan).radius;}
 updateOrbit();
 applyCamera();
 if(sharedState?.exhibitId)highlight(sharedState.exhibitId);
