@@ -12,8 +12,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@400;500;600&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css?v=1">
-  <script defer src="./page.js?v=1"></script>
+  <link rel="stylesheet" href="./style.css?v=audit-20261209-2">
+  <script defer src="./page.js?v=audit-20261209-2"></script>
   <script type="importmap">
     {
       "imports": {
@@ -21,7 +21,7 @@
       }
     }
   </script>
-  <script type="module" src="./scene.js?v=nav-20261209-1"></script>
+  <script type="module" src="./scene.js?v=audit-20261209-2"></script>
 </head>
 <body>
   <a class="skip-link" href="#register">К списку позиций</a>
@@ -61,13 +61,16 @@
           <div class="viewer-badge">М 1:1 <span>·</span> 4,2 м</div>
           <div class="viewer-cameras" role="group" aria-label="Точки обзора">
             <button type="button" data-camera="overview" class="is-active">Общий вид</button>
+            <button type="button" data-camera="plan">План сверху</button>
+            <button type="button" data-camera="ring">Золотое кольцо</button>
             <button type="button" data-camera="transport">Транспорт</button>
             <button type="button" data-camera="naukograds">Наукограды</button>
             <button type="button" data-camera="visitor">Посетитель</button>
             <button type="button" id="walkMode" aria-pressed="false">Прогулка</button>
+            <button type="button" id="pauseMotion" aria-pressed="false">Пауза движения</button>
             <button type="button" id="viewerFullscreen" aria-pressed="false">На весь экран</button>
           </div>
-          <p class="walk-hint" id="walkHint">WASD или стрелки · мышь — осмотр · Shift — быстрее</p>
+          <p class="walk-hint" id="walkHint">WASD / стрелки или кнопки · мышь / свайп — осмотр · Shift — быстрее · Esc — выход</p>
           <div class="walk-pad" aria-label="Управление прогулкой">
             <button type="button" data-move="forward" aria-label="Вперёд">↑</button>
             <button type="button" data-move="left" aria-label="Влево">←</button>
@@ -81,6 +84,7 @@
             <button type="button" role="tab" data-zone="transport" aria-selected="true">Транспорт</button>
             <button type="button" role="tab" data-zone="naukograds" aria-selected="false">Наукограды</button>
             <button type="button" role="tab" data-zone="ring" aria-selected="false">Золотое кольцо</button>
+            <button type="button" role="tab" data-zone="context" aria-selected="false">Окружение</button>
           </div>
 
           <section class="program-console" aria-label="Синхронный цикл зоны">
@@ -122,7 +126,7 @@
               <button type="button" id="copyReviewLink">Скопировать этот вид</button>
               <button type="button" id="downloadReview">Скачать решения</button>
             </div>
-            <p class="review-help">Решения сохраняются в этом браузере. Для передачи команде скачайте JSON-файл.</p>
+            <p class="review-help">Каждое решение сохраняется отдельно для выбранного экспоната в этом браузере. Для передачи всех замечаний скачайте JSON-файл.</p>
             <p class="review-saved" id="reviewSaved" aria-live="polite"></p>
           </form>
         </aside>
