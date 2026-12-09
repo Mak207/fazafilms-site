@@ -2,7 +2,6 @@
 import { GLTFLoader } from "./assets/GLTFLoader.js";
 import { MeshoptDecoder } from "./assets/meshopt_decoder.js";
 import { clone as cloneSkeleton } from "./assets/SkeletonUtils.js";
-import { createNativeMotion } from "./assets/visitor-motion-v43.js";
 
 /* ------------------------------------------------------------------ *
  *  ЦФО — зал «Центр и Черноземье»
@@ -815,7 +814,8 @@ routeLine.computeLineDistances();
 routeLine.position.y = 0.045;
 scene.add(routeLine);
 
-/* посетители: Emma и Ethan с native-моушенами — тот же конвейер, что в «Золотом кольце» */
+/* посетители: аватары из «Парка впечатлений» (crowd) с поведением парка:
+   идут по свободным коридорам, останавливаются у экспоната, смотрят и фотографируют */
 const loader = new GLTFLoader();
 loader.setMeshoptDecoder(MeshoptDecoder);
 
@@ -834,15 +834,61 @@ const shadowTexture = (function () {
 })();
 const contactMaterial = new THREE.MeshBasicMaterial({ map: shadowTexture, transparent: true, depthWrite: false, toneMapped: false });
 
-const ASSET_MODELS = "./assets/models/";
-const PEOPLE = [
-  { id: "emma", source: "emma", model: "walking-woman", speed: 0.92, offset: 0.06, gaitPhase: 0.35 },
-  { id: "ethan", source: "ethan", model: "walking-man", speed: 0.84, offset: 0.55, gaitPhase: 0.80 }
+const PARK_PEOPLE = [
+  { file: "emma", speed: 0.96, start: 0 },
+  { file: "ethan", speed: 0.88, start: 2 },
+  { file: "mia", speed: 1.02, start: 5 },
+  { file: "andre", speed: 0.84, start: 7 }
 ];
+const AVATAR_ROOT = "./assets/models/park/";
+
+/* петля обхода: свободные коридоры вокруг модуля, с точками остановки */
+const LOOP = [
+  { x: 7.6, z: 12.4, poi: { look: [7.8, 14.6], kind: "photo" } },
+  { x: 13.6, z: 11.8, poi: { look: [15.2, 11.8], kind: "look" } },
+  { x: 9.4, z: 6.6, poi: { look: [9.4, 4.3], kind: "photo" } },
+  { x: 14.2, z: 10.6 },
+  { x: 14.2, z: 16.8 },
+  { x: 8.4, z: 19.8 },
+  { x: 7.4, z: 22.0 },
+  { x: 6.6, z: 18.6, poi: { look: [3.4, 18.6], kind: "photo" } },
+  { x: 6.6, z: 16.4 },
+  { x: 3.2, z: 16.4 },
+  { x: 3.2, z: 12.6 }
+];
+
+/* прямоугольники объектов: сквозь них не ходим */
+const OBSTACLES = [
+  { x0: 3.6, x1: 12.0, z0: 13.3, z1: 15.9 },   /* модуль «Транспортная инфраструктура» */
+  { x0: 1.3, x1: 5.5, z0: 16.8, z1: 20.4 },     /* площадка «Наукограды» */
+  { x0: 1.3, x1: 3.5, z0: 20.7, z1: 22.9 },     /* «Моя поликлиника» */
+  { x0: 12.3, x1: 13.5, z0: 10.0, z1: 11.2 },   /* «Нитя» */
+  { x0: 11.6, x1: 13.6, z0: 6.3, z1: 8.5 },     /* TORUM 785 */
+  { x0: 3.4, x1: 6.6, z0: 6.5, z1: 9.7 }        /* лавра */
+];
+const AVATAR_RADIUS = 0.28;
+
+function pointInHall(x, z) {
+  let inside = false;
+  for (let i = 0, j = HALL.length - 1; i < HALL.length; j = i, i += 1) {
+    const xi = HALL[i][0], zi = HALL[i][1];
+    const xj = HALL[j][0], zj = HALL[j][1];
+    const intersect = ((zi > z) !== (zj > z)) && (x < ((xj - xi) * (z - zi)) / ((zj - zi) || 1e-9) + xi);
+    if (intersect) inside = !inside;
+  }
+  return inside;
+}
+
+function blockedAt(x, z) {
+  for (const box of OBSTACLES) {
+    if (x > box.x0 - AVATAR_RADIUS && x < box.x1 + AVATAR_RADIUS &&
+        z > box.z0 - AVATAR_RADIUS && z < box.z1 + AVATAR_RADIUS) return true;
+  }
+  return false;
+}
 
 const visitors = [];
 const fallbackVisitors = [];
-const footPosition = new THREE.Vector3();
 
 function makeFallbackVisitor(color) {
   const g = new THREE.Group();
@@ -856,91 +902,83 @@ function makeFallbackVisitor(color) {
   return { mesh: g, t: 0, speed: 0.7 };
 }
 
-const lengthOfRoute = routeCurve.getLength();
-
-function loadPerson(person) {
-  const urls = {
-    model: ASSET_MODELS + person.model + ".glb",
-    motion: ASSET_MODELS + "motions/" + person.source + "-native-motions.glb",
-    turns: ASSET_MODELS + "motions/" + person.source + "-native-turns.glb"
-  };
-  return Promise.all([
-    loader.loadAsync(urls.model),
-    loader.loadAsync(urls.motion),
-    loader.loadAsync(urls.turns)
-  ]).then(function (results) {
-    return { person: person, model: results[0], motion: results[1], turns: results[2] };
-  });
-}
-
-function createActor(loaded) {
-  const person = loaded.person;
+function createParkVisitor(person, gltf) {
   const holder = new THREE.Group();
-  holder.name = "Visitor_" + person.id;
-  const grounding = new THREE.Group();
-  grounding.name = "NativeGrounding";
-  const rig = cloneSkeleton(loaded.model.scene);
+  holder.name = "ParkVisitor_" + person.file;
+  const rig = cloneSkeleton(gltf.scene);
   rig.traverse(function (object) {
     if (!object.isMesh) return;
     object.castShadow = false;
     object.receiveShadow = true;
     object.frustumCulled = false;
   });
-  grounding.add(rig);
-  holder.add(grounding);
-
-  const native = createNativeMotion(
-    rig,
-    loaded.motion.animations.concat(loaded.turns.animations),
-    grounding,
-    { floorY: 0 }
-  );
+  holder.add(rig);
 
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(0.76, 0.56), contactMaterial);
   shadow.rotation.x = -Math.PI / 2;
   shadow.position.y = 0.012;
   holder.add(shadow);
 
-  /* контактные пятна под стопами — как в «Золотом кольце» */
-  const footGeometry = new THREE.PlaneGeometry(0.18, 0.31);
-  const footShadows = ["LeftFoot", "RightFoot"].map(function (name) {
-    const bone = native.bones[name];
-    if (!bone) return null;
-    const mesh = new THREE.Mesh(footGeometry, contactMaterial.clone());
-    mesh.rotation.x = -Math.PI / 2;
-    holder.add(mesh);
-    return { bone: bone, mesh: mesh };
-  }).filter(Boolean);
-
-  scene.add(holder);
-  visitors.push({
-    holder: holder,
-    grounding: grounding,
-    native: native,
-    shadow: shadow,
-    footShadows: footShadows,
-    speed: person.speed,
-    gaitPhase: person.gaitPhase,
-    phase: person.offset,
-    distance: 0,
-    previous: null
+  const mixer = new THREE.AnimationMixer(rig);
+  const clip = function (name) { return THREE.AnimationClip.findByName(gltf.animations || [], name); };
+  const actions = {};
+  ["Idle", "Walk", "Wave", "Talk"].forEach(function (name) {
+    const found = clip(name);
+    if (found) actions[name] = mixer.clipAction(found);
   });
+  const idle = actions.Idle || actions.Talk;
+  const walk = actions.Walk || actions.Idle;
+  const wave = actions.Wave || actions.Talk || actions.Idle;
+  const talk = actions.Talk || actions.Idle;
+  [walk, idle, wave, talk].forEach(function (action) {
+    if (action) { action.enabled = true; action.setEffectiveWeight(0); action.play(); }
+  });
+  function play(action) {
+    if (!action) return;
+    ["Idle", "Walk", "Wave", "Talk"].forEach(function (name) { if (actions[name]) actions[name].setEffectiveWeight(0); });
+    action.setEffectiveWeight(1);
+  }
+
+  const node = LOOP[person.start % LOOP.length];
+  const index = person.start % LOOP.length;
+  const actor = {
+    holder: holder,
+    mixer: mixer,
+    play: play,
+    walk: walk,
+    idle: idle,
+    wave: wave,
+    talk: talk,
+    x: node.x,
+    z: node.z,
+    yaw: 0,
+    speed: person.speed,
+    index: (index + 1) % LOOP.length,
+    state: "walk",
+    timer: 0,
+    waveDone: false,
+    look: null,
+    phase: person.start * 0.17
+  };
+  holder.position.set(actor.x, 0, actor.z);
+  scene.add(holder);
+  play(walk);
+  visitors.push(actor);
 }
 
-Promise.all(PEOPLE.map(loadPerson)).then(function (loaded) {
-  loaded.forEach(createActor);
+Promise.all(PARK_PEOPLE.map(function (person) {
+  return loader.loadAsync(AVATAR_ROOT + person.file + ".crowd.glb").then(function (gltf) {
+    return { person: person, gltf: gltf };
+  });
+})).then(function (loaded) {
+  loaded.forEach(function (entry) { createParkVisitor(entry.person, entry.gltf); });
   fallbackVisitors.forEach(function (fallback) { fallback.mesh.visible = false; });
-  const debugLabel = document.getElementById("viewerLoading");
-  if (debugLabel && (location.search || "").indexOf("debugavatars") >= 0) {
-    debugLabel.style.display = "block";
-    debugLabel.textContent = "AVATARS OK " + visitors.length + " / h=" + (visitors[0] ? "?" : "?");
-  }
 }).catch(function (err) {
   fallbackVisitors.forEach(function (fallback) { fallback.mesh.visible = true; });
   const debugLabel = document.getElementById("viewerLoading");
   if (debugLabel) {
     debugLabel.style.display = "block";
-    debugLabel.textContent = "AVATARS ERROR: " + (err && err.message ? err.message : err);
+    debugLabel.textContent = "VISITORS ERROR: " + (err && err.message ? err.message : err);
   }
 });
 
@@ -1239,37 +1277,71 @@ function animate(now) {
     camera.lookAt(orbit.center);
   }
 
-  const nowSeconds = now / 1000;
   visitors.forEach(function (v) {
-    v.phase = (v.phase + v.speed * dt / lengthOfRoute) % 1;
-    const p = routeCurve.getPointAt(v.phase);
-    const tangent = routeCurve.getTangentAt(v.phase);
-    v.holder.position.set(p.x, 0, p.z);
-    v.holder.rotation.y = Math.atan2(tangent.x, tangent.z) - v.native.forwardYaw;
-    if (v.previous) {
-      v.distance += Math.hypot(p.x - v.previous.x, p.z - v.previous.z);
-    }
-    v.previous = p;
-    v.native.evaluate({
-      walkDistance: v.distance + v.gaitPhase * v.native.stride,
-      walkWeight: 1,
-      idleTime: nowSeconds,
-      delta: dt
-    });
-    if (v.footShadows) {
-      for (const foot of v.footShadows) {
-        foot.bone.getWorldPosition(footPosition);
-        const localZ = footPosition.z;
-        foot.mesh.position.set(
-          footPosition.x - v.holder.position.x,
-          0.014,
-          localZ - v.holder.position.z + 0.045
-        );
-        foot.mesh.position.applyAxisAngle(new THREE.Vector3(0, 1, 0), -v.holder.rotation.y);
-        const footHeight = footPosition.y - v.holder.position.y;
-        foot.mesh.material.opacity = 0.85 * (1 - THREE.MathUtils.smoothstep(footHeight, 0.095, 0.24));
+    if (v.mixer) v.mixer.update(dt);
+    const targetYawTo = function (tx, tz) {
+      return Math.atan2(tx - v.x, tz - v.z);
+    };
+    if (v.state === "walk") {
+      const node = LOOP[v.index];
+      const dx = node.x - v.x;
+      const dz = node.z - v.z;
+      const distance = Math.hypot(dx, dz);
+      if (distance < 0.14) {
+        v.x = node.x;
+        v.z = node.z;
+        if (node.poi) {
+          v.state = "stopped";
+          v.look = node.poi.look;
+          v.phases = node.poi.kind === "photo"
+            ? [{ action: v.idle, duration: 2.0 }, { action: v.wave, duration: 2.4 }, { action: v.talk, duration: 2.2 }]
+            : [{ action: v.idle, duration: 3.2 }, { action: v.talk, duration: 2.0 }];
+          v.phaseIndex = 0;
+          v.timer = v.phases[0].duration;
+          v.play(v.phases[0].action);
+        } else {
+          v.index = (v.index + 1) % LOOP.length;
+        }
+      } else {
+        const step = Math.min(v.speed * dt, distance);
+        let nx = v.x + (dx / distance) * step;
+        let nz = v.z + (dz / distance) * step;
+        if (!pointInHall(nx, nz) || blockedAt(nx, nz)) {
+          /* скользим вдоль препятствия: пробуем только X, потом только Z */
+          const tryX = v.x + Math.sign(dx) * step;
+          const tryZ = v.z + Math.sign(dz) * step;
+          if (!blockedAt(tryX, v.z) && pointInHall(tryX, v.z)) { nx = tryX; nz = v.z; }
+          else if (!blockedAt(v.x, tryZ) && pointInHall(v.x, tryZ)) { nx = v.x; nz = tryZ; }
+          else { nx = v.x; nz = v.z; }
+        }
+        v.x = nx;
+        v.z = nz;
+        const desired = Math.atan2(dx, dz);
+        let diff = ((desired - v.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+        v.yaw += diff * Math.min(1, dt * 5);
+        if (v.walk) v.play(v.walk);
+      }
+    } else if (v.state === "stopped") {
+      if (v.look) {
+        const desired = targetYawTo(v.look[0], v.look[1]);
+        let diff = ((desired - v.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+        v.yaw += diff * Math.min(1, dt * 4);
+      }
+      v.timer -= dt;
+      if (v.timer <= 0) {
+        v.phaseIndex += 1;
+        if (v.phases && v.phaseIndex < v.phases.length) {
+          v.timer = v.phases[v.phaseIndex].duration;
+          v.play(v.phases[v.phaseIndex].action);
+        } else {
+          v.state = "walk";
+          v.index = (v.index + 1) % LOOP.length;
+          v.play(v.walk);
+        }
       }
     }
+    v.holder.position.set(v.x, 0, v.z);
+    v.holder.rotation.y = v.yaw;
   });
   fallbackVisitors.forEach(function (v, i) {
     v.t = (v.t + v.speed * dt * 0.013 + (i === 0 ? 0.05 : 0.52)) % 1;
