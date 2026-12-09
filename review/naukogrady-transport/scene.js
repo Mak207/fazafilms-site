@@ -54,8 +54,16 @@ const C = {
  *  Рендер и сцена
  * ------------------------------------------------------------------ */
 
-const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+let renderer;
+try {renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});}
+catch(error){
+  if(shell)shell.dataset.viewerState="error";
+  const loading=document.getElementById("viewerLoading");
+  if(loading)loading.textContent="3D недоступно: включите WebGL или откройте страницу в другом браузере. Реестр и согласование доступны ниже.";
+  throw error;
+}
+const mobileGPU = matchMedia("(max-width: 760px), (pointer: coarse)").matches;
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobileGPU ? 1.35 : 1.75));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -291,7 +299,7 @@ scene.add(new THREE.HemisphereLight(0xfffaf0, 0x2b2a25, 1.0));
 const keyLight = new THREE.DirectionalLight(0xfff3e0, 2.0);
 keyLight.position.set(16, 15, 10);
 keyLight.castShadow = true;
-keyLight.shadow.mapSize.set(2048, 2048);
+keyLight.shadow.mapSize.set(mobileGPU ? 1024 : 2048, mobileGPU ? 1024 : 2048);
 keyLight.shadow.camera.left = -24;
 keyLight.shadow.camera.right = 24;
 keyLight.shadow.camera.top = 24;
@@ -325,7 +333,7 @@ hallGeometry.rotateX(Math.PI / 2); /* плоскость XY → XZ, нормал
 
 const floor = new THREE.Mesh(
   hallGeometry,
-  new THREE.MeshStandardMaterial({ map: canvasTexture(floorTexture(), [3, 3]), color: 0xffffff, roughness: 0.9, metalness: 0.04 })
+  new THREE.MeshStandardMaterial({ map: canvasTexture(floorTexture(), [3, 3]), color: 0xffffff, roughness: 0.9, metalness: 0.04, side: THREE.DoubleSide })
 );
 floor.position.y = 0;
 floor.receiveShadow = true;
@@ -417,7 +425,7 @@ const goldScreen = new THREE.Mesh(
   new THREE.MeshStandardMaterial({ map: goldTexture, emissive: 0xffffff, emissiveMap: goldTexture, emissiveIntensity: 1.05, roughness: 0.5 })
 );
 goldScreen.position.set(0, 0.5, 0.22);
-goldScreen.userData.exhibitId = "context-ring";
+goldScreen.userData.exhibitId = "ring-panorama";
 goldGroup.add(goldScreen);
 
 /* лавра — круглый макет у западного конца панорамы */
@@ -429,7 +437,7 @@ lavra.add(lavraBase);
 const lavraBody = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.85, 1.1), new THREE.MeshStandardMaterial({ color: 0xf1ece0, roughness: 0.8 }));
 lavraBody.position.y = 0.6;
 lavraBody.castShadow = true;
-lavraBody.userData.exhibitId = "context-lavra";
+lavraBody.userData.exhibitId = "ring-lavra";
 lavra.add(lavraBody);
 const lavraDome = new THREE.Mesh(new THREE.SphereGeometry(0.45, 20, 14, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ map: lavraTexture(), metalness: 0.35, roughness: 0.45 }));
 lavraDome.position.y = 1.02;
@@ -443,7 +451,7 @@ scene.add(lavra);
     new THREE.MeshStandardMaterial({ color: 0xd8c59a, metalness: 0.5, roughness: 0.4 })
   );
   bell.position.set(8.6 + offset, 0.6, 5.6);
-  bell.userData.exhibitId = "context-ring";
+  bell.userData.exhibitId = "ring-bells";
   scene.add(bell);
 });
 
@@ -1122,6 +1130,7 @@ Promise.allSettled(PARK_PEOPLE.map(person=>loader.loadAsync(AVATAR_ROOT+person.f
  * ------------------------------------------------------------------ */
 
 const CAMERAS = {
+  plan: {pos:new THREE.Vector3(7.6,29,11.81),target:new THREE.Vector3(7.6,0,11.8)},
   overview: { pos: new THREE.Vector3(5.4, 3.1, 22.6), target: new THREE.Vector3(9.6, 0.6, 6.2) },
   transport: { pos: new THREE.Vector3(7.8, 2.1, 20.2), target: new THREE.Vector3(7.8, 0.9, 14.6) },
   naukograds: { pos: new THREE.Vector3(7.2, 2.0, 15.0), target: new THREE.Vector3(3.4, 0.9, 18.6) },
@@ -1139,8 +1148,11 @@ function presetOrbit(preset) {
   };
 }
 
-const hashName = decodeURIComponent((location.hash || "").replace(/^#/, ""));
-const initialCameraName = CAMERAS[hashName] ? hashName : "overview";
+let hashName="";
+try {hashName=decodeURIComponent((location.hash||"").replace(/^#/,""));} catch (_) {}
+let sharedState=null;
+try {sharedState=JSON.parse(hashName);} catch (_) {}
+const initialCameraName=CAMERAS[hashName]?hashName:CAMERAS[sharedState?.camera]?sharedState.camera:CAMERAS[sharedState?.zone]?sharedState.zone:"overview";
 
 const view = {
   target: CAMERAS[initialCameraName].target.clone(),
@@ -1155,11 +1167,18 @@ function applyCamera() {
 applyCamera();
 
 function moveCamera(name) {
+  if(walk.active) setWalk(false,false);
   const preset = CAMERAS[name] || CAMERAS.overview;
+  currentCamera=CAMERAS[name]?name:"overview";
+  document.querySelectorAll("[data-camera]").forEach(b=>{const active=b.dataset.camera===currentCamera;b.classList.toggle("is-active",active);b.setAttribute("aria-pressed",String(active));});
+  window.dispatchEvent(new CustomEvent("camera:change",{detail:{camera:currentCamera}}));
+  ceiling.visible=currentCamera!=="plan";
+  stripLight.visible=currentCamera!=="plan";
+  if(currentCamera==="plan") preset.pos.y=Math.max(29,18/Math.max(.35,camera.aspect));
   view.anim = {
     fromPos: camera.position.clone(),
     toPos: preset.pos.clone(),
-    fromTarget: (view.anim ? view.anim.toTarget : view.target).clone(),
+    fromTarget: camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(Math.max(1,camera.position.distanceTo(view.target))).add(camera.position),
     toTarget: preset.target.clone(),
     preset: preset,
     t: 0
@@ -1167,6 +1186,7 @@ function moveCamera(name) {
   view.target.copy(view.anim.fromTarget);
 }
 
+let currentCamera=initialCameraName;
 const initialOrbit = presetOrbit(CAMERAS[initialCameraName]);
 const orbit = {
   dragging: false,
@@ -1179,10 +1199,12 @@ const orbit = {
 };
 document.querySelectorAll("[data-camera]").forEach(function (button) {
   button.classList.toggle("is-active", button.dataset.camera === initialCameraName);
+  button.setAttribute("aria-pressed",String(button.dataset.camera===initialCameraName));
 });
 
 function updateOrbit() {
-  orbit.position = new THREE.Vector3(
+  orbit.position ||= new THREE.Vector3();
+  orbit.position.set(
     orbit.center.x + orbit.radius * Math.sin(orbit.phi) * Math.sin(orbit.theta),
     orbit.center.y + orbit.radius * Math.cos(orbit.phi),
     orbit.center.z + orbit.radius * Math.sin(orbit.phi) * Math.cos(orbit.theta)
@@ -1198,45 +1220,52 @@ let walk = {
   dragging: false
 };
 
-canvas.addEventListener("pointerdown", function (event) {
-  if (walk.active) {
-    walk.dragging = true;
-    walk.lastX = event.clientX;
-    walk.lastY = event.clientY;
-    return;
+let pointerStart=null, suppressClick=false;
+const activePointers=new Map();
+let pinchDistance=0;
+function zoomOrbit(factor) {
+  if(walk.active)return;
+  view.anim=null;
+  orbit.radius=Math.max(3,Math.min(65,orbit.radius*factor));
+}
+canvas.addEventListener("pointerdown",event=>{
+  if(event.button!==0&&event.pointerType==="mouse")return;
+  activePointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+  canvas.setPointerCapture?.(event.pointerId);
+  if(activePointers.size===2){
+    const [a,b]=[...activePointers.values()];pinchDistance=Math.hypot(a.x-b.x,a.y-b.y);suppressClick=true;return;
   }
-  orbit.dragging = true;
-  orbit.lastX = event.clientX;
-  orbit.lastY = event.clientY;
+  if(activePointers.size!==1)return;
+  pointerStart={x:event.clientX,y:event.clientY};suppressClick=false;
+  if(walk.active){walk.dragging=document.pointerLockElement!==canvas;walk.lastX=event.clientX;walk.lastY=event.clientY;}
+  else {view.anim=null;const dir=camera.position.clone().sub(view.target);orbit.center.copy(view.target);orbit.radius=dir.length();orbit.theta=Math.atan2(dir.x,dir.z);orbit.phi=Math.acos(Math.max(-1,Math.min(1,dir.y/Math.max(.001,dir.length()))));orbit.dragging=true;orbit.lastX=event.clientX;orbit.lastY=event.clientY;}
 });
-
-window.addEventListener("pointerup", function () {
-  orbit.dragging = false;
-  walk.dragging = false;
-});
-
-window.addEventListener("pointermove", function (event) {
-  if (walk.active && walk.dragging) {
-    walk.yaw -= (event.clientX - walk.lastX) * 0.004;
-    walk.pitch = Math.max(-1.1, Math.min(1.1, walk.pitch - (event.clientY - walk.lastY) * 0.003));
-    walk.lastX = event.clientX;
-    walk.lastY = event.clientY;
-    return;
+function endPointer(event){
+  activePointers.delete(event.pointerId);orbit.dragging=false;walk.dragging=false;pinchDistance=0;
+}
+canvas.addEventListener("pointerup",endPointer);
+canvas.addEventListener("pointercancel",endPointer);
+canvas.addEventListener("lostpointercapture",endPointer);
+canvas.addEventListener("pointermove",event=>{
+  if(!activePointers.has(event.pointerId))return;
+  activePointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+  if(activePointers.size===2){
+    const [a,b]=[...activePointers.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);
+    if(pinchDistance>0&&d>0)zoomOrbit(pinchDistance/d);
+    pinchDistance=d;suppressClick=true;return;
   }
-  if (orbit.dragging) {
-    orbit.theta -= (event.clientX - orbit.lastX) * 0.005;
-    orbit.phi = Math.max(0.1, Math.min(1.45, orbit.phi + (event.clientY - orbit.lastY) * 0.004));
-    orbit.lastX = event.clientX;
-    orbit.lastY = event.clientY;
+  if(pointerStart&&Math.hypot(event.clientX-pointerStart.x,event.clientY-pointerStart.y)>5)suppressClick=true;
+  if(walk.active&&walk.dragging){
+    walk.yaw-= (event.clientX-walk.lastX)*.004;
+    walk.pitch=Math.max(-1.1,Math.min(1.1,walk.pitch-(event.clientY-walk.lastY)*.003));
+    walk.lastX=event.clientX;walk.lastY=event.clientY;
+  } else if(orbit.dragging){
+    orbit.theta-=(event.clientX-orbit.lastX)*.005;
+    orbit.phi=Math.max(.035,Math.min(1.5,orbit.phi+(event.clientY-orbit.lastY)*.004));
+    orbit.lastX=event.clientX;orbit.lastY=event.clientY;
   }
 });
-
-canvas.addEventListener("wheel", function (event) {
-  if (walk.active) return;
-  event.preventDefault();
-  orbit.radius = Math.max(4, Math.min(45, orbit.radius + event.deltaY * 0.02));
-}, { passive: false });
-
+canvas.addEventListener("wheel",event=>{if(walk.active)return;event.preventDefault();zoomOrbit(Math.exp(event.deltaY*.0012));},{passive:false});
 document.querySelectorAll("[data-camera]").forEach(function (button) {
   button.addEventListener("click", function () { moveCamera(button.dataset.camera); });
 });
@@ -1245,57 +1274,76 @@ const walkButton = document.getElementById("walkMode");
 const walkHint = document.getElementById("walkHint");
 const pads = Array.from(document.querySelectorAll(".walk-pad [data-move]"));
 
-function setWalk(active) {
-  walk.active = active;
-  if (walkButton) {
-    walkButton.setAttribute("aria-pressed", String(active));
-    walkButton.classList.toggle("is-active", active);
-  }
-  if (walkHint) walkHint.classList.toggle("is-visible", active);
-  if (active) {
-    walk.pos.set(5.2, 1.65, 22.4);
-    walk.yaw = -0.9;
-    walk.pitch = -0.02;
-    try { canvas.requestPointerLock(); } catch (error) { /* noop */ }
-  } else {
-    try { document.exitPointerLock(); } catch (error) { /* noop */ }
-    moveCamera("overview");
+function clearWalkKeys(){walk.keys.clear();walk.dragging=false;}
+function setWalk(active,returnToOverview=true) {
+  walk.active=active;clearWalkKeys();view.anim=null;
+  if(shell)shell.dataset.walking=String(active);
+  if(walkButton){walkButton.setAttribute("aria-pressed",String(active));walkButton.classList.toggle("is-active",active);}
+  if(active){
+    ceiling.visible=true;stripLight.visible=true;
+    document.querySelectorAll("[data-camera]").forEach(b=>{b.classList.remove("is-active");b.setAttribute("aria-pressed","false");});
+    const p=nearest(5.2,22.4);walk.pos.set(p.x,1.65,p.z);walk.yaw=-.9;walk.pitch=-.02;
+    if(!mobileGPU&&canvas.requestPointerLock) {try{const result=canvas.requestPointerLock();result?.catch?.(()=>{});}catch(_){}}
+  }else{
+    if(document.pointerLockElement===canvas)document.exitPointerLock?.();
+    if(returnToOverview)moveCamera("overview");
   }
 }
-
-if (walkButton) walkButton.addEventListener("click", function () { setWalk(!walk.active); });
-
-document.addEventListener("mousemove", function (event) {
-  if (!walk.active || document.pointerLockElement !== canvas) return;
-  walk.yaw -= event.movementX * 0.0022;
-  walk.pitch = Math.max(-1.2, Math.min(1.2, walk.pitch - event.movementY * 0.002));
+if(walkButton)walkButton.addEventListener("click",()=>setWalk(!walk.active));
+document.addEventListener("mousemove",event=>{
+  if(!walk.active||document.pointerLockElement!==canvas)return;
+  walk.yaw-=event.movementX*.0022;walk.pitch=Math.max(-1.2,Math.min(1.2,walk.pitch-event.movementY*.002));
 });
-
-pads.forEach(function (pad) {
-  const keyMap = { forward: "KeyW", back: "KeyS", left: "KeyA", right: "KeyD" };
-  pad.addEventListener("pointerdown", function () { walk.keys.add(keyMap[pad.dataset.move]); });
-  pad.addEventListener("pointerup", function () { walk.keys.delete(keyMap[pad.dataset.move]); });
-  pad.addEventListener("pointerleave", function () { walk.keys.delete(keyMap[pad.dataset.move]); });
+document.addEventListener("pointerlockchange",()=>{clearWalkKeys();if(!document.pointerLockElement)walk.dragging=false;});
+const keyMap={forward:"KeyW",back:"KeyS",left:"KeyA",right:"KeyD"};
+pads.forEach(pad=>{
+  const key=keyMap[pad.dataset.move];
+  pad.addEventListener("pointerdown",event=>{if(!walk.active)return;event.preventDefault();pad.setPointerCapture?.(event.pointerId);walk.keys.add(key);});
+  for(const name of ["pointerup","pointercancel","lostpointercapture"])pad.addEventListener(name,()=>walk.keys.delete(key));
 });
-
-window.addEventListener("keydown", function (event) { if (walk.active) walk.keys.add(event.code); });
-window.addEventListener("keyup", function (event) { walk.keys.delete(event.code); });
-
-const fullscreenButton = document.getElementById("viewerFullscreen");
-if (fullscreenButton && shell) {
-  fullscreenButton.addEventListener("click", function () {
-    if (!document.fullscreenElement) {
-      shell.requestFullscreen().then(function () {
-        fullscreenButton.setAttribute("aria-pressed", "true");
-      }).catch(function () { /* noop */ });
-    } else {
-      document.exitFullscreen().then(function () {
-        fullscreenButton.setAttribute("aria-pressed", "false");
-      }).catch(function () { /* noop */ });
-    }
+const motionKeys=new Set(["KeyW","KeyA","KeyS","KeyD","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","ShiftLeft","ShiftRight"]);
+window.addEventListener("keydown",event=>{
+  if(!walk.active||event.target?.matches?.("input,textarea,select,[contenteditable=true]"))return;
+  if(event.code==="Escape"){setWalk(false);return;}
+  if(motionKeys.has(event.code)){event.preventDefault();walk.keys.add(event.code);}
+});
+window.addEventListener("keyup",event=>walk.keys.delete(event.code));
+window.addEventListener("blur",clearWalkKeys);
+document.addEventListener("visibilitychange",clearWalkKeys);
+function moveWalk(dt){
+  const forward=(walk.keys.has("KeyW")||walk.keys.has("ArrowUp")?1:0)-(walk.keys.has("KeyS")||walk.keys.has("ArrowDown")?1:0);
+  const lateral=(walk.keys.has("KeyD")||walk.keys.has("ArrowRight")?1:0)-(walk.keys.has("KeyA")||walk.keys.has("ArrowLeft")?1:0);
+  const magnitude=Math.hypot(forward,lateral);
+  if(!magnitude)return;
+  const speed=(walk.keys.has("ShiftLeft")||walk.keys.has("ShiftRight")?3.5:1.75)*dt/magnitude;
+  const dx=(-Math.sin(walk.yaw)*forward+Math.cos(walk.yaw)*lateral)*speed;
+  const dz=(-Math.cos(walk.yaw)*forward-Math.sin(walk.yaw)*lateral)*speed;
+  const a={x:walk.pos.x,z:walk.pos.z},b={x:a.x+dx,z:a.z+dz};
+  if(clearSegment(a,b)){walk.pos.x=b.x;walk.pos.z=b.z;return;}
+  for(const q of [{x:a.x+dx,z:a.z},{x:a.x,z:a.z+dz}]){
+    const from={x:walk.pos.x,z:walk.pos.z};
+    if(clearSegment(from,q)){walk.pos.x=q.x;walk.pos.z=q.z;break;}
+  }
+}
+const fullscreenButton=document.getElementById("viewerFullscreen");
+let fallbackFullscreen=false;
+function syncFullscreen(){
+  const active=document.fullscreenElement===shell||fallbackFullscreen;
+  fullscreenButton?.setAttribute("aria-pressed",String(active));
+  if(fullscreenButton)fullscreenButton.textContent=active?"Выйти из экрана":"На весь экран";
+}
+function setFallback(active){fallbackFullscreen=active;shell.classList.toggle("is-fullscreen-fallback",active);document.body.classList.toggle("viewer-fallback-active",active);syncFullscreen();resize();}
+if(fullscreenButton&&shell){
+  fullscreenButton.addEventListener("click",async()=>{
+    if(fallbackFullscreen){setFallback(false);return;}
+    if(document.fullscreenElement){await document.exitFullscreen?.();return;}
+    try {if(!shell.requestFullscreen)throw Error("unsupported");await shell.requestFullscreen();}
+    catch(_){setFallback(true);}
+    syncFullscreen();
   });
+  document.addEventListener("fullscreenchange",()=>{syncFullscreen();resize();});
+  window.addEventListener("keydown",event=>{if(event.key==="Escape"&&fallbackFullscreen)setFallback(false);});
 }
-
 /* ------------------------------------------------------------------ *
  *  Рейкаст и подсветка
  * ------------------------------------------------------------------ */
@@ -1307,22 +1355,23 @@ scene.traverse(function (object) {
   if (object.userData && object.userData.exhibitId) clickables.push(object);
 });
 
+const originalMaterials=new Map();
+clickables.forEach(object=>{
+  if(!object.isMesh||!object.material?.emissive)return;
+  object.material=object.material.clone();
+  originalMaterials.set(object,{color:object.material.emissive.clone(),intensity:object.material.emissiveIntensity});
+});
 function highlight(id) {
-  clickables.forEach(function (object) {
-    if (object.material && object.material.emissive && object.material.emissiveIntensity !== undefined) {
-      object.material.emissiveIntensity = Math.max(0, object.material.emissiveIntensity - 0.35);
-    }
-  });
-  const targets = clickables.filter(function (object) { return object.userData.exhibitId === id; });
-  targets.forEach(function (object) {
-    if (object.material && object.material.emissive) {
-      object.material.emissive.setHex(0xff9a55);
-      object.material.emissiveIntensity = 0.9;
+  originalMaterials.forEach((base,object)=>{
+    object.material.emissive.copy(base.color);object.material.emissiveIntensity=base.intensity;
+    if(object.userData.exhibitId===id){
+      object.material.emissive.lerp(new THREE.Color(0xff9a55),.28);
+      object.material.emissiveIntensity=Math.max(base.intensity,.55);
     }
   });
 }
-
 canvas.addEventListener("click", function (event) {
+  if(suppressClick||walk.active)return;
   const rect = canvas.getBoundingClientRect();
   pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
   pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
@@ -1361,10 +1410,19 @@ function resize() {
   camera.updateProjectionMatrix();
 }
 window.addEventListener("resize", resize);
+if(window.ResizeObserver)new ResizeObserver(resize).observe(canvas);
+let inView=true;
+if(window.IntersectionObserver)new IntersectionObserver(entries=>{inView=entries[0].isIntersecting;last=performance.now();},{threshold:.01}).observe(canvas);
+const pauseButton=document.getElementById("pauseMotion");
+let motionPaused=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function syncPause(){if(pauseButton){pauseButton.setAttribute("aria-pressed",String(motionPaused));pauseButton.textContent=motionPaused?"Продолжить движение":"Пауза движения";}}
+pauseButton?.addEventListener("click",()=>{motionPaused=!motionPaused;syncPause();});
+syncPause();
 
 function animate(now) {
-  const dt = Math.min(0.05, (now - last) / 1000);
-  last = now;
+  const dt = Math.max(0,Math.min(0.05,(now-last)/1000));
+  last=now;
+  if(document.hidden||!inView){requestAnimationFrame(animate);return;}
 
   if (view.anim) {
     view.anim.t = Math.min(1, view.anim.t + dt * 1.05);
@@ -1384,20 +1442,7 @@ function animate(now) {
       camera.lookAt(orbit.center);
     }
   } else if (walk.active) {
-    const forward = new THREE.Vector3(Math.sin(walk.yaw), 0, Math.cos(walk.yaw));
-    const right = new THREE.Vector3(Math.cos(walk.yaw), 0, -Math.sin(walk.yaw));
-    const speed = (walk.keys.has("ShiftLeft") || walk.keys.has("ShiftRight") ? 4.8 : 2.7) * dt;
-    const move = new THREE.Vector3();
-    let moved = false;
-    if (walk.keys.has("KeyW") || walk.keys.has("ArrowUp")) { move.add(forward); moved = true; }
-    if (walk.keys.has("KeyS") || walk.keys.has("ArrowDown")) { move.sub(forward); moved = true; }
-    if (walk.keys.has("KeyD") || walk.keys.has("ArrowRight")) { move.add(right); moved = true; }
-    if (walk.keys.has("KeyA") || walk.keys.has("ArrowLeft")) { move.sub(right); moved = true; }
-    if (moved) {
-      move.normalize().multiplyScalar(speed);
-      walk.pos.x = Math.max(0.6, Math.min(14.6, walk.pos.x + move.x));
-      walk.pos.z = Math.max(0.6, Math.min(23.0, walk.pos.z + move.z));
-    }
+    moveWalk(dt);
     camera.position.set(walk.pos.x, walk.pos.y, walk.pos.z);
     camera.rotation.order = "YXZ";
     camera.rotation.set(walk.pitch, walk.yaw, 0);
@@ -1409,6 +1454,7 @@ function animate(now) {
     camera.lookAt(orbit.center);
   }
 
+  if(!motionPaused) {
   visitors.forEach(v => updateVisitor(v, dt));
 
   if (now - lastScreen > 2200) {
@@ -1421,6 +1467,7 @@ function animate(now) {
   atom.rotation.y += dt * 0.4;
   nitya.rotation.y += dt * 0.25;
   drone.rotation.y += dt * 0.6;
+  }
 
   renderer.render(scene, camera);
   requestAnimationFrame(animate);
@@ -1431,8 +1478,10 @@ if (shell) shell.dataset.viewerState = "ready";
 const loading = document.getElementById("viewerLoading");
 if (loading) loading.style.display = "none";
 
+if(initialCameraName==="plan"){ceiling.visible=false;stripLight.visible=false;CAMERAS.plan.pos.y=Math.max(29,18/Math.max(.35,camera.aspect));view.position.copy(CAMERAS.plan.pos);orbit.radius=presetOrbit(CAMERAS.plan).radius;}
 updateOrbit();
 applyCamera();
+if(sharedState?.exhibitId)highlight(sharedState.exhibitId);
 requestAnimationFrame(animate);
 
 

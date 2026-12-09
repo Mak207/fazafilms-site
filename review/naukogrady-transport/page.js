@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
   "use strict";
 
   const items = [
@@ -13,7 +13,7 @@
     { id: "transport-hsm", zone: "transport", title: "Скоростные магистрали", text: "Высокоскоростные поезда и контурные схемы движения: скорость как отдельная тема цикла.", size: "сюжет ленты", placement: "верхняя лента", status: "рабочая сцена" },
 
     // Наукограды — позиция 3.3
-    { id: "naukograd-platform", zone: "naukograds", title: "Площадка «Наукограды»", text: "Низкий подиум 4,2 × 3,6 м с макетами городского кампуса: жилые и лабораторные корпуса, «атом», тарелка связи и ветрогенератор.", size: "4,2 × 3,6 × 0,4 м", placement: "северо-запад зала", status: "рабочая сцена" },
+    { id: "naukograd-platform", zone: "naukograds", title: "Площадка «Наукограды»", text: "Низкий подиум 4,2 × 3,6 м с макетами городского кампуса: жилые и лабораторные корпуса, «атом», тарелка связи и ветрогенератор.", size: "4,2 × 3,6 × 0,4 м", placement: "юго-запад зала", status: "рабочая сцена" },
     { id: "naukograd-atom", zone: "naukograds", title: "Скульптура «Атом»", text: "Ядро и три орбиты: визуальный знак науки и ядерных технологий, вокруг которого собирается кампус.", size: "2,0 × 2,0 × 2,4 м", placement: "центр площадки", status: "рабочая сцена" },
     { id: "naukograd-dish", zone: "naukograds", title: "Тарелка связи", text: "Спутниковая антенна как знак связи и данных: наукоград смотрит в небо и на орбиту.", size: "1,4 × 1,4 × 1,9 м", placement: "юго-запад площадки", status: "рабочая сцена" },
     { id: "naukograd-wind", zone: "naukograds", title: "Ветрогенератор", text: "Модель ветроустановки: энергия как часть инфраструктуры города будущего.", size: "1,2 × 1,2 × 2,6 м", placement: "север площадки", status: "рабочая сцена" },
@@ -31,7 +31,7 @@
     // Окружение зала
     { id: "context-education", zone: "context", title: "3.2 Образование и профессии будущего", text: "Экранная панель с профессиями будущего и образовательными программами региона.", size: "2,2 × 1,6 м", placement: "восточная стена", status: "рабочая сцена" },
     { id: "context-it", zone: "context", title: "3.5 IT-кластер", text: "Объект «Нитя»: бело-зелёная инсталляция, символизирующая цифровую среду и связи данных.", size: "2,4 × 2,4 × 2,6 м", placement: "восточная часть зала", status: "рабочая сцена" },
-    { id: "context-medicine", zone: "context", title: "3.6 Медицина", text: "Модуль «Моя поликлиника»: белый объём с подсветкой и медицинской символикой.", size: "2,4 × 2,4 × 2,6 м", placement: "юго-восточная часть", status: "рабочая сцена" },
+    { id: "context-medicine", zone: "context", title: "3.6 Медицина", text: "Модуль «Моя поликлиника»: белый объём с подсветкой и медицинской символикой.", size: "2,4 × 2,4 × 2,6 м", placement: "юго-западная часть", status: "рабочая сцена" },
     { id: "context-ring", zone: "context", title: "2.2 Золотое кольцо России", text: "Диагональная панорамная панель с городами Золотого кольца и световыми маркерами.", size: "панорама 7 м", placement: "северная часть", status: "рабочая сцена" },
     { id: "context-lavra", zone: "context", title: "2.3 Троице-Сергиева лавра", text: "Круглый объект-макет и точка обзора: узнаваемый силуэт лавры в общей панораме.", size: "Ø 3,0 м", placement: "северо-запад", status: "рабочая сцена" },
     { id: "context-torum", zone: "context", title: "1.2 Макет беспилотного комбайна TORUM 785", text: "Макет сельскохозяйственной техники с автономным управлением: связка «наука — производство».", size: "макет 1:20", placement: "северо-восток", status: "рабочая сцена" }
@@ -52,6 +52,7 @@
   };
 
   const zoneProgram = {
+    context:{subtitle:"Смежные экспонаты зала",kpis:[["зона","Окружение"],["статус","рабочая сцена"]],beats:[]},
     ring: {
       subtitle: "Города, звон и кружево",
       kpis: [["позиция", "2.2"], ["панорама", "11,4 × 0,95 м"], ["макет", "Ø 3,0 м"], ["сюжетов", "3"]],
@@ -118,7 +119,7 @@
 
   const scenarioGrid = document.getElementById("scenarioGrid");
   if (scenarioGrid) {
-    scenarioGrid.innerHTML = Object.keys(zoneProgram).map(function (zone) {
+    scenarioGrid.innerHTML = Object.keys(zoneProgram).filter(z=>z!=="context").map(function (zone) {
       const program = zoneProgram[zone];
       return '<article style="--zone:' + zoneColors[zone] + '"><div class="scenario-head"><span>' + zoneLabels[zone] + '</span><strong>' + escapeHTML(program.subtitle) + '</strong></div>' +
         '<ol>' + program.beats.map(function (beat) {
@@ -140,8 +141,13 @@
   const modelPlacement = document.getElementById("modelPlacement");
   const modelStatus = document.getElementById("modelStatus");
 
-  let zone = "transport";
-  let selectedIndex = 0;
+  let shared=null;
+  try {shared=JSON.parse(decodeURIComponent(location.hash.slice(1)));}catch(_){}
+  let zone=zoneProgram[shared?.zone]?shared.zone:"transport";
+  let selectedIndex=Number.isInteger(shared?.index)&&shared.index>=0?shared.index:0;
+  if(shared?.exhibitId){const item=items.find(i=>i.id===shared.exhibitId);if(item){zone=item.zone;selectedIndex=items.filter(i=>i.zone===zone).indexOf(item);}}
+  let currentCamera=shared?.camera||"overview";
+  window.addEventListener("camera:change",e=>{currentCamera=e.detail.camera;});
 
   function zoneItems(currentZone) {
     return items.filter(function (item) { return item.zone === currentZone; });
@@ -164,17 +170,18 @@
   function renderCard(currentZone, index) {
     const list = zoneItems(currentZone);
     if (!list.length) return;
-    const item = list[Math.min(index, list.length - 1)];
-    selectedIndex = Math.min(index, list.length - 1);
+    selectedIndex=Math.max(0,Math.min(Number.isFinite(index)?Math.floor(index):0,list.length-1));
+    const item=list[selectedIndex];
     if (screenTitle) screenTitle.textContent = item.title;
     if (screenBody) screenBody.textContent = item.text;
-    if (screenPeriod) screenPeriod.textContent = item.zone === "transport" ? "позиция 3.1" : "позиция 3.3";
+    if(screenPeriod)screenPeriod.textContent={transport:"позиция 3.1",naukograds:"позиция 3.3",ring:"зона 2",context:"окружение"}[item.zone];
     if (screenIndex) screenIndex.textContent = String(selectedIndex + 1).padStart(2, "0") + " / " + String(list.length).padStart(2, "0");
     if (modelTitle) modelTitle.textContent = item.title;
     if (modelSize) modelSize.textContent = item.size || "Габарит уточняется";
     if (modelPlacement) modelPlacement.textContent = item.placement || "уточняется";
     if (modelStatus) modelStatus.textContent = item.status || "рабочая сцена";
     if (screenSelect) screenSelect.value = String(selectedIndex);
+    if(window.PAGE_STATE){window.PAGE_STATE={zone,index:selectedIndex};paintReview();}
   }
 
   function renderProgram(currentZone) {
@@ -183,7 +190,8 @@
     renderKpis(currentZone);
   }
 
-  function setZone(nextZone) {
+  function setZone(nextZone, index=0, move=true) {
+    if(!zoneProgram[nextZone])return;
     zone = nextZone;
     document.querySelectorAll(".viewer-zone-tabs [data-zone]").forEach(function (button) {
       const active = button.dataset.zone === zone;
@@ -192,8 +200,8 @@
     });
     renderProgram(zone);
     renderSelect(zone);
-    renderCard(zone, 0);
-    document.dispatchEvent(new CustomEvent("zone:change", { detail: { zone: zone } }));
+    renderCard(zone,index);
+    if(move)document.dispatchEvent(new CustomEvent("zone:change",{detail:{zone}}));
   }
 
   document.querySelectorAll(".viewer-zone-tabs [data-zone]").forEach(function (button) {
@@ -212,14 +220,8 @@
     if (!id) return;
     const item = items.find(function (entry) { return entry.id === id; });
     if (!item) return;
-    if (item.zone === "context") {
-      const contextIndex = zoneItems("context").indexOf(item);
-      renderCard("context", contextIndex);
-      return;
-    }
-    setZone(item.zone);
-    const list = zoneItems(item.zone);
-    renderCard(item.zone, list.indexOf(item));
+    setZone(item.zone,zoneItems(item.zone).indexOf(item),false);
+    document.dispatchEvent(new CustomEvent("exhibit:focus",{detail:{id:item.id}}));
   });
 
   // Camera buttons are handled by scene.js; here we only update active state.
@@ -271,68 +273,54 @@
 
   if (search) search.addEventListener("input", applyFilter);
 
-  cards.forEach(function (card) {
-    card.addEventListener("click", function () {
-      const id = card.dataset.id;
-      document.dispatchEvent(new CustomEvent("exhibit:focus", { detail: { id: id } }));
-      const item = items.find(function (entry) { return entry.id === id; });
-      if (!item || item.zone === "context") return;
-      setZone(item.zone);
-      renderCard(item.zone, zoneItems(item.zone).indexOf(item));
-    });
+  cards.forEach(card=>{
+    card.tabIndex=0;card.setAttribute("role","button");card.setAttribute("aria-label",card.querySelector("h3").textContent);
+    function select(){
+      const item=items.find(i=>i.id===card.dataset.id);
+      if(!item)return;
+      setZone(item.zone,zoneItems(item.zone).indexOf(item));
+      document.dispatchEvent(new CustomEvent("exhibit:focus",{detail:{id:item.id}}));
+    }
+    card.addEventListener("click",select);
+    card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();select();}});
   });
-
   // --- Решение заказчика (локально) ---
   const reviewForm = document.getElementById("reviewForm");
   const reviewNote = document.getElementById("reviewNote");
   const reviewSaved = document.getElementById("reviewSaved");
-  const STORAGE_KEY = "faza.naukogrady-transport.review.v1";
-  let review = { decision: "", note: "", zone: zone, index: 0, savedAt: "" };
-
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) review = Object.assign(review, JSON.parse(raw));
-  } catch (error) { /* ignore */ }
-
-  function paintReview() {
-    if (!reviewForm) return;
-    reviewForm.querySelectorAll("[data-review]").forEach(function (button) {
-      button.classList.toggle("is-active", button.dataset.review === review.decision);
-    });
-    if (reviewNote) reviewNote.value = review.note || "";
-    if (reviewSaved) {
-      reviewSaved.textContent = review.savedAt
-        ? "Сохранено " + new Date(review.savedAt).toLocaleString("ru-RU")
-        : "";
+  const STORAGE_KEY="faza.naukogrady-transport.review.v2";
+  let reviews={};
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY);
+    if(raw)reviews=JSON.parse(raw)||{};
+    else{
+      const legacy=JSON.parse(localStorage.getItem("faza.naukogrady-transport.review.v1")||"null");
+      const item=legacy&&zoneItems(legacy.zone)[legacy.index||0];
+      if(item)reviews[item.id]=legacy;
+      localStorage.setItem(STORAGE_KEY,JSON.stringify(reviews));
     }
+  }catch(_){}
+  function currentItem(){return zoneItems(zone)[selectedIndex];}
+  function currentReview(){return reviews[currentItem()?.id]||{decision:"",note:"",savedAt:""};}
+  function paintReview(){
+    if(!reviewForm)return;
+    const review=currentReview();
+    reviewForm.querySelectorAll("[data-review]").forEach(b=>{const active=b.dataset.review===review.decision;b.classList.toggle("is-active",active);b.setAttribute("aria-pressed",String(active));});
+    if(reviewNote&&reviewNote.value!==(review.note||""))reviewNote.value=review.note||"";
+    if(reviewSaved)reviewSaved.textContent=review.savedAt?"Сохранено "+new Date(review.savedAt).toLocaleString("ru-RU"):"";
   }
-
-  reviewForm.querySelectorAll("[data-review]").forEach(function (button) {
-    button.addEventListener("click", function () {
-      review.decision = button.dataset.review;
-      review.zone = zone;
-      review.index = selectedIndex;
-      review.savedAt = new Date().toISOString();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(review));
-      paintReview();
-    });
-  });
-
-  if (reviewNote) {
-    reviewNote.addEventListener("input", function () {
-      review.note = reviewNote.value;
-      review.zone = zone;
-      review.index = selectedIndex;
-      review.savedAt = new Date().toISOString();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(review));
-      paintReview();
-    });
+  function saveReview(patch){
+    const item=currentItem();if(!item)return;
+    reviews[item.id]={...currentReview(),...patch,zone,index:selectedIndex,exhibitId:item.id,savedAt:new Date().toISOString()};
+    try{localStorage.setItem(STORAGE_KEY,JSON.stringify(reviews));paintReview();}
+    catch(_){paintReview();if(reviewSaved)reviewSaved.textContent="Хранилище недоступно: скачайте решения до закрытия страницы.";}
   }
-
+  reviewForm.querySelectorAll("[data-review]").forEach(b=>b.addEventListener("click",()=>saveReview({decision:b.dataset.review})));
+  reviewNote?.addEventListener("input",()=>saveReview({note:reviewNote.value}));
   const copyReviewLink = document.getElementById("copyReviewLink");
   if (copyReviewLink) {
     copyReviewLink.addEventListener("click", function () {
-      const state = { zone: zone, index: selectedIndex, decision: review.decision };
+      const state={zone,index:selectedIndex,exhibitId:currentItem()?.id,camera:currentCamera};
       const url = location.origin + location.pathname + "#" + encodeURIComponent(JSON.stringify(state));
       navigator.clipboard.writeText(url).then(function () {
         if (reviewSaved) reviewSaved.textContent = "Ссылка на вид скопирована.";
@@ -345,8 +333,7 @@
   const downloadReview = document.getElementById("downloadReview");
   if (downloadReview) {
     downloadReview.addEventListener("click", function () {
-      review.decision = review.decision;
-      const payload = { project: "Наукограды и транспортная инфраструктура", state: { zone: zone, index: selectedIndex }, review: review };
+      const payload={project:"Наукограды и транспортная инфраструктура",state:{zone,index:selectedIndex,exhibitId:currentItem()?.id},reviews:Object.values(reviews)};
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const link = document.createElement("a");
       link.href = URL.createObjectURL(blob);
@@ -357,10 +344,8 @@
   }
 
   // Сцена опрашивает это состояние при старте
-  window.PAGE_STATE = { zone: zone, index: selectedIndex };
+  window.PAGE_STATE={zone,index:selectedIndex};
+  setZone(zone,selectedIndex,false);
   paintReview();
-  renderProgram(zone);
-  renderSelect(zone);
-  renderCard(zone, 0);
 })();
 
