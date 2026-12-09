@@ -835,10 +835,10 @@ const shadowTexture = (function () {
 const contactMaterial = new THREE.MeshBasicMaterial({ map: shadowTexture, transparent: true, depthWrite: false, toneMapped: false });
 
 const PARK_PEOPLE = [
-  { file: "emma", speed: 0.96, start: 0 },
-  { file: "ethan", speed: 0.88, start: 2 },
-  { file: "mia", speed: 1.02, start: 5 },
-  { file: "andre", speed: 0.84, start: 7 }
+  { file: "aisha", speed: 0.92, start: 0 },
+  { file: "daniel", speed: 0.86, start: 2 },
+  { file: "olivia", speed: 0.98, start: 4 },
+  { file: "marcus", speed: 0.88, start: 7 }
 ];
 const AVATAR_ROOT = "./assets/models/park/";
 
@@ -867,6 +867,12 @@ const OBSTACLES = [
   { x0: 3.4, x1: 6.6, z0: 6.5, z1: 9.7 }        /* лавра */
 ];
 const AVATAR_RADIUS = 0.28;
+
+/* точки маршрута, попавшие в препятствие, помечаем и обходим при выборе */
+LOOP.forEach(function (node) {
+  node.blocked = blockedAt(node.x, node.z) || !pointInHall(node.x, node.z);
+});
+
 
 function pointInHall(x, z) {
   let inside = false;
@@ -906,11 +912,40 @@ function createParkVisitor(person, gltf) {
   const holder = new THREE.Group();
   holder.name = "ParkVisitor_" + person.file;
   const rig = cloneSkeleton(gltf.scene);
-  rig.traverse(function (object) {
-    if (!object.isMesh) return;
-    object.castShadow = false;
-    object.receiveShadow = true;
-    object.frustumCulled = false;
+
+  /* как в «Парке впечатлений»: показываем только один комплект одежды — деловой.
+     В моделях лежат слоями Outfit_original/Outfit_formal, Top_shirt/Top_tee и
+     Skin_shirt/Skin_tee; без фильтра они накладываются и дают «пятнистый» вид. */
+  const meshes = [];
+  rig.traverse(function (object) { if (object.isMesh) meshes.push(object); });
+  const hasMesh = function (name) { return meshes.some(function (mesh) { return mesh.name === name; }); };
+  const keep = new Set(["Body", "Hair"]);
+  if (hasMesh("Outfit_formal")) {
+    keep.add("Outfit_formal");
+    keep.add("Skin_formal");
+  } else if (hasMesh("Outfit_original")) {
+    keep.add("Outfit_original");
+    keep.add("Skin_original");
+  } else {
+    keep.add("Trousers");
+    keep.add("Shoes");
+    keep.add("Top_shirt");
+    keep.add("Skin_shirt");
+  }
+  meshes.forEach(function (mesh) {
+    if (!keep.has(mesh.name)) {
+      mesh.removeFromParent();
+      return;
+    }
+    mesh.castShadow = false;
+    mesh.receiveShadow = true;
+    mesh.frustumCulled = false;
+    if (/^Hair/.test(mesh.name) && mesh.material) {
+      mesh.material.transparent = false;
+      mesh.material.alphaTest = 0.38;
+      mesh.material.side = THREE.DoubleSide;
+      mesh.material.depthWrite = true;
+    }
   });
   holder.add(rig);
 
@@ -1306,16 +1341,31 @@ function animate(now) {
         const step = Math.min(v.speed * dt, distance);
         let nx = v.x + (dx / distance) * step;
         let nz = v.z + (dz / distance) * step;
-        if (!pointInHall(nx, nz) || blockedAt(nx, nz)) {
-          /* скользим вдоль препятствия: пробуем только X, потом только Z */
-          const tryX = v.x + Math.sign(dx) * step;
-          const tryZ = v.z + Math.sign(dz) * step;
-          if (!blockedAt(tryX, v.z) && pointInHall(tryX, v.z)) { nx = tryX; nz = v.z; }
-          else if (!blockedAt(v.x, tryZ) && pointInHall(v.x, tryZ)) { nx = v.x; nz = tryZ; }
-          else { nx = v.x; nz = v.z; }
+        if (!pointInHall(nx, nz)) {
+          /* за контур зала не выходим: шагаем к ближайшей точке коридора */
+          const toward = v.safe || { x: v.x, z: v.z };
+          nx = toward.x;
+          nz = toward.z;
         }
         v.x = nx;
         v.z = nz;
+        /* запоминаем последнюю точку внутри контура */
+        if (pointInHall(v.x, v.z)) v.safe = { x: v.x, z: v.z };
+
+        /* вахтдог: если к точке маршрута нет прогресса — переходим к следующей */
+        const remaining = Math.hypot(node.x - v.x, node.z - v.z);
+        if (v.lastRemaining !== undefined && remaining > v.lastRemaining - 0.0015) {
+          v.stuck = (v.stuck || 0) + dt;
+        } else {
+          v.stuck = 0;
+        }
+        v.lastRemaining = remaining;
+        if (v.stuck > 1.1) {
+          v.index = (v.index + 1) % LOOP.length;
+          v.stuck = 0;
+          v.lastRemaining = undefined;
+        }
+
         const desired = Math.atan2(dx, dz);
         let diff = ((desired - v.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
         v.yaw += diff * Math.min(1, dt * 5);
