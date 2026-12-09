@@ -793,29 +793,7 @@ clinicBand.position.y = 2.24;
 clinic.add(clinicBand);
 scene.add(clinic);
 
-/* маршрут посетителя — замкнутая петля вокруг транспортного модуля */
-const routePoints = [
-  new THREE.Vector3(6.0, 0, 22.4),
-  new THREE.Vector3(9.4, 0, 21.2),
-  new THREE.Vector3(12.9, 0, 17.2),
-  new THREE.Vector3(13.0, 0, 12.0),
-  new THREE.Vector3(11.2, 0, 8.2),
-  new THREE.Vector3(8.8, 0, 5.0),
-  new THREE.Vector3(6.0, 0, 6.8),
-  new THREE.Vector3(3.8, 0, 10.2),
-  new THREE.Vector3(3.3, 0, 13.9),
-  new THREE.Vector3(6.6, 0, 16.4)
-];
-const routeCurve = new THREE.CatmullRomCurve3(routePoints, true);
-routeCurve.arcLengthDivisions = 640;
-const routeGeo = new THREE.BufferGeometry().setFromPoints(routeCurve.getPoints(320));
-const routeLine = new THREE.Line(routeGeo, new THREE.LineDashedMaterial({ color: 0xd8503c, dashSize: 0.26, gapSize: 0.2 }));
-routeLine.computeLineDistances();
-routeLine.position.y = 0.045;
-scene.add(routeLine);
-
-/* посетители: аватары из «Парка впечатлений» (crowd) с поведением парка:
-   идут по свободным коридорам, останавливаются у экспоната, смотрят и фотографируют */
+/* посетители: два деловых аватара из «Парка впечатлений» */
 const loader = new GLTFLoader();
 loader.setMeshoptDecoder(MeshoptDecoder);
 
@@ -836,26 +814,41 @@ const contactMaterial = new THREE.MeshBasicMaterial({ map: shadowTexture, transp
 
 const PARK_PEOPLE = [
   { file: "aisha", speed: 0.92, start: 0 },
-  { file: "daniel", speed: 0.86, start: 2 },
-  { file: "olivia", speed: 0.98, start: 4 },
-  { file: "marcus", speed: 0.88, start: 7 }
+  { file: "daniel", speed: 0.84, start: 8 }
 ];
 const AVATAR_ROOT = "./assets/models/park/";
 
-/* петля обхода: свободные коридоры вокруг модуля, с точками остановки */
+/* кольцевой маршрут по свободным коридорам; poi — остановка у экспоната */
 const LOOP = [
-  { x: 7.6, z: 12.4, poi: { look: [7.8, 14.6], kind: "photo" } },
-  { x: 13.6, z: 11.8, poi: { look: [15.2, 11.8], kind: "look" } },
-  { x: 9.4, z: 6.6, poi: { look: [9.4, 4.3], kind: "photo" } },
-  { x: 14.2, z: 10.6 },
-  { x: 14.2, z: 16.8 },
-  { x: 8.4, z: 19.8 },
-  { x: 7.4, z: 22.0 },
-  { x: 6.6, z: 18.6, poi: { look: [3.4, 18.6], kind: "photo" } },
-  { x: 6.6, z: 16.4 },
-  { x: 3.2, z: 16.4 },
-  { x: 3.2, z: 12.6 }
+  { x: 7.4, z: 11.8, poi: { look: [7.8, 14.6], kind: "photo" } },
+  { x: 14.3, z: 12.9 },
+  { x: 14.3, z: 15.4, poi: { look: [15.2, 15.4], kind: "look" } },
+  { x: 14.3, z: 18.4 },
+  { x: 8.6, z: 19.9 },
+  { x: 7.2, z: 21.6 },
+  { x: 6.9, z: 18.2, poi: { look: [3.4, 18.6], kind: "photo" } },
+  { x: 6.9, z: 16.35 },
+  { x: 3.0, z: 16.35 },
+  { x: 2.9, z: 11.4 },
+  { x: 4.4, z: 10.4 },
+  { x: 7.0, z: 10.6 },
+  { x: 9.6, z: 6.2, poi: { look: [9.4, 4.3], kind: "photo" } },
+  { x: 10.6, z: 9.4 },
+  { x: 11.4, z: 11.6 }
 ];
+
+/* пунктир маршрута по полу повторяет ту же петлю */
+const routeCurve = new THREE.CatmullRomCurve3(
+  LOOP.map(function (node) { return new THREE.Vector3(node.x, 0, node.z); }),
+  true,
+  "centripetal",
+  0.2
+);
+const routeGeo = new THREE.BufferGeometry().setFromPoints(routeCurve.getPoints(360));
+const routeLine = new THREE.Line(routeGeo, new THREE.LineDashedMaterial({ color: 0xd8503c, dashSize: 0.26, gapSize: 0.2 }));
+routeLine.computeLineDistances();
+routeLine.position.y = 0.045;
+scene.add(routeLine);
 
 /* прямоугольники объектов: сквозь них не ходим */
 const OBSTACLES = [
@@ -986,10 +979,10 @@ function createParkVisitor(person, gltf) {
     talk: talk,
     x: node.x,
     z: node.z,
-    yaw: 0,
+    yaw: Math.atan2(LOOP[index].x - node.x, LOOP[index].z - node.z),
     speed: person.speed,
     index: (index + 1) % LOOP.length,
-    state: "walk",
+    state: "turn",
     timer: 0,
     waveDone: false,
     look: null,
@@ -1314,69 +1307,20 @@ function animate(now) {
 
   visitors.forEach(function (v) {
     if (v.mixer) v.mixer.update(dt);
-    const targetYawTo = function (tx, tz) {
-      return Math.atan2(tx - v.x, tz - v.z);
+    const node = LOOP[v.index];
+    const dx = node.x - v.x;
+    const dz = node.z - v.z;
+    const distance = Math.hypot(dx, dz);
+    const faceToward = function (tx, tz, rate) {
+      const desired = Math.atan2(tx - v.x, tz - v.z);
+      let diff = ((desired - v.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+      const limit = rate * dt;
+      v.yaw += Math.max(-limit, Math.min(limit, diff));
+      return diff;
     };
-    if (v.state === "walk") {
-      const node = LOOP[v.index];
-      const dx = node.x - v.x;
-      const dz = node.z - v.z;
-      const distance = Math.hypot(dx, dz);
-      if (distance < 0.14) {
-        v.x = node.x;
-        v.z = node.z;
-        if (node.poi) {
-          v.state = "stopped";
-          v.look = node.poi.look;
-          v.phases = node.poi.kind === "photo"
-            ? [{ action: v.idle, duration: 2.0 }, { action: v.wave, duration: 2.4 }, { action: v.talk, duration: 2.2 }]
-            : [{ action: v.idle, duration: 3.2 }, { action: v.talk, duration: 2.0 }];
-          v.phaseIndex = 0;
-          v.timer = v.phases[0].duration;
-          v.play(v.phases[0].action);
-        } else {
-          v.index = (v.index + 1) % LOOP.length;
-        }
-      } else {
-        const step = Math.min(v.speed * dt, distance);
-        let nx = v.x + (dx / distance) * step;
-        let nz = v.z + (dz / distance) * step;
-        if (!pointInHall(nx, nz)) {
-          /* за контур зала не выходим: шагаем к ближайшей точке коридора */
-          const toward = v.safe || { x: v.x, z: v.z };
-          nx = toward.x;
-          nz = toward.z;
-        }
-        v.x = nx;
-        v.z = nz;
-        /* запоминаем последнюю точку внутри контура */
-        if (pointInHall(v.x, v.z)) v.safe = { x: v.x, z: v.z };
 
-        /* вахтдог: если к точке маршрута нет прогресса — переходим к следующей */
-        const remaining = Math.hypot(node.x - v.x, node.z - v.z);
-        if (v.lastRemaining !== undefined && remaining > v.lastRemaining - 0.0015) {
-          v.stuck = (v.stuck || 0) + dt;
-        } else {
-          v.stuck = 0;
-        }
-        v.lastRemaining = remaining;
-        if (v.stuck > 1.1) {
-          v.index = (v.index + 1) % LOOP.length;
-          v.stuck = 0;
-          v.lastRemaining = undefined;
-        }
-
-        const desired = Math.atan2(dx, dz);
-        let diff = ((desired - v.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
-        v.yaw += diff * Math.min(1, dt * 5);
-        if (v.walk) v.play(v.walk);
-      }
-    } else if (v.state === "stopped") {
-      if (v.look) {
-        const desired = targetYawTo(v.look[0], v.look[1]);
-        let diff = ((desired - v.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
-        v.yaw += diff * Math.min(1, dt * 4);
-      }
+    if (v.state === "stopped") {
+      if (v.look) faceToward(v.look[0], v.look[1], 2.2);
       v.timer -= dt;
       if (v.timer <= 0) {
         v.phaseIndex += 1;
@@ -1384,21 +1328,47 @@ function animate(now) {
           v.timer = v.phases[v.phaseIndex].duration;
           v.play(v.phases[v.phaseIndex].action);
         } else {
-          v.state = "walk";
           v.index = (v.index + 1) % LOOP.length;
+          v.state = "turn";
           v.play(v.walk);
+        }
+      }
+    } else if (v.state === "turn") {
+      v.play(v.idle);
+      const diff = faceToward(node.x, node.z, 2.6);
+      if (Math.abs(diff) < 0.22) v.state = "walk";
+    } else {
+      faceToward(node.x, node.z, 3.8);
+      const step = Math.min(v.speed * dt, Math.max(0, distance - 0.08));
+      if (step > 0.0001 && distance > 0.0001) {
+        const nx = v.x + (dx / distance) * step;
+        const nz = v.z + (dz / distance) * step;
+        if (pointInHall(nx, nz)) {
+          v.x = nx;
+          v.z = nz;
+        }
+      }
+      v.play(v.walk);
+      if (distance <= 0.1) {
+        v.x = node.x;
+        v.z = node.z;
+        if (node.poi) {
+          v.state = "stopped";
+          v.look = node.poi.look;
+          v.phases = node.poi.kind === "photo"
+            ? [{ action: v.idle, duration: 2.4 }, { action: v.wave, duration: 2.4 }, { action: v.talk, duration: 2.2 }]
+            : [{ action: v.idle, duration: 3.4 }, { action: v.talk, duration: 2.0 }];
+          v.phaseIndex = 0;
+          v.timer = v.phases[0].duration;
+          v.play(v.phases[0].action);
+        } else {
+          v.index = (v.index + 1) % LOOP.length;
+          v.state = "turn";
         }
       }
     }
     v.holder.position.set(v.x, 0, v.z);
     v.holder.rotation.y = v.yaw;
-  });
-  fallbackVisitors.forEach(function (v, i) {
-    v.t = (v.t + v.speed * dt * 0.013 + (i === 0 ? 0.05 : 0.52)) % 1;
-    const p = routeCurve.getPointAt(v.t);
-    const tangent = routeCurve.getTangentAt(v.t);
-    v.mesh.position.set(p.x, 0, p.z);
-    v.mesh.rotation.y = Math.atan2(tangent.x, tangent.z);
   });
 
   if (now - lastScreen > 2200) {
@@ -1424,6 +1394,8 @@ if (loading) loading.style.display = "none";
 updateOrbit();
 applyCamera();
 requestAnimationFrame(animate);
+
+
 
 
 
