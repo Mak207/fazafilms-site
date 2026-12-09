@@ -1,4 +1,8 @@
 ﻿import * as THREE from "three";
+import { GLTFLoader } from "./assets/GLTFLoader.js";
+import { MeshoptDecoder } from "./assets/meshopt_decoder.js";
+import { clone as cloneSkeleton } from "./assets/SkeletonUtils.js";
+import { createNativeMotion } from "./assets/visitor-motion-v43.js";
 
 /* ------------------------------------------------------------------ *
  *  ЦФО — зал «Центр и Черноземье»
@@ -790,40 +794,158 @@ clinicBand.position.y = 2.24;
 clinic.add(clinicBand);
 scene.add(clinic);
 
-/* маршрут посетителя — пунктир по полу */
+/* маршрут посетителя — замкнутая петля вокруг транспортного модуля */
 const routePoints = [
-  new THREE.Vector3(5.2, 0.045, 22.6),
-  new THREE.Vector3(7.6, 0.045, 18.4),
-  new THREE.Vector3(12.9, 0.045, 15.4),
-  new THREE.Vector3(12.2, 0.045, 11.6),
-  new THREE.Vector3(10.2, 0.045, 8.4),
-  new THREE.Vector3(8.6, 0.045, 4.6)
+  new THREE.Vector3(6.0, 0, 22.4),
+  new THREE.Vector3(9.4, 0, 21.2),
+  new THREE.Vector3(12.9, 0, 17.2),
+  new THREE.Vector3(13.0, 0, 12.0),
+  new THREE.Vector3(11.2, 0, 8.2),
+  new THREE.Vector3(8.8, 0, 5.0),
+  new THREE.Vector3(6.0, 0, 6.8),
+  new THREE.Vector3(3.8, 0, 10.2),
+  new THREE.Vector3(3.3, 0, 13.9),
+  new THREE.Vector3(6.6, 0, 16.4)
 ];
-const routeCurve = new THREE.CatmullRomCurve3(routePoints);
-const routeGeo = new THREE.BufferGeometry().setFromPoints(routeCurve.getPoints(200));
+const routeCurve = new THREE.CatmullRomCurve3(routePoints, true);
+routeCurve.arcLengthDivisions = 640;
+const routeGeo = new THREE.BufferGeometry().setFromPoints(routeCurve.getPoints(320));
 const routeLine = new THREE.Line(routeGeo, new THREE.LineDashedMaterial({ color: 0xd8503c, dashSize: 0.26, gapSize: 0.2 }));
 routeLine.computeLineDistances();
+routeLine.position.y = 0.045;
 scene.add(routeLine);
 
-/* посетители */
-const headMat = new THREE.MeshStandardMaterial({ color: 0xd9b79c, roughness: 0.6 });
-function makeVisitor(color) {
+/* посетители: Emma и Ethan с native-моушенами — тот же конвейер, что в «Золотом кольце» */
+const loader = new GLTFLoader();
+loader.setMeshoptDecoder(MeshoptDecoder);
+
+const shadowTexture = (function () {
+  const c = makeCanvas(128, 128);
+  const ctx = c.getContext("2d");
+  const g = ctx.createRadialGradient(64, 64, 12, 64, 64, 64);
+  g.addColorStop(0, "rgba(42,38,34,0.54)");
+  g.addColorStop(0.64, "rgba(52,47,43,0.27)");
+  g.addColorStop(1, "rgba(52,47,43,0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 128, 128);
+  const texture = new THREE.CanvasTexture(c);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+})();
+const contactMaterial = new THREE.MeshBasicMaterial({ map: shadowTexture, transparent: true, depthWrite: false, toneMapped: false });
+
+const ASSET_MODELS = "./assets/models/";
+const PEOPLE = [
+  { id: "emma", source: "emma", model: "walking-woman", speed: 0.92, offset: 0.06, gaitPhase: 0.35 },
+  { id: "ethan", source: "ethan", model: "walking-man", speed: 0.84, offset: 0.55, gaitPhase: 0.80 }
+];
+
+const visitors = [];
+const fallbackVisitors = [];
+const footPosition = new THREE.Vector3();
+
+function makeFallbackVisitor(color) {
   const g = new THREE.Group();
   const bodyMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.62, 6, 12), new THREE.MeshStandardMaterial({ color: color, roughness: 0.65 }));
   bodyMesh.position.y = 0.72;
-  bodyMesh.castShadow = true;
   g.add(bodyMesh);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 12), headMat);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 12), new THREE.MeshStandardMaterial({ color: 0xd9b79c, roughness: 0.6 }));
   head.position.y = 1.28;
-  head.castShadow = true;
   g.add(head);
-  return g;
+  scene.add(g);
+  return { mesh: g, t: 0, speed: 0.7 };
 }
-const visitors = [
-  { mesh: makeVisitor(0x3c4a55), t: 0.08, speed: 0.010 },
-  { mesh: makeVisitor(0x5a4a3c), t: 0.55, speed: 0.0075 }
-];
-visitors.forEach(function (v) { scene.add(v.mesh); });
+
+const lengthOfRoute = routeCurve.getLength();
+
+function loadPerson(person) {
+  const urls = {
+    model: ASSET_MODELS + person.model + ".glb",
+    motion: ASSET_MODELS + "motions/" + person.source + "-native-motions.glb",
+    turns: ASSET_MODELS + "motions/" + person.source + "-native-turns.glb"
+  };
+  return Promise.all([
+    loader.loadAsync(urls.model),
+    loader.loadAsync(urls.motion),
+    loader.loadAsync(urls.turns)
+  ]).then(function (results) {
+    return { person: person, model: results[0], motion: results[1], turns: results[2] };
+  });
+}
+
+function createActor(loaded) {
+  const person = loaded.person;
+  const holder = new THREE.Group();
+  holder.name = "Visitor_" + person.id;
+  const grounding = new THREE.Group();
+  grounding.name = "NativeGrounding";
+  const rig = cloneSkeleton(loaded.model.scene);
+  rig.traverse(function (object) {
+    if (!object.isMesh) return;
+    object.castShadow = false;
+    object.receiveShadow = true;
+    object.frustumCulled = false;
+  });
+  grounding.add(rig);
+  holder.add(grounding);
+
+  const native = createNativeMotion(
+    rig,
+    loaded.motion.animations.concat(loaded.turns.animations),
+    grounding,
+    { floorY: 0 }
+  );
+
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(0.76, 0.56), contactMaterial);
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.position.y = 0.012;
+  holder.add(shadow);
+
+  /* контактные пятна под стопами — как в «Золотом кольце» */
+  const footGeometry = new THREE.PlaneGeometry(0.18, 0.31);
+  const footShadows = ["LeftFoot", "RightFoot"].map(function (name) {
+    const bone = native.bones[name];
+    if (!bone) return null;
+    const mesh = new THREE.Mesh(footGeometry, contactMaterial.clone());
+    mesh.rotation.x = -Math.PI / 2;
+    holder.add(mesh);
+    return { bone: bone, mesh: mesh };
+  }).filter(Boolean);
+
+  scene.add(holder);
+  visitors.push({
+    holder: holder,
+    grounding: grounding,
+    native: native,
+    shadow: shadow,
+    footShadows: footShadows,
+    speed: person.speed,
+    gaitPhase: person.gaitPhase,
+    phase: person.offset,
+    distance: 0,
+    previous: null
+  });
+}
+
+Promise.all(PEOPLE.map(loadPerson)).then(function (loaded) {
+  loaded.forEach(createActor);
+  fallbackVisitors.forEach(function (fallback) { fallback.mesh.visible = false; });
+  const debugLabel = document.getElementById("viewerLoading");
+  if (debugLabel && (location.search || "").indexOf("debugavatars") >= 0) {
+    debugLabel.style.display = "block";
+    debugLabel.textContent = "AVATARS OK " + visitors.length + " / h=" + (visitors[0] ? "?" : "?");
+  }
+}).catch(function (err) {
+  fallbackVisitors.forEach(function (fallback) { fallback.mesh.visible = true; });
+  const debugLabel = document.getElementById("viewerLoading");
+  if (debugLabel) {
+    debugLabel.style.display = "block";
+    debugLabel.textContent = "AVATARS ERROR: " + (err && err.message ? err.message : err);
+  }
+});
+
+fallbackVisitors.push(makeFallbackVisitor(0x3c4a55));
+fallbackVisitors.push(makeFallbackVisitor(0x5a4a3c));
 
 /* ------------------------------------------------------------------ *
  *  Камеры, орбита и прогулка
@@ -1117,11 +1239,43 @@ function animate(now) {
     camera.lookAt(orbit.center);
   }
 
+  const nowSeconds = now / 1000;
   visitors.forEach(function (v) {
-    v.t = (v.t + v.speed * dt) % 1;
+    v.phase = (v.phase + v.speed * dt / lengthOfRoute) % 1;
+    const p = routeCurve.getPointAt(v.phase);
+    const tangent = routeCurve.getTangentAt(v.phase);
+    v.holder.position.set(p.x, 0, p.z);
+    v.holder.rotation.y = Math.atan2(tangent.x, tangent.z) - v.native.forwardYaw;
+    if (v.previous) {
+      v.distance += Math.hypot(p.x - v.previous.x, p.z - v.previous.z);
+    }
+    v.previous = p;
+    v.native.evaluate({
+      walkDistance: v.distance + v.gaitPhase * v.native.stride,
+      walkWeight: 1,
+      idleTime: nowSeconds,
+      delta: dt
+    });
+    if (v.footShadows) {
+      for (const foot of v.footShadows) {
+        foot.bone.getWorldPosition(footPosition);
+        const localZ = footPosition.z;
+        foot.mesh.position.set(
+          footPosition.x - v.holder.position.x,
+          0.014,
+          localZ - v.holder.position.z + 0.045
+        );
+        foot.mesh.position.applyAxisAngle(new THREE.Vector3(0, 1, 0), -v.holder.rotation.y);
+        const footHeight = footPosition.y - v.holder.position.y;
+        foot.mesh.material.opacity = 0.85 * (1 - THREE.MathUtils.smoothstep(footHeight, 0.095, 0.24));
+      }
+    }
+  });
+  fallbackVisitors.forEach(function (v, i) {
+    v.t = (v.t + v.speed * dt * 0.013 + (i === 0 ? 0.05 : 0.52)) % 1;
     const p = routeCurve.getPointAt(v.t);
-    v.mesh.position.set(p.x, 0, p.z);
     const tangent = routeCurve.getTangentAt(v.t);
+    v.mesh.position.set(p.x, 0, p.z);
     v.mesh.rotation.y = Math.atan2(tangent.x, tangent.z);
   });
 
@@ -1148,6 +1302,12 @@ if (loading) loading.style.display = "none";
 updateOrbit();
 applyCamera();
 requestAnimationFrame(animate);
+
+
+
+
+
+
 
 
 
