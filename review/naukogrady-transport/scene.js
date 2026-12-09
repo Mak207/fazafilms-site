@@ -1,4 +1,4 @@
-﻿import * as THREE from "three";
+import * as THREE from "three";
 import { GLTFLoader } from "./assets/GLTFLoader.js";
 import { MeshoptDecoder } from "./assets/meshopt_decoder.js";
 import { clone as cloneSkeleton } from "./assets/SkeletonUtils.js";
@@ -818,87 +818,219 @@ const PARK_PEOPLE = [
 ];
 const AVATAR_ROOT = "./assets/models/park/";
 
-/* кольцевой маршрут по свободным коридорам; poi — остановка у экспоната */
-const LOOP = [
-  { x: 7.4, z: 11.8, poi: { look: [7.8, 14.6], kind: "photo" } },
-  { x: 14.3, z: 12.9 },
-  { x: 14.3, z: 15.4, poi: { look: [15.2, 15.4], kind: "look" } },
-  { x: 14.3, z: 18.4 },
-  { x: 8.6, z: 19.9 },
-  { x: 7.2, z: 21.6 },
-  { x: 6.9, z: 18.2, poi: { look: [3.4, 18.6], kind: "photo" } },
-  { x: 6.9, z: 16.35 },
-  { x: 3.0, z: 16.35 },
-  { x: 2.9, z: 11.4 },
-  { x: 4.4, z: 10.4 },
-  { x: 7.0, z: 10.6 },
-  { x: 9.6, z: 6.2, poi: { look: [9.4, 4.3], kind: "photo" } },
-  { x: 10.6, z: 9.4 },
-  { x: 11.4, z: 11.6 }
-];
-
-/* пунктир маршрута по полу повторяет ту же петлю */
-const routeCurve = new THREE.CatmullRomCurve3(
-  LOOP.map(function (node) { return new THREE.Vector3(node.x, 0, node.z); }),
-  true,
-  "centripetal",
-  0.2
-);
-const routeGeo = new THREE.BufferGeometry().setFromPoints(routeCurve.getPoints(360));
-const routeLine = new THREE.Line(routeGeo, new THREE.LineDashedMaterial({ color: 0xd8503c, dashSize: 0.26, gapSize: 0.2 }));
-routeLine.computeLineDistances();
-routeLine.position.y = 0.045;
-scene.add(routeLine);
-
-/* прямоугольники объектов: сквозь них не ходим */
-const OBSTACLES = [
-  { x0: 3.6, x1: 12.0, z0: 13.3, z1: 15.9 },   /* модуль «Транспортная инфраструктура» */
-  { x0: 1.3, x1: 5.5, z0: 16.8, z1: 20.4 },     /* площадка «Наукограды» */
-  { x0: 1.3, x1: 3.5, z0: 20.7, z1: 22.9 },     /* «Моя поликлиника» */
-  { x0: 12.3, x1: 13.5, z0: 10.0, z1: 11.2 },   /* «Нитя» */
-  { x0: 11.6, x1: 13.6, z0: 6.3, z1: 8.5 },     /* TORUM 785 */
-  { x0: 3.4, x1: 6.6, z0: 6.5, z1: 9.7 }        /* лавра */
-];
-const AVATAR_RADIUS = 0.28;
-
-/* точки маршрута, попавшие в препятствие, помечаем и обходим при выборе */
-LOOP.forEach(function (node) {
-  node.blocked = blockedAt(node.x, node.z) || !pointInHall(node.x, node.z);
+/* Visitor navigation: clearance-aware grid, independent destinations. */
+const AVATAR_RADIUS = 0.34;
+const GRID = 0.24;
+const NX = Math.ceil(15.2 / GRID), NZ = Math.ceil(23.6 / GRID);
+const obstacles = [];
+scene.updateMatrixWorld(true);
+function addBounds(object, whole = false) {
+  function add(mesh) {
+    const b = new THREE.Box3().setFromObject(mesh);
+    // Flat road paint and floor markings are not solid obstacles.
+    if (b.max.y <= 0.075 || b.min.y >= 1.98 || b.isEmpty()) return;
+    obstacles.push({x0:b.min.x,x1:b.max.x,z0:b.min.z,z1:b.max.z});
+  }
+  if (whole) add(object);
+  else object.traverse(o => { if (o.isMesh) add(o); });
+}
+[goldGroup, lavra, binoc, torum, transport, naukograds, clinic].forEach(o => addBounds(o));
+addBounds(nityaGroup, true);
+addBounds(drone, true);
+// The bell meshes and wall-mounted panels are separate scene children.
+scene.children.forEach(o => {
+  if (o.isMesh && (o.userData.exhibitId || o.geometry?.type === "BoxGeometry")) {
+    if (o.position.y > 0.08 && o.position.y < 2.0) addBounds(o, true);
+  }
 });
-
-
-function pointInHall(x, z) {
+function pointInHall(x,z) {
   let inside = false;
-  for (let i = 0, j = HALL.length - 1; i < HALL.length; j = i, i += 1) {
-    const xi = HALL[i][0], zi = HALL[i][1];
-    const xj = HALL[j][0], zj = HALL[j][1];
-    const intersect = ((zi > z) !== (zj > z)) && (x < ((xj - xi) * (z - zi)) / ((zj - zi) || 1e-9) + xi);
-    if (intersect) inside = !inside;
+  for (let i=0,j=HALL.length-1;i<HALL.length;j=i++) {
+    const [ax,az]=HALL[i], [bx,bz]=HALL[j];
+    if ((az>z)!==(bz>z) && x<(bx-ax)*(z-az)/(bz-az)+ax) inside=!inside;
   }
   return inside;
 }
-
-function blockedAt(x, z) {
-  for (const box of OBSTACLES) {
-    if (x > box.x0 - AVATAR_RADIUS && x < box.x1 + AVATAR_RADIUS &&
-        z > box.z0 - AVATAR_RADIUS && z < box.z1 + AVATAR_RADIUS) return true;
-  }
-  return false;
+function wallDistance2(x,z,a,b) {
+  const dx=b[0]-a[0], dz=b[1]-a[1];
+  const t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1)));
+  return (x-a[0]-t*dx)**2+(z-a[1]-t*dz)**2;
 }
-
-const visitors = [];
-const fallbackVisitors = [];
-
-function makeFallbackVisitor(color) {
-  const g = new THREE.Group();
-  const bodyMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.62, 6, 12), new THREE.MeshStandardMaterial({ color: color, roughness: 0.65 }));
-  bodyMesh.position.y = 0.72;
-  g.add(bodyMesh);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 12), new THREE.MeshStandardMaterial({ color: 0xd9b79c, roughness: 0.6 }));
-  head.position.y = 1.28;
-  g.add(head);
-  scene.add(g);
-  return { mesh: g, t: 0, speed: 0.7 };
+function navigable(x,z,extra=0) {
+  const r=AVATAR_RADIUS+extra;
+  if (!pointInHall(x,z)) return false;
+  for(let i=0;i<HALL.length;i++) if(wallDistance2(x,z,HALL[i],HALL[(i+1)%HALL.length])<r*r) return false;
+  for(const b of obstacles) {
+    const dx=Math.max(b.x0-x,0,x-b.x1), dz=Math.max(b.z0-z,0,z-b.z1);
+    if(dx*dx+dz*dz<r*r) return false;
+  }
+  return true;
+}
+function clearSegment(a,b,avoid=null,extra=0) {
+  const n=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/0.045));
+  for(let i=0;i<=n;i++) {
+    const x=a.x+(b.x-a.x)*i/n,z=a.z+(b.z-a.z)*i/n;
+    if(!navigable(x,z,extra)) return false;
+    if(avoid && Math.hypot(x-avoid.x,z-avoid.z)<0.78) return false;
+  }
+  return true;
+}
+const grid = Array.from({length:NX*NZ},(_,i)=>({id:i,x:(i%NX+0.5)*GRID,z:(Math.floor(i/NX)+0.5)*GRID,edges:[]}));
+for(const p of grid) p.free=navigable(p.x,p.z,0.045);
+const cells=grid.filter(p=>p.free);
+for(const p of cells) {
+  const col=p.id%NX,row=Math.floor(p.id/NX);
+  for(let dz=-1;dz<=1;dz++) for(let dx=-1;dx<=1;dx++) {
+    if(!dx&&!dz) continue;
+    if(col+dx<0||col+dx>=NX||row+dz<0||row+dz>=NZ) continue;
+    const q=grid[p.id+dx+dz*NX];
+    if(q.free && clearSegment(p,q,null,0.025)) p.edges.push(q.id);
+  }
+}
+// Keep the largest connected component; no unreachable destinations.
+let component=[];
+const seen=new Set();
+for(const p of cells) {
+  if(seen.has(p.id)) continue;
+  const stack=[p.id];seen.add(p.id);
+  for(let k=0;k<stack.length;k++) for(const id of grid[stack[k]].edges) if(!seen.has(id)){seen.add(id);stack.push(id);}
+  if(stack.length>component.length) component=stack;
+}
+const connected=new Set(component), walkable=component.map(id=>grid[id]);
+function nearest(x,z,avoid=null,from=null) {
+  let best=null,dist=Infinity;
+  for(const p of walkable) {
+    const d=(p.x-x)**2+(p.z-z)**2;
+    if(d>=dist || (avoid&&Math.hypot(p.x-avoid.x,p.z-avoid.z)<0.78))continue;
+    if(from&&!clearSegment(from,p,avoid))continue;
+    best=p;dist=d;
+  }
+  return best;
+}
+function planPath(start,goal,avoid=null) {
+  if(clearSegment(start,goal,avoid)) return [goal];
+  const a=nearest(start.x,start.z,avoid,start);
+  if(!a||!goal||!connected.has(goal.id))return null;
+  const costs=new Float64Array(grid.length).fill(Infinity),prev=new Int32Array(grid.length).fill(-1);
+  const closed=new Uint8Array(grid.length),open=[a.id];
+  costs[a.id]=0;
+  while(open.length) {
+    let best=0,score=Infinity;
+    for(let i=0;i<open.length;i++){const p=grid[open[i]],s=costs[p.id]+Math.hypot(p.x-goal.x,p.z-goal.z);if(s<score){score=s;best=i;}}
+    const id=open[best];open[best]=open[open.length-1];open.pop();
+    if(closed[id])continue;closed[id]=1;
+    if(id===goal.id) {
+      const raw=[];for(let k=id;k!==-1;k=prev[k])raw.push(grid[k]);raw.reverse();
+      const path=[];let anchor=start;
+      for(let i=0;i<raw.length;) {
+        let j=raw.length-1;
+        while(j>i&&!clearSegment(anchor,raw[j],avoid))j--;
+        if(!clearSegment(anchor,raw[j],avoid))return null;
+        path.push(raw[j]);anchor=raw[j];i=j+1;
+      }
+      return path;
+    }
+    const p=grid[id];
+    for(const n of p.edges) {
+      if(closed[n]||!connected.has(n))continue;
+      const q=grid[n];
+      if(avoid&&!clearSegment(p,q,avoid))continue;
+      const cost=costs[id]+Math.hypot(p.x-q.x,p.z-q.z);
+      if(cost<costs[n]){costs[n]=cost;prev[n]=id;open.push(n);}
+    }
+  }
+  return null;
+}
+const POIS=[
+  [7.6,12.4,7.8,14.6],[7.8,16.9,7.8,14.6],
+  [6.9,18.5,3.4,18.6],[4.4,21.5,2.4,21.8],
+  [10.6,7.1,12.6,7.4],[10.9,10.6,12.9,10.6],
+  [13.9,16.6,15.2,15],[7.1,8.5,5,8.1],
+  [11.4,4.0,13.6,3.6],[5.6,22.4,3.4,18.6]
+].map(([x,z,lx,lz],id)=>({id,node:nearest(x,z),look:[lx,lz]})).filter(p=>p.node);
+const visitors=[];
+function chooseDestination(v,avoid=null) {
+  const other=visitors.find(o=>o!==v);
+  const fresh=POIS.filter(p=>!v.recent.includes(p.id)&&Math.hypot(p.node.x-v.x,p.node.z-v.z)>2.0&&(!other||Math.hypot(p.node.x-other.x,p.node.z-other.z)>1.3)&&(!other?.goal||other.goal.id!==p.node.id));
+  const options=fresh.map(p=>({node:p.node,poi:p}));
+  // Alternate exhibits with open-floor wandering; no shared cyclic itinerary.
+  if(Math.random()<0.45||!options.length) {
+    for(let i=0;i<18;i++) {const p=walkable[Math.floor(Math.random()*walkable.length)];if(p&&Math.hypot(p.x-v.x,p.z-v.z)>2.4&&(!other||Math.hypot(p.x-other.x,p.z-other.z)>1.5))options.unshift({node:p,poi:null});}
+  }
+  for(let i=options.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[options[i],options[j]]=[options[j],options[i]];}
+  for(const option of options) {
+    const route=planPath(v,option.node,avoid);
+    if(!route||!route.length)continue;
+    v.path=route;v.goal=option.node;v.poi=option.poi;v.state="walk";v.wait=0;v.stuck=0;
+    if(option.poi){v.recent.push(option.poi.id);if(v.recent.length>5)v.recent.shift();}
+    v.trips++;return true;
+  }
+  v.path=[];v.state="idle";v.wait=0.8+Math.random();return false;
+}
+function initVisitor(holder, person, mixer, walk, idle, play) {
+  const start=nearest(person.start===0?7.4:5.7,person.start===0?11.8:22.3);
+  const v={holder,mixer,walk,idle,play,x:start.x,z:start.z,yaw:person.start===0?0:Math.PI,speed:person.speed,velocity:0,path:[],goal:null,poi:null,recent:[],state:"idle",wait:0.2+Math.random(),stuck:0,trips:0,walkWeight:0};
+  holder.position.set(v.x,0,v.z);holder.rotation.y=v.yaw;
+  scene.add(holder);visitors.push(v);return v;
+}
+function updateVisitor(v,dt,animateRig=true) {
+  let moved=0;
+  if(v.state==="idle") {
+    v.velocity=0;v.wait-=dt;
+    if(v.poi&&v.wait>0)turnVisitor(v,v.poi.look[0],v.poi.look[1],dt);
+    if(v.wait<=0)chooseDestination(v);
+  } else {
+    while(v.path.length&&Math.hypot(v.path[0].x-v.x,v.path[0].z-v.z)<0.025)v.path.shift();
+    const p=v.path[0];
+    if(!p) {v.state="idle";v.wait=v.poi?2.5+Math.random()*4:0.3+Math.random()*1.1;v.velocity=0;}
+    else {
+      const dx=p.x-v.x,dz=p.z-v.z,d=Math.hypot(dx,dz);
+      const angle=turnVisitor(v,p.x,p.z,dt);
+      // Slow at sharp bends and at the final destination; continuous speed otherwise.
+      const turnScale=Math.max(0.10,Math.cos(Math.min(Math.PI/2,Math.abs(angle))));
+      let target=v.speed*turnScale;
+      if(v.path.length===1)target=Math.min(target,Math.sqrt(2*1.1*d));
+      else if(d<0.45) {
+        const q=v.path[1],next=Math.atan2(q.x-p.x,q.z-p.z);
+        const bend=Math.abs(Math.atan2(Math.sin(next-v.yaw),Math.cos(next-v.yaw)));
+        target=Math.min(target,v.speed*(1-Math.min(1,bend/Math.PI)*0.65));
+      }
+      v.velocity+=Math.max(-1.6*dt,Math.min(1.0*dt,target-v.velocity));
+      const step=Math.min(d,v.velocity*dt);
+      const candidate={x:v.x+dx/d*step,z:v.z+dz/d*step};
+      const other=visitors.find(o=>o!==v);
+      const safe=clearSegment(v,candidate)&&(!other||Math.hypot(candidate.x-other.x,candidate.z-other.z)>=0.76);
+      if(safe&&step>0){v.x=candidate.x;v.z=candidate.z;moved=step;v.stuck=0;}
+      else {v.velocity=0;v.stuck+=dt;}
+      if(v.stuck>0.9+(visitors.indexOf(v)*0.35)) {
+        // Yield and pick a genuinely different reachable destination.
+        // If too close to apply an avoidance disc, retreat from the other agent first.
+        if(other&&Math.hypot(v.x-other.x,v.z-other.z)<1.0) {
+          const retreat=walkable.filter(q=>Math.hypot(q.x-v.x,q.z-v.z)>0.25&&Math.hypot(q.x-v.x,q.z-v.z)<1.8&&Math.hypot(q.x-other.x,q.z-other.z)>1.1&&clearSegment(v,q)).sort((a,b)=>Math.hypot(a.x-v.x,a.z-v.z)-Math.hypot(b.x-v.x,b.z-v.z))[0];
+          if(retreat){v.path=[retreat];v.goal=retreat;v.poi=null;v.stuck=0;}else chooseDestination(v);
+        } else chooseDestination(v,other||null);
+      }
+    }
+  }
+  v.holder.position.set(v.x,0,v.z);
+  v.holder.rotation.y=v.yaw;
+  const actualSpeed=dt>0?moved/dt:0;
+  const weight=Math.min(1,actualSpeed/0.18);
+  v.walkWeight+=(weight-v.walkWeight)*(1-Math.exp(-dt*9));
+  if(animateRig&&v.mixer) {
+    if(v.walk&&v.idle&&v.walk!==v.idle){
+      v.walk.setEffectiveWeight(v.walkWeight);
+      v.idle.setEffectiveWeight(1-v.walkWeight);
+      v.walk.setEffectiveTimeScale(Math.max(0.15,Math.min(1.4,actualSpeed/0.9)));
+    }
+    v.mixer.update(dt);
+  }
+}
+function turnVisitor(v,x,z,dt) {
+  const desired=Math.atan2(x-v.x,z-v.z);
+  const diff=Math.atan2(Math.sin(desired-v.yaw),Math.cos(desired-v.yaw));
+  v.yaw+=Math.max(-2.8*dt,Math.min(2.8*dt,diff));
+  return diff;
 }
 
 function createParkVisitor(person, gltf) {
@@ -948,70 +1080,42 @@ function createParkVisitor(person, gltf) {
   holder.add(shadow);
 
   const mixer = new THREE.AnimationMixer(rig);
-  const clip = function (name) { return THREE.AnimationClip.findByName(gltf.animations || [], name); };
-  const actions = {};
-  ["Idle", "Walk", "Wave", "Talk"].forEach(function (name) {
-    const found = clip(name);
-    if (found) actions[name] = mixer.clipAction(found);
-  });
-  const idle = actions.Idle || actions.Talk;
-  const walk = actions.Walk || actions.Idle;
-  const wave = actions.Wave || actions.Talk || actions.Idle;
-  const talk = actions.Talk || actions.Idle;
-  [walk, idle, wave, talk].forEach(function (action) {
-    if (action) { action.enabled = true; action.setEffectiveWeight(0); action.play(); }
-  });
-  function play(action) {
-    if (!action) return;
-    ["Idle", "Walk", "Wave", "Talk"].forEach(function (name) { if (actions[name]) actions[name].setEffectiveWeight(0); });
-    action.setEffectiveWeight(1);
-  }
-
-  const node = LOOP[person.start % LOOP.length];
-  const index = person.start % LOOP.length;
-  const actor = {
-    holder: holder,
-    mixer: mixer,
-    play: play,
-    walk: walk,
-    idle: idle,
-    wave: wave,
-    talk: talk,
-    x: node.x,
-    z: node.z,
-    yaw: Math.atan2(LOOP[index].x - node.x, LOOP[index].z - node.z),
-    speed: person.speed,
-    index: (index + 1) % LOOP.length,
-    state: "turn",
-    timer: 0,
-    waveDone: false,
-    look: null,
-    phase: person.start * 0.17
+  const makeAction = function(name) {
+    const original=THREE.AnimationClip.findByName(gltf.animations||[],name);
+    if(!original)return null;
+    const clip=original.clone();
+    // Holder owns world locomotion; remove drift from horizontal hip motion.
+    clip.tracks.forEach(track=>{
+      if(!/Hips.*\.position$/i.test(track.name)||track.getValueSize()!==3)return;
+      const values=track.values,n=track.times.length;
+      for(const axis of [0,2]){
+        const first=values[axis],last=values[(n-1)*3+axis];
+        for(let i=0;i<n;i++)values[i*3+axis]-=(last-first)*(track.times[i]-track.times[0])/Math.max(1e-6,track.times[n-1]-track.times[0]);
+      }
+    });
+    return mixer.clipAction(clip).play();
   };
-  holder.position.set(actor.x, 0, actor.z);
-  scene.add(holder);
-  play(walk);
-  visitors.push(actor);
+  const idle=makeAction("Idle"),walk=makeAction("Walk")||idle;
+  if(idle)idle.setEffectiveWeight(1);
+  if(walk&&walk!==idle)walk.setEffectiveWeight(0);
+  initVisitor(holder,person,mixer,walk,idle,null);
 }
-
-Promise.all(PARK_PEOPLE.map(function (person) {
-  return loader.loadAsync(AVATAR_ROOT + person.file + ".crowd.glb").then(function (gltf) {
-    return { person: person, gltf: gltf };
+Promise.allSettled(PARK_PEOPLE.map(person=>loader.loadAsync(AVATAR_ROOT+person.file+".crowd.glb"))).then(results=>{
+  results.forEach((result,i)=>{
+    const person=PARK_PEOPLE[i];
+    if(result.status==="fulfilled")createParkVisitor(person,result.value);
+    else {
+      console.warn("Visitor model failed",person.file,result.reason);
+      const g=new THREE.Group();
+      const body=new THREE.Mesh(new THREE.CapsuleGeometry(0.16,0.62,6,12),new THREE.MeshStandardMaterial({color:0x3c4a55}));
+      body.position.y=0.72;g.add(body);
+      const head=new THREE.Mesh(new THREE.SphereGeometry(0.13,16,12),new THREE.MeshStandardMaterial({color:0xd9b79c}));
+      head.position.y=1.28;g.add(head);
+      initVisitor(g,person,null,null,null,null);
+    }
   });
-})).then(function (loaded) {
-  loaded.forEach(function (entry) { createParkVisitor(entry.person, entry.gltf); });
-  fallbackVisitors.forEach(function (fallback) { fallback.mesh.visible = false; });
-}).catch(function (err) {
-  fallbackVisitors.forEach(function (fallback) { fallback.mesh.visible = true; });
-  const debugLabel = document.getElementById("viewerLoading");
-  if (debugLabel) {
-    debugLabel.style.display = "block";
-    debugLabel.textContent = "VISITORS ERROR: " + (err && err.message ? err.message : err);
-  }
 });
 
-fallbackVisitors.push(makeFallbackVisitor(0x3c4a55));
-fallbackVisitors.push(makeFallbackVisitor(0x5a4a3c));
 
 /* ------------------------------------------------------------------ *
  *  Камеры, орбита и прогулка
@@ -1305,71 +1409,7 @@ function animate(now) {
     camera.lookAt(orbit.center);
   }
 
-  visitors.forEach(function (v) {
-    if (v.mixer) v.mixer.update(dt);
-    const node = LOOP[v.index];
-    const dx = node.x - v.x;
-    const dz = node.z - v.z;
-    const distance = Math.hypot(dx, dz);
-    const faceToward = function (tx, tz, rate) {
-      const desired = Math.atan2(tx - v.x, tz - v.z);
-      let diff = ((desired - v.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
-      const limit = rate * dt;
-      v.yaw += Math.max(-limit, Math.min(limit, diff));
-      return diff;
-    };
-
-    if (v.state === "stopped") {
-      if (v.look) faceToward(v.look[0], v.look[1], 2.2);
-      v.timer -= dt;
-      if (v.timer <= 0) {
-        v.phaseIndex += 1;
-        if (v.phases && v.phaseIndex < v.phases.length) {
-          v.timer = v.phases[v.phaseIndex].duration;
-          v.play(v.phases[v.phaseIndex].action);
-        } else {
-          v.index = (v.index + 1) % LOOP.length;
-          v.state = "turn";
-          v.play(v.walk);
-        }
-      }
-    } else if (v.state === "turn") {
-      v.play(v.idle);
-      const diff = faceToward(node.x, node.z, 2.6);
-      if (Math.abs(diff) < 0.22) v.state = "walk";
-    } else {
-      faceToward(node.x, node.z, 3.8);
-      const step = Math.min(v.speed * dt, Math.max(0, distance - 0.08));
-      if (step > 0.0001 && distance > 0.0001) {
-        const nx = v.x + (dx / distance) * step;
-        const nz = v.z + (dz / distance) * step;
-        if (pointInHall(nx, nz)) {
-          v.x = nx;
-          v.z = nz;
-        }
-      }
-      v.play(v.walk);
-      if (distance <= 0.1) {
-        v.x = node.x;
-        v.z = node.z;
-        if (node.poi) {
-          v.state = "stopped";
-          v.look = node.poi.look;
-          v.phases = node.poi.kind === "photo"
-            ? [{ action: v.idle, duration: 2.4 }, { action: v.wave, duration: 2.4 }, { action: v.talk, duration: 2.2 }]
-            : [{ action: v.idle, duration: 3.4 }, { action: v.talk, duration: 2.0 }];
-          v.phaseIndex = 0;
-          v.timer = v.phases[0].duration;
-          v.play(v.phases[0].action);
-        } else {
-          v.index = (v.index + 1) % LOOP.length;
-          v.state = "turn";
-        }
-      }
-    }
-    v.holder.position.set(v.x, 0, v.z);
-    v.holder.rotation.y = v.yaw;
-  });
+  visitors.forEach(v => updateVisitor(v, dt));
 
   if (now - lastScreen > 2200) {
     lastScreen = now;
