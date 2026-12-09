@@ -271,3 +271,5 @@ footer a:last-child:hover{color:var(--orange)}
  .viewer-shell:fullscreen .viewer-stage,.viewer-shell.is-fullscreen-fallback .viewer-stage{height:100dvh;min-height:0}
  .viewer-zone-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+.geometry-audit{margin:18px 0;padding:24px;border:1px solid var(--line);border-radius:16px;background:#111713;display:grid;grid-template-columns:1fr 2fr;gap:12px 24px}.geometry-audit h3{margin:6px 0;font-size:clamp(20px,2.4vw,32px)}.geometry-audit dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}.geometry-audit dl div{padding:10px;background:#090d0b;border-radius:8px}.geometry-audit dt{font-size:11px;color:var(--muted);margin:0 0 5px}.geometry-audit dd{font-weight:600;margin:0}.geometry-audit>p{grid-column:1/-1;color:var(--muted);font-size:13px;line-height:1.55;margin:5px 0 0}@media(max-width:740px){.geometry-audit{grid-template-columns:1fr;padding:16px}.geometry-audit dl{grid-template-columns:1fr 1fr}.viewer-badge{font-size:10px;left:8px;top:8px;max-width:calc(100% - 16px)}}
