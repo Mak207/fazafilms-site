@@ -880,7 +880,7 @@ function renderFloorReflection(now){
  mirrorCamera.lookAt(mirrorCamera.position.clone().add(dir));mirrorCamera.updateMatrixWorld(true);mirrorCamera.projectionMatrix.copy(camera.projectionMatrix);
  reflectionMatrix.multiplyMatrices(mirrorCamera.projectionMatrix,mirrorCamera.matrixWorldInverse);
  const oldTarget=renderer.getRenderTarget(),oldShadow=renderer.shadowMap.autoUpdate;
- const saved=[];scene.traverse(o=>{if(o===floor||o===sourceInlays||o===planOverlay||o===editBox||o.material===contactMaterial||o.material===aoMaterial){saved.push([o,o.visible]);o.visible=false;}});
+ const saved=[];scene.traverse(o=>{if(o===floor||o===sourceInlays||o===planOverlay||o===editBox||o.userData.nonPhysical||o.material===contactMaterial||o.material===aoMaterial){saved.push([o,o.visible]);o.visible=false;}});
  renderer.shadowMap.autoUpdate=false;
  try{renderer.setRenderTarget(reflectionTarget);renderer.clear();renderer.render(scene,mirrorCamera);}
  finally{renderer.setRenderTarget(oldTarget);renderer.shadowMap.autoUpdate=oldShadow;saved.forEach(([o,v])=>o.visible=v);}
@@ -903,10 +903,47 @@ const AVATAR_RADIUS = 0.34;
 const GRID=.29;
 const NX=Math.ceil(HALL_W/GRID),NZ=Math.ceil(HALL_D/GRID);
 const obstacles=[];
-const EDIT_KEY="faza.cfo.layout.v1";
+const proposalMode=new URLSearchParams(location.search).get("proposals")==="1";
+const PROPOSALS=[{"id":"barge","title":"Бурлацкая лямка","description":"Канат с ограниченным ходом и датчиком усилия; тяга перемещает баржу в экранном сюжете.","foot":[2.254,2.117],"x":15.162,"z":17.7,"yaw":4.71238898038469,"working":[2.8,4.0],"workCenter":[14.4,17.7],"approach":[13.483,17.7],"sourceZone":"6 · Ярославская область","sourcePosition":[-8.2,-1.8],"sourceYaw":28.0,"sourceStatus":"зафиксированная привязка; применен ранее пропущенный поворот 28°"},{"id":"glass","title":"Дыхание стекла","description":"Ручной мех, сопло и датчик давления; выдувание, огранка и преломление света.","foot":[0.934,1.514],"x":1.937,"z":18.9,"yaw":1.5707963267948966,"working":[1.6,3.0],"workCenter":[2.5,18.900000000000002],"approach":[3.314,18.9],"sourceZone":"12 · Мастерская","sourcePosition":[10.49,-11.9],"sourceYaw":180.0,"sourceStatus":"размещается; тыльный сервис остается вне потока"},{"id":"regional","title":"Окна на Волгу","description":"Три арочных окна, датчик жеста и сценарий раскрытия пейзажей Волги.","foot":[5.803,0.626],"x":17.693,"z":17.6,"yaw":1.5707963267948966,"working":[6.2,2.4],"workCenter":[18.400000000000002,17.6],"approach":[18.626,17.6],"sourceZone":"5 · Тверская область","sourcePosition":[-18.6,11.5],"sourceYaw":180.0,"sourceStatus":"выведено из плоскости северной перегородки и развернуто экранной стороной к посетителю"},{"id":"bells","title":"Голоса колоколов","description":"Три полноразмерных корпуса с независимыми голосами и местами участников.","foot":[6.383,1.631],"x":13.9,"z":9.196,"yaw":0.0,"working":[7.1,3.8],"workCenter":[13.9,10.100000000000001],"approach":[13.9,10.631],"sourceZone":"7 · Московская область","sourcePosition":[-20.2,-12.4],"sourceYaw":180.0,"sourceStatus":"новая оболочка заменяет дублирующую звонницу; три голоса сохраняются"},{"id":"craft","title":"Городецкая роза","description":"Деревянное блюдо, кисть и камера над рабочей поверхностью.","foot":[1.801,0.998],"x":6.1,"z":26.221,"yaw":3.141592653589793,"working":[2.4,2.8],"workCenter":[6.1000000000000005,25.5],"approach":[6.1,25.102],"sourceZone":"12 · Мастерская","sourcePosition":[13.89,-11.9],"sourceYaw":180.0,"sourceStatus":"размещается в отдельной ячейке"},{"id":"passport","title":"Билет путешественника","description":"Стол, штамп и считывающая камера; выбор остановок путешествия.","foot":[1.844,0.939],"x":16.399,"z":24.8,"yaw":1.5707963267948966,"working":[2.5,2.9],"workCenter":[17.2,24.8],"approach":[17.489,24.8],"sourceZone":"13 · Выбор путешествия","sourcePosition":[18.35,0.2],"sourceYaw":0.0,"sourceStatus":"рабочая проектная привязка; требует финального утверждения"},{"id":"loom","title":"Узор в четыре руки","description":"Ткацкая рама, две рукоятки, челнок и поочерёдные проходы.","foot":[2.621,1.687],"x":8.623,"z":23.4,"yaw":1.5707963267948966,"working":[5.1,2.4],"workCenter":[8.8,23.400000000000002],"approach":[10.087,23.4],"sourceZone":"12 · Текстильная мастерская","sourcePosition":[17.29,-11.9],"sourceYaw":90.0,"sourceStatus":"зафиксирована поперечная постановка"},{"id":"soundmap","title":"Волга на слух","description":"Рельефная карта Волги, три клавиши выбора участка и звуковое сопровождение.","foot":[1.916,1.149],"x":15.5,"z":20.655,"yaw":0.0,"working":[2.6,3.0],"workCenter":[15.5,21.400000000000002],"approach":[15.5,21.849],"sourceZone":"3 · Карта Золотого кольца","sourcePosition":[25.8,10.5],"sourceYaw":0.0,"sourceStatus":"показан как вариант замены конфликтующего наполнения, не как дополнительный объект"},{"id":"shadow","title":"Оживи Нижегородскую ярмарку","description":"Оптическая скамья, каретка и фигура зазывалы; запуск панорамы ярмарки.","foot":[1.607,1.084],"x":16.0,"z":7.228,"yaw":3.141592653589793,"working":[2.4,2.7],"workCenter":[16.0,6.6000000000000005],"approach":[16.0,6.066],"sourceZone":"11 · Праздник","sourcePosition":[5.8,-6.2],"sourceYaw":18.0,"sourceStatus":"прибор размещается; панорама требует подтверждения стены"}];
+const proposalAssemblies=[];
+const proposalFailures=[];
+const proposalAssetRoot="../../golden-ring/interactives/art/production/";
+function centerModel(model){
+ model.updateMatrixWorld(true);
+ const b=new THREE.Box3().setFromObject(model),c=b.getCenter(new THREE.Vector3());
+ model.position.x-=c.x;model.position.y-=b.min.y;model.position.z-=c.z;
+ return model;
+}
+if(proposalMode){
+ const results=await Promise.allSettled(PROPOSALS.map(async p=>{
+  const gltf=await loader.loadAsync(proposalAssetRoot+p.id+".glb");
+  const root=new THREE.Group(),copies=p.id==="bells"?[-2.1665,0,2.1665]:p.id==="regional"?[-2.021,0,2.021]:[0];
+  const body=new THREE.Group();
+  for(const x of copies){
+   const model=centerModel(gltf.scene.clone(true));model.position.x+=x;
+   if(p.id==="shadow")model.position.y+=.78;
+   model.traverse(o=>{if(o.isMesh){o.castShadow=!mobileGPU;o.receiveShadow=true;}});
+   body.add(model);
+  }
+  if(p.id==="shadow"){
+   const stand=roundBase(1.59,1.067,.78,.045,new THREE.MeshStandardMaterial({color:0x282e30,roughness:.52,metalness:.18}));
+   body.add(stand);
+  }
+  root.add(body);root.position.set(p.x,0,p.z);root.rotation.y=p.yaw;
+  root.name="FAZA / "+p.title;root.userData.proposal=p;
+  const [ww,dd]=p.working;const dx=p.workCenter[0]-p.x,dz=p.workCenter[1]-p.z;
+  const localX=Math.cos(p.yaw)*dx-Math.sin(p.yaw)*dz,localZ=Math.sin(p.yaw)*dx+Math.cos(p.yaw)*dz;
+  const pts=[[-ww/2,-dd/2],[ww/2,-dd/2],[ww/2,dd/2],[-ww/2,dd/2]].map(([x,z])=>new THREE.Vector3(x+localX,.04,z+localZ));
+  const line=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x67d9c0,transparent:true,opacity:.75,depthTest:false}));
+  line.visible=false;line.userData.nonPhysical=true;line.renderOrder=980;root.add(line);
+  scene.add(root);return {p,root,line};
+ }));
+ results.forEach((r,i)=>{if(r.status==="fulfilled")proposalAssemblies.push(r.value);else{proposalFailures.push(PROPOSALS[i].title);console.warn("Proposal asset failed",PROPOSALS[i].id,r.reason);}});
+}
+const EDIT_KEY=proposalMode?"faza.cfo.layout.proposals.v1":"faza.cfo.layout.v1";
 const editable=new Map();
 function makeRoot(id,name,root,card,foot=null,wall=false){
- const entry={id,name,root,card,foot,wall,origin:root.position.clone(),removed:false};
+ const entry={id,name,root,card,foot,wall,origin:root.position.clone(),removed:false,modeHidden:proposalMode&&id.startsWith("bell-")&&proposalAssemblies.some(a=>a.p.id==="bells")};
  root.userData.editId=id;editable.set(id,entry);return entry;
 }
 makeRoot("transport","Транспортный модуль",transport,"transport-module",FP["38"]);
@@ -920,6 +957,10 @@ makeRoot("combine","Комбайн TORUM 785",torum,"context-torum");
 makeRoot("it","Скульптура «Нити»",nityaGroup,"context-it",FP["11"]);
 makeRoot("clinic","Экспозиция «Моя поликлиника»",clinic,"context-medicine");
 wallPanelRoots.forEach(({holder,id,label})=>makeRoot("panel-"+id,"Экран · "+label,holder,id,null,true));
+for(const a of proposalAssemblies){const p=a.p;
+ const poly=[[-p.foot[0]/2,-p.foot[1]/2],[p.foot[0]/2,-p.foot[1]/2],[p.foot[0]/2,p.foot[1]/2],[-p.foot[0]/2,p.foot[1]/2]].map(([x,z])=>[p.x+Math.cos(p.yaw)*x+Math.sin(p.yaw)*z,p.z-Math.sin(p.yaw)*x+Math.cos(p.yaw)*z]);
+ const entry=makeRoot("proposal-"+p.id,"ФАЗА · "+p.title,a.root,null,poly);entry.proposal=p;entry.workingLine=a.line;
+}
 scene.updateMatrixWorld(true);
 function convexHull(points){
  const p=points.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
@@ -930,6 +971,7 @@ function convexHull(points){
  return lo.slice(0,-1).concat(hi.slice(0,-1));
 }
 function initialFootprint(e){
+ if(e.proposal)return e.foot.map(p=>p.slice());
  const points=e.foot?e.foot.map(p=>p.slice()):[];
  e.root.traverse(o=>{
   if(!o.isMesh||o.userData.nonPhysical)return;
@@ -957,7 +999,7 @@ function loadLayout(){
 function persistLayout(){
  try{localStorage.setItem(EDIT_KEY,JSON.stringify({version:1,objects:Object.fromEntries([...editable].map(([id,e])=>[id,{x:e.root.position.x,z:e.root.position.z,removed:e.removed}]))}));return true;}catch(_){return false;}
 }
-loadLayout();scene.updateMatrixWorld(true);
+loadLayout();for(const e of editable.values())e.root.visible=!e.removed&&!e.modeHidden;scene.updateMatrixWorld(true);
 
 function addBounds(object, whole = false) {
   function add(mesh) {
@@ -979,7 +1021,7 @@ function polyRecord(poly){return {poly,edges:edgesOf(poly),x0:Math.min(...poly.m
 const fixedWallPolygons=SOURCE_WALLS.map(polyRecord);
 let navPolygons=[];
 function refreshObstacles(){
- navPolygons=[...fixedWallPolygons,...[...editable.values()].filter(e=>!e.removed).map(e=>polyRecord(footprintAt(e)))];
+ navPolygons=[...fixedWallPolygons,...[...editable.values()].filter(e=>!e.removed&&!e.modeHidden).map(e=>polyRecord(footprintAt(e)))];
  obstacles.length=0;
 }
 refreshObstacles();
@@ -1068,7 +1110,7 @@ function planPath(start,goal,avoid=null) {
 }
 let POIS=[];
 function updatePOIS(){
- POIS=[...editable.values()].filter(e=>!e.removed).flatMap((e,id)=>{
+ POIS=[...editable.values()].filter(e=>!e.removed&&!e.modeHidden).flatMap((e,id)=>{
   const x=e.root.position.x,z=e.root.position.z;
   const p=footprintAt(e),a=polyRecord(p),candidates=[[a.x0-.8,z],[a.x1+.8,z],[x,a.z0-.8],[x,a.z1+.8]];
   const near=candidates.map(([a,b])=>nearest(a,b)).filter(Boolean).sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z));
@@ -1250,7 +1292,7 @@ Promise.allSettled(PARK_PEOPLE.map(person=>loader.loadAsync(AVATAR_ROOT+person.f
  * ------------------------------------------------------------------ */
 
 const CAMERAS={plan:{pos:new THREE.Vector3(10.27,37,15.951),target:new THREE.Vector3(10.27,0,15.94)},axon:{pos:new THREE.Vector3(31,29,39),target:new THREE.Vector3(10.27,.5,15.94)},overview:{pos:new THREE.Vector3(10.4,3.25,25.9),target:new THREE.Vector3(8.6,.90,16)},transport:{pos:new THREE.Vector3(13.8,2.1,20.1),target:new THREE.Vector3(8.702,1,15.966)},naukograds:{pos:new THREE.Vector3(7.7,2.55,25.0),target:new THREE.Vector3(3.8,.85,21.8)},ring:{pos:new THREE.Vector3(13.2,2.1,11.8),target:new THREE.Vector3(10.75,.85,6.631)},visitor:{pos:new THREE.Vector3(9.6,1.65,25.7),target:new THREE.Vector3(8.7,1.25,15.97)}};
-function applyArchitectureMode(name){const cut=name==="plan"||name==="axon";ceiling.visible=!cut;stripLight.visible=!cut;ceilingTech.visible=!cut;exhibitGraphicGroup.visible=!cut;sourceInlays.visible=cut;wallsGroup.scale.y=name==="axon"?.38:1;planOverlay.visible=name==="plan";}
+function applyArchitectureMode(name){const cut=name==="plan"||name==="axon";ceiling.visible=!cut;stripLight.visible=!cut;ceilingTech.visible=!cut;exhibitGraphicGroup.visible=!cut;sourceInlays.visible=cut;wallsGroup.scale.y=name==="axon"?.38:1;planOverlay.visible=name==="plan";for(const a of proposalAssemblies)a.line.visible=name==="plan";}
 function presetOrbit(preset) {
   const dir = preset.pos.clone().sub(preset.target);
   return {
@@ -1506,6 +1548,7 @@ function highlight(id) {
 }
 canvas.addEventListener("click", function (event) {
   if(suppressClick||walk.active||selectedEdit)return;
+  if(proposalMode){const picked=pickEditable(event);if(picked?.entry?.proposal){selectEdit(picked.entry);return;}}
   const rect = canvas.getBoundingClientRect();
   pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
   pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
@@ -1562,10 +1605,10 @@ function refreshEditBox(valid=true){
 function refreshEditPanel(){
  const selected=selectedEdit?.id||"";
  editSelect.replaceChildren(new Option("Выбрать экспонат…",""));
- for(const e of editable.values())if(!e.removed)editSelect.add(new Option(e.name,e.id));
+ for(const e of editable.values())if(!e.removed&&!e.modeHidden)editSelect.add(new Option(e.name,e.id));
  editSelect.value=selected;
  deletedList.replaceChildren();
- const removed=[...editable.values()].filter(e=>e.removed);
+ const removed=[...editable.values()].filter(e=>e.removed&&!e.modeHidden);
  deletedCount.textContent=String(removed.length);
  if(!removed.length){const p=document.createElement("p");p.className="layout-empty";p.textContent="Нет удалённых экспонатов.";deletedList.append(p);}
  for(const e of removed){const btn=document.createElement("button");btn.type="button";btn.dataset.restore=e.id;btn.textContent="↶ Вернуть · "+e.name;btn.addEventListener("click",()=>restoreEdit(e));deletedList.append(btn);}
@@ -1573,16 +1616,25 @@ function refreshEditPanel(){
  editMove.setAttribute("aria-pressed",String(placeMode));
  shell.dataset.editing=String(!!selectedEdit);
 }
+const proposalPanel=document.getElementById("proposalDetails");
+const proposalInfo=document.getElementById("proposalInfo");
+const proposalMechanism=document.getElementById("proposalMechanism");
+function updateProposalDetails(e){
+ const p=e?.proposal;proposalPanel.hidden=!p;
+ if(!p)return;
+ proposalInfo.textContent=p.description+" Исходная зона: "+p.sourceZone+". Рабочий конверт "+p.working.join(" × ")+" м. "+p.sourceStatus+".";
+ proposalMechanism.href="https://fazafilms.ru/golden-ring/interactives/apparatus.html?scene="+encodeURIComponent(p.id);
+}
 function selectEdit(e){
- if(!e||e.removed)return;
+ if(!e||e.removed||e.modeHidden)return;
  if(walk.active)setWalk(false,false);
  selectedEdit=e;placeMode=false;editDrag=null;canvas.style.cursor="grab";
- refreshEditBox();refreshEditPanel();highlight(e.card);
+ refreshEditBox();refreshEditPanel();highlight(e.card);updateProposalDetails(e);
  editMessage(e.wall?"Экран: перетащите вдоль стены или нажмите «Переместить».":"Перетащите экспонат левой кнопкой или нажмите «Переместить» и укажите место.");
 }
 function clearEditSelection(){
  if(editDrag){editDrag.entry.root.position.copy(editDrag.start);editDrag=null;}
- selectedEdit=null;placeMode=false;canvas.style.cursor="";refreshEditBox();refreshEditPanel();
+ selectedEdit=null;placeMode=false;canvas.style.cursor="";refreshEditBox();refreshEditPanel();updateProposalDetails(null);
 }
 function orient(a,b,c){return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);}
 function intersects(a,b,c,d){
@@ -1604,7 +1656,7 @@ function validPlacement(e,x,z,ignoreVisitors=false){
   if(edgesOf(poly).some(a=>hallEdges.some(b=>intersects(a.a,a.b,b.a,b.b))))return "Экспонат пересекает границу зала.";
   if(SOURCE_WALLS.some(p=>polygonsOverlap(poly,p)))return "Экспонат пересекает стену.";
  }
- for(const other of editable.values())if(other!==e&&!other.removed&&polygonsOverlap(poly,footprintAt(other)))return "Место занято: "+other.name+".";
+ for(const other of editable.values())if(other!==e&&!other.removed&&!other.modeHidden&&polygonsOverlap(poly,footprintAt(other)))return "Место занято: "+other.name+".";
  if(!ignoreVisitors){
   const edges=edgesOf(poly);
   if(visitors.some(v=>inPoly(v.x,v.z,poly)||nearEdges(v.x,v.z,.40,edges)))return "На этом месте посетитель. Выберите другое место.";
@@ -1636,7 +1688,7 @@ function commitPosition(e,x,z){
  return true;
 }
 function removeEdit(e){
- if(!e||e.removed)return;
+ if(!e||e.removed||e.modeHidden)return;
  e.removed=true;e.root.visible=false;clearEditSelection();
  const saved=recalcAfterEdit();editMessage(saved?"Удалено: "+e.name+". Вернуть можно в панели.":"Удалено в текущем сеансе.");
 }
@@ -1648,7 +1700,7 @@ function restoreEdit(e){
  // if all other intersecting exhibits remain in their original positions.
  const baseline=Math.abs(x-e.origin.x)<1e-6&&Math.abs(z-e.origin.z)<1e-6;
  if(issue&&baseline){
-  const original=footprintAt(e),movedConflict=[...editable.values()].some(o=>o!==e&&!o.removed&&(o.root.position.distanceTo(o.origin)>.001)&&polygonsOverlap(original,footprintAt(o)));
+  const original=footprintAt(e),movedConflict=[...editable.values()].some(o=>o!==e&&!o.removed&&!o.modeHidden&&(o.root.position.distanceTo(o.origin)>.001)&&polygonsOverlap(original,footprintAt(o)));
   const personConflict=visitors.some(v=>inPoly(v.x,v.z,original)||nearEdges(v.x,v.z,.4,edgesOf(original)));
   if(!movedConflict&&!personConflict)issue="";
  }
@@ -1700,7 +1752,7 @@ editDelete.addEventListener("click",()=>removeEdit(selectedEdit));
 editCancel.addEventListener("click",()=>{clearEditSelection();editMessage("Выбор снят.");});
 document.getElementById("resetLayout").addEventListener("click",()=>{
  if(!confirm("Вернуть все экспонаты в исходное положение?"))return;
- clearEditSelection();for(const e of editable.values()){e.root.position.copy(e.origin);e.removed=false;e.root.visible=true;}
+ clearEditSelection();for(const e of editable.values()){e.root.position.copy(e.origin);e.removed=false;e.root.visible=!e.modeHidden;}
  recalcAfterEdit();editMessage("Исходная расстановка восстановлена.");
 });
 document.getElementById("layoutTopView").addEventListener("click",()=>moveCamera("plan"));
@@ -1710,6 +1762,16 @@ window.addEventListener("keydown",ev=>{
  else if(ev.key==="Delete"){ev.preventDefault();removeEdit(selectedEdit);}
 });
 refreshEditPanel();
+const modeButton=document.getElementById("proposalModeButton");
+modeButton.textContent=proposalMode?"Исходная расстановка":"Показать 9 предложений";
+modeButton.addEventListener("click",()=>{const u=new URL(location.href);if(proposalMode)u.searchParams.delete("proposals");else u.searchParams.set("proposals","1");location.href=u.href;});
+const proposalStatus=document.getElementById("proposalStatus");
+proposalStatus.textContent=proposalMode?("Предложения Фазы: "+proposalAssemblies.length+" из 9 моделей"+(proposalFailures.length?". Не загружены: "+proposalFailures.join(", "):". Расстановка — отдельный концептуальный вариант.")):"Исходная экспозиция. Предложения Фазы доступны отдельным вариантом.";
+document.getElementById("proposalList").hidden=!proposalMode;
+for(const a of proposalAssemblies){
+ const b=document.createElement("button");b.type="button";b.dataset.proposal=a.p.id;b.textContent=a.p.title;
+ b.addEventListener("click",()=>{const e=editable.get("proposal-"+a.p.id);if(e.removed){editMessage("Объект удалён. Верните его из списка удалённых.",true);return;}moveCamera("plan");selectEdit(e);});document.getElementById("proposalList").append(b);
+}
 document.addEventListener("exhibit:focus", function (event) {
   if (event.detail && event.detail.id) highlight(event.detail.id);
 });
