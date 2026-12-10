@@ -12,8 +12,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@400;500;600&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css?v=edit-20261210-5">
-  <script defer src="./page.js?v=edit-20261210-5"></script>
+  <link rel="stylesheet" href="./style.css?v=proposals-20261210-6">
+  <script defer src="./page.js?v=proposals-20261210-6"></script>
   <script type="importmap">
     {
       "imports": {
@@ -21,7 +21,7 @@
       }
     }
   </script>
-  <script type="module" src="./scene.js?v=edit-20261210-5"></script>
+  <script type="module" src="./scene.js?v=proposals-20261210-6"></script>
 </head>
 <body>
   <a class="skip-link" href="#register">К списку позиций</a>
@@ -87,6 +87,14 @@
         </div>
 
         <aside class="viewer-panel" aria-label="Управление контентом и оценка">
+          <section class="layout-panel proposal-panel" aria-label="Предложения Фазы">
+            <div class="layout-heading"><h3>Предложения Фазы · Unreal</h3></div>
+            <button type="button" id="proposalModeButton">Показать 9 предложений</button>
+            <p id="proposalStatus" class="layout-help"></p>
+            <div id="proposalList" class="proposal-list" hidden></div>
+            <div id="proposalDetails" hidden><p id="proposalInfo" class="layout-help"></p><a id="proposalMechanism" target="_blank" rel="noopener">Открыть исходную демонстрацию механизма ↗</a></div>
+            <p class="layout-help">Модели из прежнего проекта «Золотое кольцо». Исходные габариты, новая концептуальная расстановка в зале ЦФО. На плане бирюзовые контуры — рабочие зоны исходного варианта. Размещение и механики не являются утверждённым составом заказчика.</p>
+          </section>
           <section id="layoutPanel" class="layout-panel" aria-label="Редактирование расстановки">
             <div class="layout-heading"><h3>Расстановка экспонатов</h3><button type="button" id="layoutTopView">План</button></div>
             <label for="layoutObject">Экспонат (или двойной щелчок в 3D)</label>
@@ -153,7 +161,7 @@
       <section class="photoreal-gallery" id="architectural-renders" aria-labelledby="architectural-renders-title">
         <p class="eyebrow">Архитектурная визуализация · контрольные изображения</p>
         <h3 id="architectural-renders-title">Свет, материалы и детализация</h3>
-        <p>Три контрольных рендера из той же трёхмерной сцены: Blender Cycles / RTX OptiX, 1920 × 1120, 128 сэмплов, трассировка лучей и непрямое освещение. Это визуализация концепции, не фотографии построенного павильона. Свободная прогулка выше работает в WebGL; отражения упрощены на мобильных устройствах.</p>
+        <p>Три контрольных рендера исходной расстановки (без дополнительных предложений Фазы): Blender Cycles / RTX OptiX, 1920 × 1120, 128 сэмплов, трассировка лучей и непрямое освещение. Это визуализация концепции, не фотографии построенного павильона. Свободная прогулка выше работает в WebGL; отражения упрощены на мобильных устройствах.</p>
         <div class="photoreal-images">
           <figure><a href="./assets/photoreal/render-overview.jpg" target="_blank" rel="noopener"><img src="./assets/photoreal/render-overview.jpg" width="1920" height="1120" loading="lazy" alt="Рендер общего вида павильона с транспортной зоной и скульптурой"></a><figcaption>Общий вид</figcaption></figure>
           <figure><a href="./assets/photoreal/render-transport.jpg" target="_blank" rel="noopener"><img src="./assets/photoreal/render-transport.jpg" width="1920" height="1120" loading="lazy" alt="Рендер транспортного макета с поездом и экранами"></a><figcaption>Транспортная инфраструктура</figcaption></figure>
