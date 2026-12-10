@@ -903,7 +903,17 @@ const AVATAR_RADIUS = 0.34;
 const GRID=.29;
 const NX=Math.ceil(HALL_W/GRID),NZ=Math.ceil(HALL_D/GRID);
 const obstacles=[];
-const proposalMode=new URLSearchParams(location.search).get("proposals")==="1";
+const cfoMode=new URLSearchParams(location.search).get("cfo")==="1";
+const proposalMode=!cfoMode&&new URLSearchParams(location.search).get("proposals")==="1";
+const cfo=cfoMode?(await import("./cfo-concepts.js?v=20261210-7")).buildCfoConcepts(THREE,scene):null;
+document.body.dataset.cfo=String(cfoMode);
+if(cfoMode){
+ document.title="ЦФО · новые интерактивы — ФАЗА";
+ document.getElementById("page-title").innerHTML="ЦФО<span>.</span><br>Технологии<br>для человека<span>.</span>";
+ document.querySelector(".hero-lead").textContent="Новый вариант наполнения. Пять тематических зон, коллективное участие, физические действия и кинетические шоу. На этой стадии показаны два рабочих виртуальных прототипа.";
+ document.getElementById("interactive-title").textContent="Новые интерактивы · 3D-лаборатория";
+ document.querySelector(".interactive-heading > p").textContent="Роборуки с экранными кубами и город с блокируемыми коммуникациями. Геометрия зала сохранена; прежняя экспозиция скрыта в отдельном режиме, чтобы сравнивать новые варианты.";
+}
 const PROPOSALS=[{"id":"barge","title":"Бурлацкая лямка","description":"Канат с ограниченным ходом и датчиком усилия; тяга перемещает баржу в экранном сюжете.","foot":[2.254,2.117],"x":15.162,"z":17.7,"yaw":4.71238898038469,"working":[2.8,4.0],"workCenter":[14.4,17.7],"approach":[13.483,17.7],"sourceZone":"6 · Ярославская область","sourcePosition":[-8.2,-1.8],"sourceYaw":28.0,"sourceStatus":"зафиксированная привязка; применен ранее пропущенный поворот 28°"},{"id":"glass","title":"Дыхание стекла","description":"Ручной мех, сопло и датчик давления; выдувание, огранка и преломление света.","foot":[0.934,1.514],"x":1.937,"z":18.9,"yaw":1.5707963267948966,"working":[1.6,3.0],"workCenter":[2.5,18.900000000000002],"approach":[3.314,18.9],"sourceZone":"12 · Мастерская","sourcePosition":[10.49,-11.9],"sourceYaw":180.0,"sourceStatus":"размещается; тыльный сервис остается вне потока"},{"id":"regional","title":"Окна на Волгу","description":"Три арочных окна, датчик жеста и сценарий раскрытия пейзажей Волги.","foot":[5.803,0.626],"x":17.693,"z":17.6,"yaw":1.5707963267948966,"working":[6.2,2.4],"workCenter":[18.400000000000002,17.6],"approach":[18.626,17.6],"sourceZone":"5 · Тверская область","sourcePosition":[-18.6,11.5],"sourceYaw":180.0,"sourceStatus":"выведено из плоскости северной перегородки и развернуто экранной стороной к посетителю"},{"id":"bells","title":"Голоса колоколов","description":"Три полноразмерных корпуса с независимыми голосами и местами участников.","foot":[6.383,1.631],"x":13.9,"z":9.196,"yaw":0.0,"working":[7.1,3.8],"workCenter":[13.9,10.100000000000001],"approach":[13.9,10.631],"sourceZone":"7 · Московская область","sourcePosition":[-20.2,-12.4],"sourceYaw":180.0,"sourceStatus":"новая оболочка заменяет дублирующую звонницу; три голоса сохраняются"},{"id":"craft","title":"Городецкая роза","description":"Деревянное блюдо, кисть и камера над рабочей поверхностью.","foot":[1.801,0.998],"x":6.1,"z":26.221,"yaw":3.141592653589793,"working":[2.4,2.8],"workCenter":[6.1000000000000005,25.5],"approach":[6.1,25.102],"sourceZone":"12 · Мастерская","sourcePosition":[13.89,-11.9],"sourceYaw":180.0,"sourceStatus":"размещается в отдельной ячейке"},{"id":"passport","title":"Билет путешественника","description":"Стол, штамп и считывающая камера; выбор остановок путешествия.","foot":[1.844,0.939],"x":16.399,"z":24.8,"yaw":1.5707963267948966,"working":[2.5,2.9],"workCenter":[17.2,24.8],"approach":[17.489,24.8],"sourceZone":"13 · Выбор путешествия","sourcePosition":[18.35,0.2],"sourceYaw":0.0,"sourceStatus":"рабочая проектная привязка; требует финального утверждения"},{"id":"loom","title":"Узор в четыре руки","description":"Ткацкая рама, две рукоятки, челнок и поочерёдные проходы.","foot":[2.621,1.687],"x":8.623,"z":23.4,"yaw":1.5707963267948966,"working":[5.1,2.4],"workCenter":[8.8,23.400000000000002],"approach":[10.087,23.4],"sourceZone":"12 · Текстильная мастерская","sourcePosition":[17.29,-11.9],"sourceYaw":90.0,"sourceStatus":"зафиксирована поперечная постановка"},{"id":"soundmap","title":"Волга на слух","description":"Рельефная карта Волги, три клавиши выбора участка и звуковое сопровождение.","foot":[1.916,1.149],"x":15.5,"z":20.655,"yaw":0.0,"working":[2.6,3.0],"workCenter":[15.5,21.400000000000002],"approach":[15.5,21.849],"sourceZone":"3 · Карта Золотого кольца","sourcePosition":[25.8,10.5],"sourceYaw":0.0,"sourceStatus":"показан как вариант замены конфликтующего наполнения, не как дополнительный объект"},{"id":"shadow","title":"Оживи Нижегородскую ярмарку","description":"Оптическая скамья, каретка и фигура зазывалы; запуск панорамы ярмарки.","foot":[1.607,1.084],"x":16.0,"z":7.228,"yaw":3.141592653589793,"working":[2.4,2.7],"workCenter":[16.0,6.6000000000000005],"approach":[16.0,6.066],"sourceZone":"11 · Праздник","sourcePosition":[5.8,-6.2],"sourceYaw":18.0,"sourceStatus":"прибор размещается; панорама требует подтверждения стены"}];
 const proposalAssemblies=[];
 const proposalFailures=[];
@@ -940,10 +950,10 @@ if(proposalMode){
  }));
  results.forEach((r,i)=>{if(r.status==="fulfilled")proposalAssemblies.push(r.value);else{proposalFailures.push(PROPOSALS[i].title);console.warn("Proposal asset failed",PROPOSALS[i].id,r.reason);}});
 }
-const EDIT_KEY=proposalMode?"faza.cfo.layout.proposals.v1":"faza.cfo.layout.v1";
+const EDIT_KEY=cfoMode?"faza.cfo.layout.concepts.v1":proposalMode?"faza.cfo.layout.proposals.v1":"faza.cfo.layout.v1";
 const editable=new Map();
 function makeRoot(id,name,root,card,foot=null,wall=false){
- const entry={id,name,root,card,foot,wall,origin:root.position.clone(),removed:false,modeHidden:proposalMode&&id.startsWith("bell-")&&proposalAssemblies.some(a=>a.p.id==="bells")};
+ const entry={id,name,root,card,foot,wall,origin:root.position.clone(),removed:false,modeHidden:cfoMode?!id.startsWith("cfo-"):proposalMode&&id.startsWith("bell-")&&proposalAssemblies.some(a=>a.p.id==="bells")};
  root.userData.editId=id;editable.set(id,entry);return entry;
 }
 makeRoot("transport","Транспортный модуль",transport,"transport-module",FP["38"]);
@@ -961,6 +971,11 @@ for(const a of proposalAssemblies){const p=a.p;
  const poly=[[-p.foot[0]/2,-p.foot[1]/2],[p.foot[0]/2,-p.foot[1]/2],[p.foot[0]/2,p.foot[1]/2],[-p.foot[0]/2,p.foot[1]/2]].map(([x,z])=>[p.x+Math.cos(p.yaw)*x+Math.sin(p.yaw)*z,p.z-Math.sin(p.yaw)*x+Math.cos(p.yaw)*z]);
  const entry=makeRoot("proposal-"+p.id,"ФАЗА · "+p.title,a.root,null,poly);entry.proposal=p;entry.workingLine=a.line;
 }
+if(cfo)for(const a of cfo.rootList){
+ const [w,d]=a.foot,x=a.root.position.x,z=a.root.position.z;
+ const poly=[[x-w/2,z-d/2],[x+w/2,z-d/2],[x+w/2,z+d/2],[x-w/2,z+d/2]];
+ const e=makeRoot(a.id,a.name,a.root,null,poly);e.cfo=true;
+}
 scene.updateMatrixWorld(true);
 function convexHull(points){
  const p=points.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
@@ -971,7 +986,7 @@ function convexHull(points){
  return lo.slice(0,-1).concat(hi.slice(0,-1));
 }
 function initialFootprint(e){
- if(e.proposal)return e.foot.map(p=>p.slice());
+ if(e.proposal||e.cfo)return e.foot.map(p=>p.slice());
  const points=e.foot?e.foot.map(p=>p.slice()):[];
  e.root.traverse(o=>{
   if(!o.isMesh||o.userData.nonPhysical)return;
@@ -1292,7 +1307,7 @@ Promise.allSettled(PARK_PEOPLE.map(person=>loader.loadAsync(AVATAR_ROOT+person.f
  * ------------------------------------------------------------------ */
 
 const CAMERAS={plan:{pos:new THREE.Vector3(10.27,37,15.951),target:new THREE.Vector3(10.27,0,15.94)},axon:{pos:new THREE.Vector3(31,29,39),target:new THREE.Vector3(10.27,.5,15.94)},overview:{pos:new THREE.Vector3(10.4,3.25,25.9),target:new THREE.Vector3(8.6,.90,16)},transport:{pos:new THREE.Vector3(13.8,2.1,20.1),target:new THREE.Vector3(8.702,1,15.966)},naukograds:{pos:new THREE.Vector3(7.7,2.55,25.0),target:new THREE.Vector3(3.8,.85,21.8)},ring:{pos:new THREE.Vector3(13.2,2.1,11.8),target:new THREE.Vector3(10.75,.85,6.631)},visitor:{pos:new THREE.Vector3(9.6,1.65,25.7),target:new THREE.Vector3(8.7,1.25,15.97)}};
-function applyArchitectureMode(name){const cut=name==="plan"||name==="axon";ceiling.visible=!cut;stripLight.visible=!cut;ceilingTech.visible=!cut;exhibitGraphicGroup.visible=!cut;sourceInlays.visible=cut;wallsGroup.scale.y=name==="axon"?.38:1;planOverlay.visible=name==="plan";for(const a of proposalAssemblies)a.line.visible=name==="plan";}
+function applyArchitectureMode(name){const cut=name==="plan"||name==="axon";ceiling.visible=!cut;stripLight.visible=!cut;ceilingTech.visible=!cut;exhibitGraphicGroup.visible=!cut&&!cfoMode;sourceInlays.visible=cut&&!cfoMode;wallsGroup.scale.y=name==="axon"?.38:1;planOverlay.visible=name==="plan"&&!cfoMode;for(const a of proposalAssemblies)a.line.visible=name==="plan";}
 function presetOrbit(preset) {
   const dir = preset.pos.clone().sub(preset.target);
   return {
@@ -1307,7 +1322,13 @@ let hashName="";
 try {hashName=decodeURIComponent((location.hash||"").replace(/^#/,""));} catch (_) {}
 let sharedState=null;
 try {sharedState=JSON.parse(hashName);} catch (_) {}
-const initialCameraName=CAMERAS[hashName]?hashName:CAMERAS[sharedState?.camera]?sharedState.camera:CAMERAS[sharedState?.zone]?sharedState.zone:"overview";
+if(cfoMode){
+ CAMERAS.overview={pos:new THREE.Vector3(12.5,3.3,25.9),target:new THREE.Vector3(8.7,1.05,20)};
+ CAMERAS.robots={pos:new THREE.Vector3(17.6,2.85,12.3),target:new THREE.Vector3(14,1.65,8.8)};
+ CAMERAS.city={pos:new THREE.Vector3(11.9,3.45,25.25),target:new THREE.Vector3(8.7,1.02,20)};
+ CAMERAS.cityTop={pos:new THREE.Vector3(8.7,7.8,20.001),target:new THREE.Vector3(8.7,.80,20)};
+}
+const initialCameraName=CAMERAS[hashName]?hashName:CAMERAS[sharedState?.camera]?sharedState.camera:CAMERAS[sharedState?.zone]?sharedState.zone:(cfoMode?"axon":"overview");
 
 const view = {
   target: CAMERAS[initialCameraName].target.clone(),
@@ -1628,7 +1649,7 @@ function updateProposalDetails(e){
 function selectEdit(e){
  if(!e||e.removed||e.modeHidden)return;
  if(walk.active)setWalk(false,false);
- selectedEdit=e;placeMode=false;editDrag=null;canvas.style.cursor="grab";
+ selectedEdit=e;placeMode=false;editDrag=null;canvas.style.cursor="grab";if(cfoMode){cityInteract=false;syncCfoUi();}
  refreshEditBox();refreshEditPanel();highlight(e.card);updateProposalDetails(e);
  editMessage(e.wall?"Экран: перетащите вдоль стены или нажмите «Переместить».":"Перетащите экспонат левой кнопкой или нажмите «Переместить» и укажите место.");
 }
@@ -1762,6 +1783,53 @@ window.addEventListener("keydown",ev=>{
  else if(ev.key==="Delete"){ev.preventDefault();removeEdit(selectedEdit);}
 });
 refreshEditPanel();
+const cfoPanel=document.getElementById("cfoPanel");
+const cfoToggle=document.getElementById("cfoModeButton");
+cfoToggle.textContent=cfoMode?"Вернуться к исходному залу":"Новый ЦФО · 2 прототипа";
+cfoToggle.addEventListener("click",()=>{const u=new URL(location.href);u.searchParams.delete("proposals");if(cfoMode)u.searchParams.delete("cfo");else u.searchParams.set("cfo","1");u.hash="interactive";location.href=u.href;});
+const cityPanel=document.getElementById("cfoCityPanel"),robotPanel=document.getElementById("cfoRobotPanel");
+cityPanel.hidden=robotPanel.hidden=!cfoMode;
+document.querySelectorAll("[data-cfo-camera]").forEach(b=>b.hidden=!cfoMode);
+let cityInteract=false;
+let cfoLastUi="";
+function syncCfoUi(){
+ if(!cfo)return;
+ const s=cfo.city.state,r=cfo.robot.state,summary=[s.blocked.size,s.initialServed,s.served,s.rerouted,Math.ceil(s.remaining),s.playing,s.finished,Math.floor(r.elapsed),r.mode,r.join,cityInteract].join("|");
+ if(summary===cfoLastUi)return;cfoLastUi=summary;
+ document.getElementById("cityBlocks").textContent=s.blocked.size+"/10";
+ document.getElementById("cityBefore").textContent=s.initialServed+"/10";
+ document.getElementById("cityAfter").textContent=s.served+"/10";
+ document.getElementById("cityReroute").textContent=String(s.rerouted);
+ document.getElementById("cityClock").textContent=Math.ceil(s.remaining)+" с";
+ document.getElementById("cityResult").textContent=s.finished?(s.served===10?"Город сохранил все 10 услуг": "Команда нарушила "+(10-s.served)+" из 10 условных услуг"):s.blocked.size?"Система перестроила маршруты.":"Выберите сеть и поставьте препятствие.";
+ document.getElementById("robotState").textContent=r.join?"Экраны соединены":r.running?"Шоу · "+Math.floor(r.elapsed)+" / 44 с":r.mode==="done"?"Шоу завершено":r.mode==="paused"?"Пауза":"Готово к запуску";
+ document.getElementById("cityInteract").setAttribute("aria-pressed",String(cityInteract));
+ document.getElementById("cityInteract").textContent=cityInteract?"Блокировка включена · щёлкайте по улицам":"Включить блокировку на столе";
+}
+if(cfo){
+ const layers=document.getElementById("cityLayer");
+ for(const l of cfo.city.layers){const opt=new Option(l.name,l.id);layers.add(opt);}
+ layers.addEventListener("change",()=>cfo.city.setLayer(layers.value));
+ function enableCity(){clearEditSelection();if(walk.active)setWalk(false,false);cityInteract=true;moveCamera("cityTop");syncCfoUi();}
+ document.getElementById("cityInteract").addEventListener("click",()=>{if(cityInteract){cityInteract=false;syncCfoUi();}else enableCity();});
+ document.getElementById("cityStart").addEventListener("click",()=>{cfo.city.start();enableCity();});
+ document.getElementById("cityReset").addEventListener("click",()=>{cfo.city.reset();syncCfoUi();});
+ document.getElementById("robotStart").addEventListener("click",()=>{cityInteract=false;clearEditSelection();if(walk.active)setWalk(false,false);moveCamera("robots");cfo.robot.start();syncCfoUi();});
+ document.getElementById("robotPause").addEventListener("click",()=>{cfo.robot.stop();syncCfoUi();});
+ document.getElementById("robotReset").addEventListener("click",()=>{cfo.robot.reset();syncCfoUi();});
+ canvas.addEventListener("click",ev=>{
+  if(!cityInteract||selectedEdit||walk.active||suppressClick||!isActuallyVisible(cfo.city.root))return;
+  rayAt(ev);const hits=raycaster.intersectObjects(cfo.city.edgeTargets,false);
+  if(!hits.length)return;ev.stopImmediatePropagation();ev.preventDefault();cfo.city.toggleBlock(hits[0].object.userData.cfoCityEdge);syncCfoUi();
+ },true);
+ document.getElementById("cityDemo").addEventListener("click",()=>{
+  if(!isActuallyVisible(cfo.city.root))return;
+  const layer=cfo.city.state.layer,p=cfo.city.state.paths.find(p=>p.layer===layer&&p.path.length>1);
+  if(p){const a=p.path[0],b=p.path[1],e=cfo.city.edges.find(e=>(e.a===a&&e.b===b)||(e.a===b&&e.b===a));if(e)cfo.city.toggleBlock(e.id);}
+  syncCfoUi();
+ });
+ syncCfoUi();
+}
 const modeButton=document.getElementById("proposalModeButton");
 modeButton.textContent=proposalMode?"Исходная расстановка":"Показать 9 предложений";
 modeButton.addEventListener("click",()=>{const u=new URL(location.href);if(proposalMode)u.searchParams.delete("proposals");else u.searchParams.set("proposals","1");location.href=u.href;});
@@ -1844,6 +1912,7 @@ function animate(now) {
     camera.lookAt(orbit.center);
   }
 
+  if(cfo&&!editDrag){cfo.update(dt);syncCfoUi();}
   if(!motionPaused&&!editDrag) {
   visitors.forEach(v => updateVisitor(v, dt));
 
