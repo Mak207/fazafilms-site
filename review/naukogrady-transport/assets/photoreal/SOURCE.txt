@@ -1,0 +1,2 @@
+ambientCG Concrete048, CC0 1.0, https://ambientcg.com/view?id=Concrete048
+Color, NormalGL and Roughness maps, 1024px JPEG. Artist-selected finish; not verified as-built material.

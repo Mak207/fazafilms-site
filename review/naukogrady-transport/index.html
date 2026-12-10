@@ -12,8 +12,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@400;500;600&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css?v=geometry-20261209-3">
-  <script defer src="./page.js?v=geometry-20261209-3"></script>
+  <link rel="stylesheet" href="./style.css?v=photo-20261210-4">
+  <script defer src="./page.js?v=photo-20261210-4"></script>
   <script type="importmap">
     {
       "imports": {
@@ -21,7 +21,7 @@
       }
     }
   </script>
-  <script type="module" src="./scene.js?v=geometry-20261209-3"></script>
+  <script type="module" src="./scene.js?v=photo-20261210-4"></script>
 </head>
 <body>
   <a class="skip-link" href="#register">К списку позиций</a>
@@ -133,7 +133,17 @@
         </aside>
       </div>
 
-      <section class="geometry-audit" aria-label="Геометрическая привязка"><div><p class="eyebrow">Сверка с источниками</p><h3>Векторный план и сборочный DWG</h3></div><dl><div><dt>Габарит зоны</dt><dd>≈ 20,5 × 31,9 м</dd></div><div><dt>Площадь по контуру</dt><dd>≈ 456,5 м²</dd></div><div><dt>Схема контура и стен</dt><dd>19.12.2024</dd></div><div><dt>Медианное расхождение привязки</dt><dd>≈ 0,68 м</dd></div></dl><p>Плановая геометрия получена из векторной схемы 19.12.2024; масштаб оценён по стенам и подиуму DXF, экспортированному из сборочного DWG. Назначение экспонатов сопоставлено со схемой 20.10.2024. Это оценочная плановая привязка, не исполнительная BIM-модель. *Высота 4,2 м, детали и материалы экспонатов — предварительные художественные решения. Аксонометрия — условный разрез стен.</p></section>
+      <section class="geometry-audit" aria-label="Геометрическая привязка"><div><p class="eyebrow">Сверка с источниками</p><h3>Векторный план и сборочный DWG</h3></div><dl><div><dt>Габарит зоны</dt><dd>≈ 20,5 × 31,9 м</dd></div><div><dt>Площадь по контуру</dt><dd>≈ 456,5 м²</dd></div><div><dt>Схема контура и стен</dt><dd>19.12.2024</dd></div><div><dt>Медианное расхождение привязки</dt><dd>≈ 0,68 м</dd></div></dl><p>Плановая геометрия получена из векторной схемы 19.12.2024; масштаб оценён по стенам и подиуму DXF, экспортированному из сборочного DWG. Назначение экспонатов сопоставлено со схемой 20.10.2024. Это оценочная плановая привязка, не исполнительная BIM-модель. *Высота 4,2 м, детали и материалы экспонатов — предварительные художественные решения. Тёмный технический потолок и выставочный свет — художественная интерпретация по публичным фотографиям галереи; точные материалы этой зоны не подтверждены. Фактура бетона: ambientCG Concrete048 (CC0); детализированные колокола — визуальный аналог из библиотеки проекта. Аксонометрия — условный разрез стен.</p></section>
+      <section class="photoreal-gallery" id="architectural-renders" aria-labelledby="architectural-renders-title">
+        <p class="eyebrow">Архитектурная визуализация · контрольные изображения</p>
+        <h3 id="architectural-renders-title">Свет, материалы и детализация</h3>
+        <p>Три контрольных рендера из той же трёхмерной сцены: Blender Cycles / RTX OptiX, 1920 × 1120, 128 сэмплов, трассировка лучей и непрямое освещение. Это визуализация концепции, не фотографии построенного павильона. Свободная прогулка выше работает в WebGL; отражения упрощены на мобильных устройствах.</p>
+        <div class="photoreal-images">
+          <figure><a href="./assets/photoreal/render-overview.jpg" target="_blank" rel="noopener"><img src="./assets/photoreal/render-overview.jpg" width="1920" height="1120" loading="lazy" alt="Рендер общего вида павильона с транспортной зоной и скульптурой"></a><figcaption>Общий вид</figcaption></figure>
+          <figure><a href="./assets/photoreal/render-transport.jpg" target="_blank" rel="noopener"><img src="./assets/photoreal/render-transport.jpg" width="1920" height="1120" loading="lazy" alt="Рендер транспортного макета с поездом и экранами"></a><figcaption>Транспортная инфраструктура</figcaption></figure>
+          <figure><a href="./assets/photoreal/render-naukograds.jpg" target="_blank" rel="noopener"><img src="./assets/photoreal/render-naukograds.jpg" width="1920" height="1120" loading="lazy" alt="Рендер макета наукоградов с архитектурными фасадами"></a><figcaption>Наукограды</figcaption></figure>
+        </div>
+      </section>
       <div class="physical-register" id="physicalRegister" aria-label="Физические макеты зон"></div>
 
       <section class="scenario-board" aria-labelledby="scenario-title">
