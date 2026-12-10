@@ -12,8 +12,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@400;500;600&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css?v=proposals-20261210-6">
-  <script defer src="./page.js?v=proposals-20261210-6"></script>
+  <link rel="stylesheet" href="./style.css?v=cfo-20261210-7">
+  <script defer src="./page.js?v=cfo-20261210-7"></script>
   <script type="importmap">
     {
       "imports": {
@@ -21,7 +21,7 @@
       }
     }
   </script>
-  <script type="module" src="./scene.js?v=proposals-20261210-6"></script>
+  <script type="module" src="./scene.js?v=cfo-20261210-7"></script>
 </head>
 <body>
   <a class="skip-link" href="#register">К списку позиций</a>
@@ -69,7 +69,7 @@
             <button type="button" data-camera="overview" class="is-active">Общий вид</button>
             <button type="button" data-camera="plan">План сверху</button>
             <button type="button" data-camera="axon">Аксонометрия</button>
-            <button type="button" data-camera="ring">Золотое кольцо</button>
+            <button type="button" data-cfo-camera data-camera="robots" hidden>Роборуки</button><button type="button" data-cfo-camera data-camera="city" hidden>Умный город</button><button type="button" data-cfo-camera data-camera="cityTop" hidden>Стол сверху</button><button type="button" data-camera="ring">Золотое кольцо</button>
             <button type="button" data-camera="transport">Транспорт</button>
             <button type="button" data-camera="naukograds">Наукограды</button>
             <button type="button" data-camera="visitor">Посетитель</button>
@@ -87,6 +87,27 @@
         </div>
 
         <aside class="viewer-panel" aria-label="Управление контентом и оценка">
+          <section id="cfoPanel" class="layout-panel cfo-panel">
+            <div class="layout-heading"><h3>ЦФО · новые идеи</h3></div>
+            <button type="button" id="cfoModeButton">Новый ЦФО · 2 прототипа</button>
+            <p class="layout-help">Отдельная версия наполнения. Старые экспонаты не удалены из исходного проекта.</p>
+            <div id="cfoRobotPanel" class="cfo-control" hidden>
+              <strong>Роборуки · экранный дуэт</strong>
+              <p id="robotState">Готово к запуску</p>
+              <div class="cfo-buttons"><button id="robotStart" type="button">Запустить шоу</button><button id="robotPause" type="button">Пауза</button><button id="robotReset" type="button">Сброс</button></div>
+              <p class="layout-help">44-секундная виртуальная хореография двух манипуляторов. Не управление настоящими роботами.</p>
+            </div>
+            <div id="cfoCityPanel" class="cfo-control" hidden>
+              <strong>Город против ИИ</strong><p class="layout-help">Учебные сети · 10 условных услуг · 60 секунд. Выберите сеть, щёлкните по дороге, чтобы добавить или убрать блок. Алгоритм ищет обход.</p>
+              <label for="cityLayer">Сеть для блока</label><select id="cityLayer"></select>
+              <div class="cfo-buttons"><button id="cityStart" type="button">Начать раунд</button><button id="cityReset" type="button">Сбросить</button></div>
+              <button id="cityInteract" type="button" aria-pressed="false">Включить блокировку на столе</button>
+              <button id="cityDemo" type="button">Поставить демонстрационный блок</button>
+              <div class="cfo-metrics"><div><small>Блоки</small><b id="cityBlocks">0/10</b></div><div><small>До обхода</small><b id="cityBefore">10/10</b></div><div><small>После</small><b id="cityAfter">10/10</b></div><div><small>Восстановлено</small><b id="cityReroute">0</b></div><div><small>Осталось</small><b id="cityClock">60 с</b></div></div>
+              <p id="cityResult" role="status">Выберите сеть.</p>
+              <p class="layout-help">Браузер — один курсор, имитация физических блоков. Групповой стол на 8–10 человек требует датчиков и отдельного испытания. Это не цифровой двойник реальной инфраструктуры.</p>
+            </div>
+          </section>
           <section class="layout-panel proposal-panel" aria-label="Предложения Фазы">
             <div class="layout-heading"><h3>Предложения Фазы · Unreal</h3></div>
             <button type="button" id="proposalModeButton">Показать 9 предложений</button>
@@ -157,6 +178,7 @@
         </aside>
       </div>
 
+      <section id="cfoBrief" class="geometry-audit cfo-brief" hidden><div><p class="eyebrow">Рабочий расчёт · 10.12.2026</p><h3>Пять зон, двадцать точек</h3></div><dl><div><dt>Группа</dt><dd>8–10 человек</dd></div><div><dt>В зоне</dt><dd>8–15 минут</dd></div><div><dt>Главные интерактивы</dt><dd>5</dd></div><div><dt>Дополнительные</dt><dd>10 + 5 шоу</dd></div></dl><p>Два прототипа из двадцати предполагаемых точек. Рабочая расстановка не утверждена. Исходная геометрия, высота и физическая безопасность требуют дальнейшей проверки. Сервисы, ИИ и человек будущего — в разработке.</p></section>
       <section class="geometry-audit" aria-label="Геометрическая привязка"><div><p class="eyebrow">Сверка с источниками</p><h3>Векторный план и сборочный DWG</h3></div><dl><div><dt>Габарит зоны</dt><dd>≈ 20,5 × 31,9 м</dd></div><div><dt>Площадь по контуру</dt><dd>≈ 456,5 м²</dd></div><div><dt>Схема контура и стен</dt><dd>19.12.2024</dd></div><div><dt>Медианное расхождение привязки</dt><dd>≈ 0,68 м</dd></div></dl><p>Плановая геометрия получена из векторной схемы 19.12.2024; масштаб оценён по стенам и подиуму DXF, экспортированному из сборочного DWG. Назначение экспонатов сопоставлено со схемой 20.10.2024. Это оценочная плановая привязка, не исполнительная BIM-модель. *Высота 4,2 м, детали и материалы экспонатов — предварительные художественные решения. Тёмный технический потолок и выставочный свет — художественная интерпретация по публичным фотографиям галереи; точные материалы этой зоны не подтверждены. Фактура бетона: ambientCG Concrete048 (CC0); детализированные колокола — визуальный аналог из библиотеки проекта. Аксонометрия — условный разрез стен.</p></section>
       <section class="photoreal-gallery" id="architectural-renders" aria-labelledby="architectural-renders-title">
         <p class="eyebrow">Архитектурная визуализация · контрольные изображения</p>
