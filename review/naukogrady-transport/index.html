@@ -12,8 +12,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@400;500;600&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css?v=photo-20261210-4">
-  <script defer src="./page.js?v=photo-20261210-4"></script>
+  <link rel="stylesheet" href="./style.css?v=edit-20261210-5">
+  <script defer src="./page.js?v=edit-20261210-5"></script>
   <script type="importmap">
     {
       "imports": {
@@ -21,7 +21,7 @@
       }
     }
   </script>
-  <script type="module" src="./scene.js?v=photo-20261210-4"></script>
+  <script type="module" src="./scene.js?v=edit-20261210-5"></script>
 </head>
 <body>
   <a class="skip-link" href="#register">К списку позиций</a>
@@ -59,6 +59,12 @@
           <canvas id="exhibitionCanvas" aria-label="Интерактивная трёхмерная модель зон «Наукограды» и «Транспортная инфраструктура»"></canvas>
           <div class="viewer-loading" id="viewerLoading" role="status">Собираем пространство…</div>
           <div class="viewer-badge">План ≈ 20,5 × 31,9 м <span>·</span> H 4,2 м*</div>
+          <div class="layout-mouse-hint">ЛКМ — вращение · ПКМ — сдвиг вида · колесо — масштаб · 2× ЛКМ — экспонат</div>
+          <div class="edit-toolbar" id="editToolbar" hidden>
+            <strong id="editObjectTitle"></strong>
+            <div class="edit-actions"><button type="button" id="editMove" aria-pressed="false">Переместить</button><button type="button" id="editDelete">Удалить</button><button type="button" id="editCancel" aria-label="Снять выбор">×</button></div>
+            <p id="editHint" role="status">Перетащите экспонат.</p>
+          </div>
           <div class="viewer-cameras" role="group" aria-label="Точки обзора">
             <button type="button" data-camera="overview" class="is-active">Общий вид</button>
             <button type="button" data-camera="plan">План сверху</button>
@@ -81,6 +87,16 @@
         </div>
 
         <aside class="viewer-panel" aria-label="Управление контентом и оценка">
+          <section id="layoutPanel" class="layout-panel" aria-label="Редактирование расстановки">
+            <div class="layout-heading"><h3>Расстановка экспонатов</h3><button type="button" id="layoutTopView">План</button></div>
+            <label for="layoutObject">Экспонат (или двойной щелчок в 3D)</label>
+            <select id="layoutObject"><option value="">Выбрать экспонат…</option></select>
+            <p class="layout-help">Перетаскивайте целые модули по полу. Настенные экраны — вдоль стены. Схема DWG остаётся исходной; изменения сохраняются только в этом браузере.</p>
+            <p id="layoutStatus" role="status" aria-live="polite">Двойной щелчок выбирает объект.</p>
+            <div class="layout-deleted-heading">Удалённые <span id="deletedCount">0</span></div>
+            <div id="deletedExhibits" class="layout-deleted"></div>
+            <button type="button" id="resetLayout" class="layout-reset">Вернуть исходную расстановку</button>
+          </section>
           <div class="viewer-zone-tabs" role="tablist" aria-label="Зоны зала">
             <button type="button" role="tab" data-zone="transport" aria-selected="true">Транспорт</button>
             <button type="button" role="tab" data-zone="naukograds" aria-selected="false">Наукограды</button>

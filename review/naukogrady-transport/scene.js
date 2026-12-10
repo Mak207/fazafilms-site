@@ -441,6 +441,7 @@ for(const [x,z] of [[-.43,-.43],[.43,-.43],[-.43,.43],[.43,.43]]){const t=new TH
 lavra.add(box(.035,.25,.035,goldMetal,0,1.97,0));lavra.add(box(.20,.03,.03,goldMetal,0,2.02,0));scene.add(lavra);
 
 /* звонница — небольшие колоколообразные объёмы */
+const bellRoots=[];
 [-0.9, 0, 0.9].forEach(function (offset, i) {
   const bell = new THREE.Mesh(
     new THREE.CylinderGeometry(0.16 + i * 0.03, 0.3 + i * 0.04, 0.7, 18),
@@ -448,7 +449,8 @@ lavra.add(box(.035,.25,.035,goldMetal,0,1.97,0));lavra.add(box(.20,.03,.03,goldM
   );
   bell.position.set(14.02+offset,.6,8.97);bell.material.roughness=.29;bell.material.metalness=.83;bell.castShadow=true;
   bell.userData.exhibitId = "ring-bells";
-  scene.add(bell);
+  const holder=new THREE.Group();holder.position.set(bell.position.x,0,bell.position.z);
+  bell.position.set(0,.6,0);holder.add(bell);scene.add(holder);bellRoots.push(holder);
 });
 
 /* ------------------------------------------------------------------ *
@@ -727,20 +729,22 @@ naukograds.add(guideScreen);
  *  Окружение зоны 3 и вход
  * ------------------------------------------------------------------ */
 
+const wallPanelRoots=[];
 function wallPanel(id, label, color, z) {
+  const holder=new THREE.Group();holder.position.set(20.13,0,z);
   const texture = contextPanelTexture(label, color);
   const panel = new THREE.Mesh(
     new THREE.PlaneGeometry(2.2, 1.65),
     new THREE.MeshStandardMaterial({ map: texture, emissive: 0xffffff, emissiveMap: texture, emissiveIntensity: 1.0, roughness: 0.5 })
   );
-  panel.position.set(20.13,1.7,z);
+  panel.position.set(0,1.7,0);
   panel.rotation.y = -Math.PI / 2;
   panel.userData.exhibitId = id;
-  scene.add(panel);
+  holder.add(panel);
   const frame = new THREE.Mesh(new THREE.BoxGeometry(2.34, 1.79, 0.06), new THREE.MeshStandardMaterial({ color: 0x2b2f31, roughness: 0.6 }));
-  frame.position.set(20.18,1.7,z);
+  frame.position.set(.05,1.7,0);
   frame.rotation.y = -Math.PI / 2;
-  scene.add(frame);
+  holder.add(frame);scene.add(holder);wallPanelRoots.push({holder,id,label});
 }
 wallPanel("context-education", "3.2 Образование", "#b7df78", 15.7);
 wallPanel("context-it", "3.5 IT-кластер", "#52d5d7", 20.55);
@@ -809,7 +813,7 @@ batchDetails(transport);batchDetails(naukograds);batchDetails(ceilingTech);batch
 
 /* посетители: два деловых аватара из «Парка впечатлений» */
 const loader = new GLTFLoader();
-const visualBells=scene.children.filter(o=>o.userData?.exhibitId==="ring-bells");
+const visualBells=bellRoots.map(o=>o.children[0]);
 const bellVisualReady=loader.loadAsync("../../golden-ring/interactives/art/production/bells.glb").then(gltf=>{
  visualBells.forEach((placeholder,i)=>{
   const copy=gltf.scene.clone(true);copy.updateMatrixWorld(true);
@@ -818,7 +822,7 @@ const bellVisualReady=loader.loadAsync("../../golden-ring/interactives/art/produ
   const holder=new THREE.Group();holder.position.set(placeholder.position.x,.25,placeholder.position.z);
   copy.scale.setScalar(scale);copy.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
   copy.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.userData.exhibitId="ring-bells";}});
-  holder.add(copy);scene.add(holder);placeholder.visible=false;
+  holder.add(copy);placeholder.parent.add(holder);placeholder.visible=false;
   holder.userData.visualAnalogue=true;
  });
  return true;
@@ -876,14 +880,17 @@ function renderFloorReflection(now){
  mirrorCamera.lookAt(mirrorCamera.position.clone().add(dir));mirrorCamera.updateMatrixWorld(true);mirrorCamera.projectionMatrix.copy(camera.projectionMatrix);
  reflectionMatrix.multiplyMatrices(mirrorCamera.projectionMatrix,mirrorCamera.matrixWorldInverse);
  const oldTarget=renderer.getRenderTarget(),oldShadow=renderer.shadowMap.autoUpdate;
- const saved=[];scene.traverse(o=>{if(o===floor||o===sourceInlays||o===planOverlay||o.material===contactMaterial||o.material===aoMaterial){saved.push([o,o.visible]);o.visible=false;}});
+ const saved=[];scene.traverse(o=>{if(o===floor||o===sourceInlays||o===planOverlay||o===editBox||o.material===contactMaterial||o.material===aoMaterial){saved.push([o,o.visible]);o.visible=false;}});
  renderer.shadowMap.autoUpdate=false;
  try{renderer.setRenderTarget(reflectionTarget);renderer.clear();renderer.render(scene,mirrorCamera);}
  finally{renderer.setRenderTarget(oldTarget);renderer.shadowMap.autoUpdate=oldShadow;saved.forEach(([o,v])=>o.visible=v);}
  reflectUniforms.mirrorStrength.value=1;
 }
 
-const aoMaterial=contactMaterial.clone();aoMaterial.opacity=.64;for(const [x,z,w,d] of [[TX,TZ,TW+1,TD+1],[3.85,22,5.6,4.4],[12.25,21.92,4.1,4.1]]){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),aoMaterial);m.rotation.x=-Math.PI/2;m.position.set(x,.023,z);scene.add(m);}
+const aoMaterial=contactMaterial.clone();aoMaterial.opacity=.64;
+for(const [root,x,z,w,d] of [[transport,TX,TZ,TW+1,TD+1],[naukograds,3.85,22,5.6,4.4],[nityaGroup,12.25,21.92,4.1,4.1]]){
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),aoMaterial);m.rotation.x=-Math.PI/2;m.position.set(x-root.position.x,.023-root.position.y,z-root.position.z);m.userData.nonPhysical=true;root.add(m);
+}
 
 const PARK_PEOPLE = [
   { file: "aisha", speed: 0.92, start: 0 },
@@ -895,8 +902,63 @@ const AVATAR_ROOT = "./assets/models/park/";
 const AVATAR_RADIUS = 0.34;
 const GRID=.29;
 const NX=Math.ceil(HALL_W/GRID),NZ=Math.ceil(HALL_D/GRID);
-const obstacles = [];
+const obstacles=[];
+const EDIT_KEY="faza.cfo.layout.v1";
+const editable=new Map();
+function makeRoot(id,name,root,card,foot=null,wall=false){
+ const entry={id,name,root,card,foot,wall,origin:root.position.clone(),removed:false};
+ root.userData.editId=id;editable.set(id,entry);return entry;
+}
+makeRoot("transport","Транспортный модуль",transport,"transport-module",FP["38"]);
+makeRoot("campus","Наукограды — макет кампуса",naukograds,"naukograd-platform");
+makeRoot("panorama","Панорама «Золотое кольцо»",goldGroup,"ring-panorama",FP["19"]);
+makeRoot("lavra","Троице-Сергиева лавра",lavra,"ring-lavra",FP["16"]);
+bellRoots.forEach((root,i)=>makeRoot("bell-"+(i+1),"Колокол "+(i+1),root,"ring-bells"));
+makeRoot("binocular","Бинокль",binoc,"context-education");
+makeRoot("drone","Беспилотник",drone,"context-education");
+makeRoot("combine","Комбайн TORUM 785",torum,"context-torum");
+makeRoot("it","Скульптура «Нити»",nityaGroup,"context-it",FP["11"]);
+makeRoot("clinic","Экспозиция «Моя поликлиника»",clinic,"context-medicine");
+wallPanelRoots.forEach(({holder,id,label})=>makeRoot("panel-"+id,"Экран · "+label,holder,id,null,true));
 scene.updateMatrixWorld(true);
+function convexHull(points){
+ const p=points.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+ const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+ const lo=[],hi=[];
+ for(const a of p){while(lo.length>1&&cross(lo.at(-2),lo.at(-1),a)<=1e-8)lo.pop();lo.push(a);}
+ for(const a of p.slice().reverse()){while(hi.length>1&&cross(hi.at(-2),hi.at(-1),a)<=1e-8)hi.pop();hi.push(a);}
+ return lo.slice(0,-1).concat(hi.slice(0,-1));
+}
+function initialFootprint(e){
+ const points=e.foot?e.foot.map(p=>p.slice()):[];
+ e.root.traverse(o=>{
+  if(!o.isMesh||o.userData.nonPhysical)return;
+  if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();
+  const b=o.geometry.boundingBox;
+  if(!b||b.isEmpty())return;
+  const corners=[];
+  for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y])for(const z of [b.min.z,b.max.z])corners.push(new THREE.Vector3(x,y,z).applyMatrix4(o.matrixWorld));
+  if(Math.max(...corners.map(v=>v.y))<=.075||Math.min(...corners.map(v=>v.y))>=1.98)return;
+  corners.forEach(v=>points.push([v.x,v.z]));
+ });
+ if(points.length<3)points.push([e.origin.x-.15,e.origin.z-.15],[e.origin.x+.15,e.origin.z-.15],[e.origin.x+.15,e.origin.z+.15],[e.origin.x-.15,e.origin.z+.15]);
+ return convexHull(points);
+}
+for(const e of editable.values())e.basePoly=initialFootprint(e);
+function footprintAt(e,x=e.root.position.x,z=e.root.position.z){const dx=x-e.origin.x,dz=z-e.origin.z;return e.basePoly.map(p=>[p[0]+dx,p[1]+dz]);}
+function loadLayout(){
+ try{const data=JSON.parse(localStorage.getItem(EDIT_KEY)||"null");if(!data||data.version!==1)return;
+  for(const e of editable.values()){
+   const p=data.objects?.[e.id];if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.z)||p.x<-.5||p.x>HALL_W+.5||p.z<-.5||p.z>HALL_D+.5)continue;
+   e.root.position.x=e.wall?e.origin.x:p.x;e.root.position.z=e.wall?Math.max(14.98,Math.min(25.57,p.z)):p.z;e.removed=p.removed===true;e.root.visible=!e.removed;
+  }
+ }catch(e){console.warn("Layout storage unavailable",e);}
+}
+function persistLayout(){
+ try{localStorage.setItem(EDIT_KEY,JSON.stringify({version:1,objects:Object.fromEntries([...editable].map(([id,e])=>[id,{x:e.root.position.x,z:e.root.position.z,removed:e.removed}]))}));return true;}catch(_){return false;}
+}
+loadLayout();scene.updateMatrixWorld(true);
+
 function addBounds(object, whole = false) {
   function add(mesh) {
     const b = new THREE.Box3().setFromObject(mesh);
@@ -907,19 +969,20 @@ function addBounds(object, whole = false) {
   if (whole) add(object);
   else object.traverse(o => { if (o.isMesh) add(o); });
 }
-[binoc,torum,naukograds,clinic].forEach(o=>addBounds(o));
-addBounds(drone,true);
-// The bell meshes and wall-mounted panels are separate scene children.
-scene.children.forEach(o => {
-  if (o.isMesh && (o.userData.exhibitId || o.geometry?.type === "BoxGeometry")) {
-    if (o.position.y > 0.08 && o.position.y < 2.0) addBounds(o, true);
-  }
-});
+// The obstacle polygons now follow each assembly and disappear on removal.
+
 function inPoly(x,z,poly){let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const [ax,az]=poly[i],[bx,bz]=poly[j];if((az>z)!==(bz>z)&&x<(bx-ax)*(z-az)/(bz-az)+ax)inside=!inside;}return inside;}
 function pointInHall(x,z){return inPoly(x,z,HALL);}
 function edgesOf(poly){return poly.map((a,i)=>{const b=poly[(i+1)%poly.length];return {a,b,x0:Math.min(a[0],b[0]),x1:Math.max(a[0],b[0]),z0:Math.min(a[1],b[1]),z1:Math.max(a[1],b[1])};});}
 const hallEdges=edgesOf(HALL);
-const navPolygons=[...SOURCE_WALLS,FP["19"],FP["16"],FP["38"],FP["11"]].map(poly=>({poly,edges:edgesOf(poly),x0:Math.min(...poly.map(p=>p[0])),x1:Math.max(...poly.map(p=>p[0])),z0:Math.min(...poly.map(p=>p[1])),z1:Math.max(...poly.map(p=>p[1]))}));
+function polyRecord(poly){return {poly,edges:edgesOf(poly),x0:Math.min(...poly.map(p=>p[0])),x1:Math.max(...poly.map(p=>p[0])),z0:Math.min(...poly.map(p=>p[1])),z1:Math.max(...poly.map(p=>p[1]))};}
+const fixedWallPolygons=SOURCE_WALLS.map(polyRecord);
+let navPolygons=[];
+function refreshObstacles(){
+ navPolygons=[...fixedWallPolygons,...[...editable.values()].filter(e=>!e.removed).map(e=>polyRecord(footprintAt(e)))];
+ obstacles.length=0;
+}
+refreshObstacles();
 function nearEdges(x,z,r,edges){const r2=r*r;for(const e of edges){if(x<e.x0-r||x>e.x1+r||z<e.z0-r||z>e.z1+r)continue;const a=e.a,b=e.b,dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1)));if((x-a[0]-t*dx)**2+(z-a[1]-t*dz)**2<r2)return true;}return false;}
 function navigable(x,z,extra=0){const r=AVATAR_RADIUS+extra;if(!pointInHall(x,z)||nearEdges(x,z,r,hallEdges))return false;for(const b of navPolygons){if(x<b.x0-r||x>b.x1+r||z<b.z0-r||z>b.z1+r)continue;if(inPoly(x,z,b.poly)||nearEdges(x,z,r,b.edges))return false;}for(const b of obstacles){const dx=Math.max(b.x0-x,0,x-b.x1),dz=Math.max(b.z0-z,0,z-b.z1);if(dx*dx+dz*dz<r*r)return false;}return true;}
 
@@ -933,8 +996,11 @@ function clearSegment(a,b,avoid=null,extra=0) {
   return true;
 }
 const grid = Array.from({length:NX*NZ},(_,i)=>({id:i,x:(i%NX+0.5)*GRID,z:(Math.floor(i/NX)+0.5)*GRID,edges:[]}));
-for(const p of grid) p.free=navigable(p.x,p.z,0.045);
-const cells=grid.filter(p=>p.free);
+let cells=[],connected=new Set(),walkable=[],navRevision=0;
+function buildNavigation(){
+ refreshObstacles();
+ for(const p of grid){p.edges.length=0;p.free=navigable(p.x,p.z,.045);}
+ cells=grid.filter(p=>p.free);
 for(const p of cells) {
   const col=p.id%NX,row=Math.floor(p.id/NX);
   for(let dz=-1;dz<=1;dz++) for(let dx=-1;dx<=1;dx++) {
@@ -953,7 +1019,9 @@ for(const p of cells) {
   for(let k=0;k<stack.length;k++) for(const id of grid[stack[k]].edges) if(!seen.has(id)){seen.add(id);stack.push(id);}
   if(stack.length>component.length) component=stack;
 }
-const connected=new Set(component), walkable=component.map(id=>grid[id]);
+ connected=new Set(component);walkable=component.map(id=>grid[id]);navRevision++;
+}
+buildNavigation();
 function nearest(x,z,avoid=null,from=null) {
   let best=null,dist=Infinity;
   for(const p of walkable) {
@@ -998,7 +1066,16 @@ function planPath(start,goal,avoid=null) {
   }
   return null;
 }
-const POIS=[[8.7,19.1,8.7,15.97],[12.7,17.7,8.7,15.97],[7.6,22.1,3.85,22],[7.2,26.3,6.381,29.095],[16.2,7,18.65,7.3],[15.8,21.9,12.25,21.92],[17,16.7,20.2,15.7],[9.2,11.7,6.36,11.39],[16.7,3.3,18.58,2.03],[10.4,7.7,10.75,6.63],[16,12.1,14.02,8.97],[9.5,24.5,3.85,22]].map(([x,z,lx,lz],id)=>({id,node:nearest(x,z),look:[lx,lz]})).filter(p=>p.node);
+let POIS=[];
+function updatePOIS(){
+ POIS=[...editable.values()].filter(e=>!e.removed).flatMap((e,id)=>{
+  const x=e.root.position.x,z=e.root.position.z;
+  const p=footprintAt(e),a=polyRecord(p),candidates=[[a.x0-.8,z],[a.x1+.8,z],[x,a.z0-.8],[x,a.z1+.8]];
+  const near=candidates.map(([a,b])=>nearest(a,b)).filter(Boolean).sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z));
+  return near.length?[{id,node:near[0],look:[x,z]}]:[];
+ });
+}
+updatePOIS();
 const visitors=[];
 function chooseDestination(v,avoid=null) {
   const other=visitors.find(o=>o!==v);
@@ -1255,16 +1332,26 @@ let walk = {
   dragging: false
 };
 
-let pointerStart=null, suppressClick=false;
+let pointerStart=null,suppressClick=false,panPointer=null;
 const activePointers=new Map();
 let pinchDistance=0;
+function syncOrbitFromCamera(){
+ view.anim=null;const dir=camera.position.clone().sub(view.target);orbit.center.copy(view.target);
+ orbit.radius=dir.length();orbit.theta=Math.atan2(dir.x,dir.z);orbit.phi=Math.acos(Math.max(-1,Math.min(1,dir.y/Math.max(.001,dir.length()))));
+}
+canvas.addEventListener("contextmenu",event=>event.preventDefault());
 function zoomOrbit(factor) {
   if(walk.active)return;
   view.anim=null;
   orbit.radius=Math.max(3,Math.min(65,orbit.radius*factor));
 }
 canvas.addEventListener("pointerdown",event=>{
+  if(event.pointerType==="mouse"&&event.button===2&&!walk.active){
+    event.preventDefault();syncOrbitFromCamera();panPointer={id:event.pointerId,x:event.clientX,y:event.clientY};
+    canvas.setPointerCapture?.(event.pointerId);canvas.style.cursor="grabbing";suppressClick=true;return;
+  }
   if(event.button!==0&&event.pointerType==="mouse")return;
+  if(beginEditPointer(event))return;
   activePointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
   canvas.setPointerCapture?.(event.pointerId);
   if(activePointers.size===2){
@@ -1276,12 +1363,23 @@ canvas.addEventListener("pointerdown",event=>{
   else {view.anim=null;const dir=camera.position.clone().sub(view.target);orbit.center.copy(view.target);orbit.radius=dir.length();orbit.theta=Math.atan2(dir.x,dir.z);orbit.phi=Math.acos(Math.max(-1,Math.min(1,dir.y/Math.max(.001,dir.length()))));orbit.dragging=true;orbit.lastX=event.clientX;orbit.lastY=event.clientY;}
 });
 function endPointer(event){
+  if(panPointer?.id===event.pointerId){panPointer=null;canvas.style.cursor=selectedEdit?"grab":"";return;}
+  if(endEditPointer(event))return;
   activePointers.delete(event.pointerId);orbit.dragging=false;walk.dragging=false;pinchDistance=0;
 }
 canvas.addEventListener("pointerup",endPointer);
 canvas.addEventListener("pointercancel",endPointer);
 canvas.addEventListener("lostpointercapture",endPointer);
 canvas.addEventListener("pointermove",event=>{
+  if(panPointer?.id===event.pointerId){
+   const dx=event.clientX-panPointer.x,dy=event.clientY-panPointer.y;
+   panPointer.x=event.clientX;panPointer.y=event.clientY;
+   const scale=2*orbit.radius*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))/Math.max(1,canvas.clientHeight);
+   const right=new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion),up=new THREE.Vector3(0,1,0).applyQuaternion(camera.quaternion);
+   orbit.center.addScaledVector(right,-dx*scale).addScaledVector(up,dy*scale);
+   updateOrbit();view.target.copy(orbit.center);view.position.copy(orbit.position);applyCamera();return;
+  }
+  if(moveEditPointer(event))return;
   if(!activePointers.has(event.pointerId))return;
   activePointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
   if(activePointers.size===2){
@@ -1311,6 +1409,7 @@ const pads = Array.from(document.querySelectorAll(".walk-pad [data-move]"));
 
 function clearWalkKeys(){walk.keys.clear();walk.dragging=false;}
 function setWalk(active,returnToOverview=true) {
+  if(active)clearEditSelection();
   walk.active=active;clearWalkKeys();view.anim=null;
   if(shell)shell.dataset.walking=String(active);
   if(walkButton){walkButton.setAttribute("aria-pressed",String(active));walkButton.classList.toggle("is-active",active);}
@@ -1406,17 +1505,211 @@ function highlight(id) {
   });
 }
 canvas.addEventListener("click", function (event) {
-  if(suppressClick||walk.active)return;
+  if(suppressClick||walk.active||selectedEdit)return;
   const rect = canvas.getBoundingClientRect();
   pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
   pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
   raycaster.setFromCamera(pointer, camera);
-  const hits = raycaster.intersectObjects(clickables, false);
+  const hits = raycaster.intersectObjects(clickables, false).filter(h=>isActuallyVisible(h.object));
   if (hits.length) {
     document.dispatchEvent(new CustomEvent("exhibit:select", { detail: { id: hits[0].object.userData.exhibitId } }));
   }
 });
 
+// Layout editor: non-destructive, floor-plane placement and restore.
+const editSelect=document.getElementById("layoutObject");
+const editPanel=document.getElementById("layoutPanel");
+const editToolbar=document.getElementById("editToolbar");
+const editTitle=document.getElementById("editObjectTitle");
+const editStatus=document.getElementById("layoutStatus");
+const editHint=document.getElementById("editHint");
+const deletedList=document.getElementById("deletedExhibits");
+const deletedCount=document.getElementById("deletedCount");
+const editMove=document.getElementById("editMove");
+const editDelete=document.getElementById("editDelete");
+const editCancel=document.getElementById("editCancel");
+let selectedEdit=null,editDrag=null,placeMode=false,editBox=null;
+function isActuallyVisible(o){for(let p=o;p;p=p.parent)if(!p.visible)return false;return true;}
+function editMessage(msg,error=false){editStatus.textContent=msg;editStatus.dataset.error=String(error);editHint.textContent=msg;}
+function rayAt(e){
+ const rect=canvas.getBoundingClientRect();camera.updateMatrixWorld(true);
+ pointer.set((e.clientX-rect.left)/rect.width*2-1,-((e.clientY-rect.top)/rect.height)*2+1);
+ raycaster.setFromCamera(pointer,camera);return raycaster.ray;
+}
+function editRootOf(o){for(let p=o;p;p=p.parent)if(p.userData?.editId)return editable.get(p.userData.editId);return null;}
+function pickEditable(e){
+ rayAt(e);const meshes=[];
+ scene.traverse(o=>{if(o.isMesh&&isActuallyVisible(o)&&!o.userData.nonPhysical&&o!==editBox&&o.material!==contactMaterial&&o.material!==aoMaterial)meshes.push(o);});
+ const hits=raycaster.intersectObjects(meshes,false);
+ for(const h of hits){
+  const entry=editRootOf(h.object);
+  if(entry&&!entry.removed)return {entry,point:h.point.clone()};
+  // Opaque architecture and other meshes occlude a hidden exhibit.
+  if(h.object!==floor&&h.object.material?.transparent!==true)return null;
+  if(h.object===floor)return null;
+ }
+ return null;
+}
+function rayPlane(e,y){return rayAt(e).intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-y),new THREE.Vector3());}
+function refreshEditBox(valid=true){
+ if(editBox){scene.remove(editBox);editBox.geometry.dispose();editBox.material.dispose();editBox=null;}
+ if(!selectedEdit||selectedEdit.removed)return;
+ const e=selectedEdit,poly=footprintAt(e);
+ const points=poly.map(([x,z])=>new THREE.Vector3(x,.045,z));
+ editBox=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(points),new THREE.LineBasicMaterial({color:valid?0xffbc62:0xff5463,depthTest:false,transparent:true,opacity:.95}));
+ editBox.renderOrder=999;editBox.userData.nonPhysical=true;scene.add(editBox);
+}
+function refreshEditPanel(){
+ const selected=selectedEdit?.id||"";
+ editSelect.replaceChildren(new Option("Выбрать экспонат…",""));
+ for(const e of editable.values())if(!e.removed)editSelect.add(new Option(e.name,e.id));
+ editSelect.value=selected;
+ deletedList.replaceChildren();
+ const removed=[...editable.values()].filter(e=>e.removed);
+ deletedCount.textContent=String(removed.length);
+ if(!removed.length){const p=document.createElement("p");p.className="layout-empty";p.textContent="Нет удалённых экспонатов.";deletedList.append(p);}
+ for(const e of removed){const btn=document.createElement("button");btn.type="button";btn.dataset.restore=e.id;btn.textContent="↶ Вернуть · "+e.name;btn.addEventListener("click",()=>restoreEdit(e));deletedList.append(btn);}
+ editToolbar.hidden=!selectedEdit;editTitle.textContent=selectedEdit?.name||"";
+ editMove.setAttribute("aria-pressed",String(placeMode));
+ shell.dataset.editing=String(!!selectedEdit);
+}
+function selectEdit(e){
+ if(!e||e.removed)return;
+ if(walk.active)setWalk(false,false);
+ selectedEdit=e;placeMode=false;editDrag=null;canvas.style.cursor="grab";
+ refreshEditBox();refreshEditPanel();highlight(e.card);
+ editMessage(e.wall?"Экран: перетащите вдоль стены или нажмите «Переместить».":"Перетащите экспонат левой кнопкой или нажмите «Переместить» и укажите место.");
+}
+function clearEditSelection(){
+ if(editDrag){editDrag.entry.root.position.copy(editDrag.start);editDrag=null;}
+ selectedEdit=null;placeMode=false;canvas.style.cursor="";refreshEditBox();refreshEditPanel();
+}
+function orient(a,b,c){return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);}
+function intersects(a,b,c,d){
+ const eps=1e-7;
+ if(Math.max(a[0],b[0])+eps<Math.min(c[0],d[0])||Math.max(c[0],d[0])+eps<Math.min(a[0],b[0])||Math.max(a[1],b[1])+eps<Math.min(c[1],d[1])||Math.max(c[1],d[1])+eps<Math.min(a[1],b[1]))return false;
+ return orient(a,b,c)*orient(a,b,d)<=eps&&orient(c,d,a)*orient(c,d,b)<=eps;
+}
+function polygonsOverlap(a,b){
+ if(a.some(p=>inPoly(...p,b))||b.some(p=>inPoly(...p,a)))return true;
+ const edges=edgesOf(b);return edgesOf(a).some(e=>edges.some(f=>intersects(e.a,e.b,f.a,f.b)));
+}
+function validPlacement(e,x,z,ignoreVisitors=false){
+ if(!Number.isFinite(x)||!Number.isFinite(z))return "Не удалось определить точку.";
+ const poly=footprintAt(e,x,z);
+ if(e.wall){
+  if(Math.abs(x-e.origin.x)>.001||z<14.98||z>25.57)return "Экран перемещается только вдоль своей стены.";
+ }else{
+  if(poly.some(([x,z])=>!pointInHall(x,z)))return "Экспонат выходит за контур павильона.";
+  if(edgesOf(poly).some(a=>hallEdges.some(b=>intersects(a.a,a.b,b.a,b.b))))return "Экспонат пересекает границу зала.";
+  if(SOURCE_WALLS.some(p=>polygonsOverlap(poly,p)))return "Экспонат пересекает стену.";
+ }
+ for(const other of editable.values())if(other!==e&&!other.removed&&polygonsOverlap(poly,footprintAt(other)))return "Место занято: "+other.name+".";
+ if(!ignoreVisitors){
+  const edges=edgesOf(poly);
+  if(visitors.some(v=>inPoly(v.x,v.z,poly)||nearEdges(v.x,v.z,.40,edges)))return "На этом месте посетитель. Выберите другое место.";
+ }
+ return "";
+}
+function recalcAfterEdit(){
+ buildNavigation();updatePOIS();
+ for(const v of visitors){
+  v.path=[];v.goal=null;v.poi=null;v.state="idle";v.wait=.15;v.velocity=0;v.stuck=0;v.recent=[];
+  if(!navigable(v.x,v.z)){const near=nearest(v.x,v.z,visitors.find(o=>o!==v));if(near){v.x=near.x;v.z=near.z;v.holder.position.set(v.x,0,v.z);}}
+ }
+ if(walk.active&&!navigable(walk.pos.x,walk.pos.z)){const near=nearest(walk.pos.x,walk.pos.z);if(near)walk.pos.set(near.x,1.65,near.z);}
+ lastMirror=-1000;refreshEditBox();refreshEditPanel();return persistLayout();
+}
+function commitPosition(e,x,z){
+ if(e.wall){x=e.origin.x;z=Math.max(14.98,Math.min(25.57,z));}
+ const issue=validPlacement(e,x,z);
+ if(issue){editMessage(issue,true);return false;}
+ const old=e.root.position.clone();
+ e.root.position.x=x;e.root.position.z=z;scene.updateMatrixWorld(true);
+ // Reject any layout that removes the usable hall or splits the occupied north/south areas.
+ buildNavigation();
+ if(walkable.length<500||!walkable.some(p=>p.z<13)||!walkable.some(p=>p.z>18)){
+  e.root.position.copy(old);buildNavigation();updatePOIS();editMessage("Перестановка перекрывает основной проход.",true);return false;
+ }
+ const saved=recalcAfterEdit();
+ editMessage(saved?"Перестановка сохранена. Маршруты пересчитаны.":"Перестановка выполнена, но браузер не сохранил её.");
+ return true;
+}
+function removeEdit(e){
+ if(!e||e.removed)return;
+ e.removed=true;e.root.visible=false;clearEditSelection();
+ const saved=recalcAfterEdit();editMessage(saved?"Удалено: "+e.name+". Вернуть можно в панели.":"Удалено в текущем сеансе.");
+}
+function restoreEdit(e){
+ if(!e.removed)return;
+ let x=e.root.position.x,z=e.root.position.z;
+ let issue=validPlacement(e,x,z);
+ // Original layout contained a few close/overlapping decorative shapes. A saved original may be restored
+ // if all other intersecting exhibits remain in their original positions.
+ const baseline=Math.abs(x-e.origin.x)<1e-6&&Math.abs(z-e.origin.z)<1e-6;
+ if(issue&&baseline){
+  const original=footprintAt(e),movedConflict=[...editable.values()].some(o=>o!==e&&!o.removed&&(o.root.position.distanceTo(o.origin)>.001)&&polygonsOverlap(original,footprintAt(o)));
+  const personConflict=visitors.some(v=>inPoly(v.x,v.z,original)||nearEdges(v.x,v.z,.4,edgesOf(original)));
+  if(!movedConflict&&!personConflict)issue="";
+ }
+ if(issue){editMessage("Нельзя вернуть на прежнее место: "+issue+" Освободите место.",true);return;}
+ e.removed=false;e.root.visible=true;const saved=recalcAfterEdit();selectEdit(e);editMessage(saved?"Возвращён: "+e.name+".":"Возвращён в текущем сеансе.");
+}
+function beginEditPointer(ev){
+ if(walk.active||!selectedEdit||ev.button!==0)return false;
+ const e=selectedEdit;
+ if(placeMode){
+  const q=rayPlane(ev,0);suppressClick=true;
+  if(q&&commitPosition(e,q.x,q.z)){placeMode=false;refreshEditPanel();}
+  else if(!q)editMessage("Не видно пола. Выберите вид сверху.",true);
+  return true;
+ }
+ const hit=pickEditable(ev);
+ if(hit?.entry!==e)return false;
+ const y=e.wall?1.7:Math.max(.12,Math.min(hit.point.y,2.7));
+ const q=rayPlane(ev,y);if(!q){editMessage("Выберите вид сверху для точной перестановки.",true);return true;}
+ editDrag={entry:e,id:ev.pointerId,start:e.root.position.clone(),anchor:q.clone(),y,screenX:ev.clientX,screenY:ev.clientY,moved:false,valid:true};
+ canvas.setPointerCapture?.(ev.pointerId);suppressClick=true;canvas.style.cursor="grabbing";return true;
+}
+function moveEditPointer(ev){
+ if(!editDrag||editDrag.id!==ev.pointerId)return false;
+ const d=editDrag;
+ if(!d.moved&&Math.hypot(ev.clientX-d.screenX,ev.clientY-d.screenY)<4)return true;
+ const q=rayPlane(ev,d.y);if(!q)return true;
+ d.moved=true;
+ let x=d.start.x+q.x-d.anchor.x,z=d.start.z+q.z-d.anchor.z;
+ if(d.entry.wall){x=d.entry.origin.x;z=Math.max(14.98,Math.min(25.57,z));}
+ d.issue=validPlacement(d.entry,x,z);d.valid=!d.issue;
+ d.entry.root.position.x=x;d.entry.root.position.z=z;refreshEditBox(d.valid);editMessage(d.valid?"Отпустите кнопку, чтобы сохранить новое место.":d.issue,!d.valid);return true;
+}
+function endEditPointer(ev){
+ if(!editDrag||editDrag.id!==ev.pointerId)return false;
+ const d=editDrag;editDrag=null;canvas.style.cursor="grab";
+ const target=d.entry.root.position.clone();d.entry.root.position.copy(d.start);
+ if(ev.type==="pointerup"&&d.moved&&d.valid)commitPosition(d.entry,target.x,target.z);
+ else {refreshEditBox();if(d.moved)editMessage(d.issue||"Перемещение отменено.",!!d.issue);}
+ return true;
+}
+canvas.addEventListener("dblclick",ev=>{
+ if(walk.active||ev.button!==0)return;ev.preventDefault();ev.stopPropagation();
+ const h=pickEditable(ev);if(h)selectEdit(h.entry);else clearEditSelection();
+});
+editSelect.addEventListener("change",()=>{const e=editable.get(editSelect.value);if(e)selectEdit(e);else clearEditSelection();});
+editMove.addEventListener("click",()=>{if(!selectedEdit)return;placeMode=!placeMode;refreshEditPanel();editMessage(placeMode?"Щёлкните по новому месту на полу. Esc — отмена.":"Перетащите экспонат левой кнопкой.");});
+editDelete.addEventListener("click",()=>removeEdit(selectedEdit));
+editCancel.addEventListener("click",()=>{clearEditSelection();editMessage("Выбор снят.");});
+document.getElementById("resetLayout").addEventListener("click",()=>{
+ if(!confirm("Вернуть все экспонаты в исходное положение?"))return;
+ clearEditSelection();for(const e of editable.values()){e.root.position.copy(e.origin);e.removed=false;e.root.visible=true;}
+ recalcAfterEdit();editMessage("Исходная расстановка восстановлена.");
+});
+document.getElementById("layoutTopView").addEventListener("click",()=>moveCamera("plan"));
+window.addEventListener("keydown",ev=>{
+ if(!selectedEdit||ev.target?.matches?.("input,textarea,select,[contenteditable=true]"))return;
+ if(ev.key==="Escape"){ev.preventDefault();clearEditSelection();editMessage("Выбор снят.");}
+ else if(ev.key==="Delete"){ev.preventDefault();removeEdit(selectedEdit);}
+});
+refreshEditPanel();
 document.addEventListener("exhibit:focus", function (event) {
   if (event.detail && event.detail.id) highlight(event.detail.id);
 });
@@ -1489,7 +1782,7 @@ function animate(now) {
     camera.lookAt(orbit.center);
   }
 
-  if(!motionPaused) {
+  if(!motionPaused&&!editDrag) {
   visitors.forEach(v => updateVisitor(v, dt));
 
   if (now - lastScreen > 2200) {
