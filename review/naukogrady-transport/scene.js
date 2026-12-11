@@ -892,9 +892,12 @@ for(const [root,x,z,w,d] of [[transport,TX,TZ,TW+1,TD+1],[naukograds,3.85,22,5.6
  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),aoMaterial);m.rotation.x=-Math.PI/2;m.position.set(x-root.position.x,.023-root.position.y,z-root.position.z);m.userData.nonPhysical=true;root.add(m);
 }
 
+const modeParams=new URLSearchParams(location.search);
+const archiveRequested=modeParams.get("archive")==="1"||modeParams.get("cfo")==="0"||modeParams.get("proposals")==="1";
+const extendedRequested=!archiveRequested&&modeParams.get("extended")!=="0";
 const PARK_PEOPLE = [
-  { file: "aisha", speed: 0.92, start: 0 },
-  { file: "daniel", speed: 0.84, start: 8 }
+ {file:"aisha",speed:.94,start:0},{file:"daniel",speed:.86,start:1},
+ ...(extendedRequested?[{file:"emma",speed:.91,start:2},{file:"kenji",speed:.82,start:3},{file:"mia",speed:.88,start:4},{file:"carlos",speed:.96,start:5}]:[])
 ];
 const AVATAR_ROOT = "./assets/models/park/";
 
@@ -903,16 +906,20 @@ const AVATAR_RADIUS = 0.34;
 const GRID=.29;
 const NX=Math.ceil(HALL_W/GRID),NZ=Math.ceil(HALL_D/GRID);
 const obstacles=[];
-const cfoMode=new URLSearchParams(location.search).get("cfo")==="1";
+const cfoMode=!archiveRequested;
 const proposalMode=!cfoMode&&new URLSearchParams(location.search).get("proposals")==="1";
+const extendedMode=cfoMode&&extendedRequested;
 const cfo=cfoMode?(await import("./cfo-concepts.js?v=20261210-7")).buildCfoConcepts(THREE,scene):null;
+if(extendedMode)(await import("./cfo-experience.js?v=20261211-9")).extendCfo(THREE,scene,cfo);
+document.body.dataset.cfoExtended=String(extendedMode);
 document.body.dataset.cfo=String(cfoMode);
+if(cfoMode)document.querySelector(".geometry-audit[aria-label=\"Геометрическая привязка\"] > p").textContent="Габариты получены из векторной схемы 19.12.2024 с оценочной привязкой к DXF сборочного DWG. Медианное расхождение привязки около 0,68 м. Высота 4,2 м предварительная. Новые интерактивы и отделка — авторские концепты, а не утверждённые конструктивные решения. Аксонометрия показывает условный разрез стен.";
 if(cfoMode){
  document.title="ЦФО · новые интерактивы — ФАЗА";
  document.getElementById("page-title").innerHTML="ЦФО<span>.</span><br>Технологии<br>для человека<span>.</span>";
- document.querySelector(".hero-lead").textContent="Новый вариант наполнения. Пять тематических зон, коллективное участие, физические действия и кинетические шоу. На этой стадии показаны два рабочих виртуальных прототипа.";
+ document.querySelector(".hero-lead").textContent="Новый вариант наполнения. Пять тематических зон, коллективное участие, физические действия и кинетические шоу. На этой стадии показаны "+(extendedMode?"пять":"два")+" рабочих виртуальных прототипов.";
  document.getElementById("interactive-title").textContent="Новые интерактивы · 3D-лаборатория";
- document.querySelector(".interactive-heading > p").textContent="Роборуки с экранными кубами и город с блокируемыми коммуникациями. Геометрия зала сохранена; прежняя экспозиция скрыта в отдельном режиме, чтобы сравнивать новые варианты.";
+ document.querySelector(".interactive-heading > p").textContent=extendedMode?"Пять прототипов: цифровые услуги, городские сети, CityScope, кинетическая поверхность и роботизированное шоу. Шесть виртуальных посетителей переходят между стендами. Все сценарии — учебные и концептуальные.":"Роборуки с экранными кубами и город с блокируемыми коммуникациями. Геометрия зала сохранена; прежняя экспозиция скрыта в отдельном режиме, чтобы сравнивать новые варианты.";
 }
 const PROPOSALS=[{"id":"barge","title":"Бурлацкая лямка","description":"Канат с ограниченным ходом и датчиком усилия; тяга перемещает баржу в экранном сюжете.","foot":[2.254,2.117],"x":15.162,"z":17.7,"yaw":4.71238898038469,"working":[2.8,4.0],"workCenter":[14.4,17.7],"approach":[13.483,17.7],"sourceZone":"6 · Ярославская область","sourcePosition":[-8.2,-1.8],"sourceYaw":28.0,"sourceStatus":"зафиксированная привязка; применен ранее пропущенный поворот 28°"},{"id":"glass","title":"Дыхание стекла","description":"Ручной мех, сопло и датчик давления; выдувание, огранка и преломление света.","foot":[0.934,1.514],"x":1.937,"z":18.9,"yaw":1.5707963267948966,"working":[1.6,3.0],"workCenter":[2.5,18.900000000000002],"approach":[3.314,18.9],"sourceZone":"12 · Мастерская","sourcePosition":[10.49,-11.9],"sourceYaw":180.0,"sourceStatus":"размещается; тыльный сервис остается вне потока"},{"id":"regional","title":"Окна на Волгу","description":"Три арочных окна, датчик жеста и сценарий раскрытия пейзажей Волги.","foot":[5.803,0.626],"x":17.693,"z":17.6,"yaw":1.5707963267948966,"working":[6.2,2.4],"workCenter":[18.400000000000002,17.6],"approach":[18.626,17.6],"sourceZone":"5 · Тверская область","sourcePosition":[-18.6,11.5],"sourceYaw":180.0,"sourceStatus":"выведено из плоскости северной перегородки и развернуто экранной стороной к посетителю"},{"id":"bells","title":"Голоса колоколов","description":"Три полноразмерных корпуса с независимыми голосами и местами участников.","foot":[6.383,1.631],"x":13.9,"z":9.196,"yaw":0.0,"working":[7.1,3.8],"workCenter":[13.9,10.100000000000001],"approach":[13.9,10.631],"sourceZone":"7 · Московская область","sourcePosition":[-20.2,-12.4],"sourceYaw":180.0,"sourceStatus":"новая оболочка заменяет дублирующую звонницу; три голоса сохраняются"},{"id":"craft","title":"Городецкая роза","description":"Деревянное блюдо, кисть и камера над рабочей поверхностью.","foot":[1.801,0.998],"x":6.1,"z":26.221,"yaw":3.141592653589793,"working":[2.4,2.8],"workCenter":[6.1000000000000005,25.5],"approach":[6.1,25.102],"sourceZone":"12 · Мастерская","sourcePosition":[13.89,-11.9],"sourceYaw":180.0,"sourceStatus":"размещается в отдельной ячейке"},{"id":"passport","title":"Билет путешественника","description":"Стол, штамп и считывающая камера; выбор остановок путешествия.","foot":[1.844,0.939],"x":16.399,"z":24.8,"yaw":1.5707963267948966,"working":[2.5,2.9],"workCenter":[17.2,24.8],"approach":[17.489,24.8],"sourceZone":"13 · Выбор путешествия","sourcePosition":[18.35,0.2],"sourceYaw":0.0,"sourceStatus":"рабочая проектная привязка; требует финального утверждения"},{"id":"loom","title":"Узор в четыре руки","description":"Ткацкая рама, две рукоятки, челнок и поочерёдные проходы.","foot":[2.621,1.687],"x":8.623,"z":23.4,"yaw":1.5707963267948966,"working":[5.1,2.4],"workCenter":[8.8,23.400000000000002],"approach":[10.087,23.4],"sourceZone":"12 · Текстильная мастерская","sourcePosition":[17.29,-11.9],"sourceYaw":90.0,"sourceStatus":"зафиксирована поперечная постановка"},{"id":"soundmap","title":"Волга на слух","description":"Рельефная карта Волги, три клавиши выбора участка и звуковое сопровождение.","foot":[1.916,1.149],"x":15.5,"z":20.655,"yaw":0.0,"working":[2.6,3.0],"workCenter":[15.5,21.400000000000002],"approach":[15.5,21.849],"sourceZone":"3 · Карта Золотого кольца","sourcePosition":[25.8,10.5],"sourceYaw":0.0,"sourceStatus":"показан как вариант замены конфликтующего наполнения, не как дополнительный объект"},{"id":"shadow","title":"Оживи Нижегородскую ярмарку","description":"Оптическая скамья, каретка и фигура зазывалы; запуск панорамы ярмарки.","foot":[1.607,1.084],"x":16.0,"z":7.228,"yaw":3.141592653589793,"working":[2.4,2.7],"workCenter":[16.0,6.6000000000000005],"approach":[16.0,6.066],"sourceZone":"11 · Праздник","sourcePosition":[5.8,-6.2],"sourceYaw":18.0,"sourceStatus":"прибор размещается; панорама требует подтверждения стены"}];
 const proposalAssemblies=[];
@@ -950,7 +957,7 @@ if(proposalMode){
  }));
  results.forEach((r,i)=>{if(r.status==="fulfilled")proposalAssemblies.push(r.value);else{proposalFailures.push(PROPOSALS[i].title);console.warn("Proposal asset failed",PROPOSALS[i].id,r.reason);}});
 }
-const EDIT_KEY=cfoMode?"faza.cfo.layout.concepts.v1":proposalMode?"faza.cfo.layout.proposals.v1":"faza.cfo.layout.v1";
+const EDIT_KEY=extendedMode?"faza.cfo.layout.extended.v1":cfoMode?"faza.cfo.layout.concepts.v1":proposalMode?"faza.cfo.layout.proposals.v1":"faza.cfo.layout.v1";
 const editable=new Map();
 function makeRoot(id,name,root,card,foot=null,wall=false){
  const entry={id,name,root,card,foot,wall,origin:root.position.clone(),removed:false,modeHidden:cfoMode?!id.startsWith("cfo-"):proposalMode&&id.startsWith("bell-")&&proposalAssemblies.some(a=>a.p.id==="bells")};
@@ -1048,7 +1055,7 @@ function clearSegment(a,b,avoid=null,extra=0) {
   for(let i=0;i<=n;i++) {
     const x=a.x+(b.x-a.x)*i/n,z=a.z+(b.z-a.z)*i/n;
     if(!navigable(x,z,extra)) return false;
-    if(avoid && Math.hypot(x-avoid.x,z-avoid.z)<0.78) return false;
+    if(avoid&&(Array.isArray(avoid)?avoid:[avoid]).some(o=>Math.hypot(x-o.x,z-o.z)<.7599))return false;
   }
   return true;
 }
@@ -1083,7 +1090,7 @@ function nearest(x,z,avoid=null,from=null) {
   let best=null,dist=Infinity;
   for(const p of walkable) {
     const d=(p.x-x)**2+(p.z-z)**2;
-    if(d>=dist || (avoid&&Math.hypot(p.x-avoid.x,p.z-avoid.z)<0.78))continue;
+    if(d>=dist || (avoid&&(Array.isArray(avoid)?avoid:[avoid]).some(o=>Math.hypot(p.x-o.x,p.z-o.z)<.82)))continue;
     if(from&&!clearSegment(from,p,avoid))continue;
     best=p;dist=d;
   }
@@ -1125,92 +1132,111 @@ function planPath(start,goal,avoid=null) {
 }
 let POIS=[];
 function updatePOIS(){
- POIS=[...editable.values()].filter(e=>!e.removed&&!e.modeHidden).flatMap((e,id)=>{
-  const x=e.root.position.x,z=e.root.position.z;
-  const p=footprintAt(e),a=polyRecord(p),candidates=[[a.x0-.8,z],[a.x1+.8,z],[x,a.z0-.8],[x,a.z1+.8]];
-  const near=candidates.map(([a,b])=>nearest(a,b)).filter(Boolean).sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z));
-  return near.length?[{id,node:near[0],look:[x,z]}]:[];
+ POIS=[...editable.values()].filter(e=>!e.removed&&!e.modeHidden).flatMap(e=>{
+  const x=e.root.position.x,z=e.root.position.z,a=polyRecord(footprintAt(e)),ww=a.x1-a.x0,dd=a.z1-a.z0;
+  let candidates=[[a.x0-.82,z],[a.x1+.82,z],[x,a.z0-.82],[x,a.z1+.82]];
+  if(extendedMode){
+   candidates=[];
+   for(const t of [-.30,0,.30]){candidates.push([x+t*ww,a.z0-.84],[x+t*ww,a.z1+.84]);}
+   for(const t of [-.24,.24])candidates.push([a.x0-.84,z+t*dd],[a.x1+.84,z+t*dd]);
+  }
+  const found=[];for(const [ax,az] of candidates){const n=nearest(ax,az);if(!n||Math.hypot(n.x-ax,n.z-az)>.64||found.some(p=>Math.hypot(p.x-n.x,p.z-n.z)<.82))continue;found.push(n);}
+  return found.map((node,i)=>({id:e.id+":"+i,station:e.id,node,look:[x,z]}));
  });
 }
 updatePOIS();
 const visitors=[];
+function peers(v){return visitors.filter(o=>o!==v);}
+function peerClear(v,q,limit=.76){
+ return peers(v).every(o=>{
+  const dx=q.x-v.x,dz=q.z-v.z,den=dx*dx+dz*dz;
+  const t=den?Math.max(0,Math.min(1,((o.x-v.x)*dx+(o.z-v.z)*dz)/den)):0;
+  return Math.hypot(v.x+t*dx-o.x,v.z+t*dz-o.z)>=limit-1e-8;
+ });
+}
 function chooseDestination(v,avoid=null) {
-  const other=visitors.find(o=>o!==v);
-  const fresh=POIS.filter(p=>!v.recent.includes(p.id)&&Math.hypot(p.node.x-v.x,p.node.z-v.z)>2.0&&(!other||Math.hypot(p.node.x-other.x,p.node.z-other.z)>1.3)&&(!other?.goal||other.goal.id!==p.node.id));
-  const options=fresh.map(p=>({node:p.node,poi:p}));
-  // Alternate exhibits with open-floor wandering; no shared cyclic itinerary.
-  if(Math.random()<0.45||!options.length) {
-    for(let i=0;i<18;i++) {const p=walkable[Math.floor(Math.random()*walkable.length)];if(p&&Math.hypot(p.x-v.x,p.z-v.z)>2.4&&(!other||Math.hypot(p.x-other.x,p.z-other.z)>1.5))options.unshift({node:p,poi:null});}
-  }
-  for(let i=options.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[options[i],options[j]]=[options[j],options[i]];}
-  for(const option of options) {
-    const route=planPath(v,option.node,avoid);
-    if(!route||!route.length)continue;
-    v.path=route;v.goal=option.node;v.poi=option.poi;v.state="walk";v.wait=0;v.stuck=0;
-    if(option.poi){v.recent.push(option.poi.id);if(v.recent.length>5)v.recent.shift();}
-    v.trips++;return true;
-  }
-  v.path=[];v.state="idle";v.wait=0.8+Math.random();return false;
+ const others=peers(v);
+ const freeGoal=n=>others.every(o=>Math.hypot(n.x-o.x,n.z-o.z)>.94&&(!o.goal||Math.hypot(n.x-o.goal.x,n.z-o.goal.z)>.93));
+ const eligible=POIS.filter(p=>Math.hypot(p.node.x-v.x,p.node.z-v.z)>1.6&&freeGoal(p.node)&&p.station!==v.lastStation);
+ let options=eligible.filter(p=>!v.recent.includes(p.station));
+ if(!options.length)options=eligible;
+ options=options.map(p=>({node:p.node,poi:p,score:Math.hypot(p.node.x-v.x,p.node.z-v.z)+Math.random()*5+others.filter(o=>o.poi?.station===p.station).length*2}));
+ options.sort((a,b)=>a.score-b.score);
+ // Reserve independent approach slots. Only wander if every stand is unavailable.
+ if(!options.length||(!extendedMode&&Math.random()<.30)){
+  for(let i=0;i<24;i++){const p=walkable[Math.floor(Math.random()*walkable.length)];if(p&&Math.hypot(p.x-v.x,p.z-v.z)>2.0&&freeGoal(p))options.push({node:p,poi:null});}
+ }
+ for(const option of options.slice(0,18)){
+  const route=planPath(v,option.node,avoid);
+  if(!route||!route.length)continue;
+  v.path=route;v.goal=option.node;v.poi=option.poi;v.state="walk";v.wait=0;v.stuck=0;v.didInteract=false;v.trips++;
+  return true;
+ }
+ v.path=[];v.goal=null;v.poi=null;v.state="idle";v.wait=.65+Math.random()*.7;return false;
 }
 function initVisitor(holder, person, mixer, walk, idle, play) {
-  const start=nearest(person.start===0?15.7:9.6,person.start===0?11.8:25.7);
-  const v={holder,mixer,walk,idle,play,x:start.x,z:start.z,yaw:person.start===0?0:Math.PI,speed:person.speed,velocity:0,path:[],goal:null,poi:null,recent:[],state:"idle",wait:0.2+Math.random(),stuck:0,trips:0,walkWeight:0};
-  holder.position.set(v.x,0,v.z);holder.rotation.y=v.yaw;
-  scene.add(holder);visitors.push(v);return v;
+ const seeds=[[16.1,11.9],[9.4,25.4],[13.2,17.1],[17.5,23.5],[5.3,25.7],[10.4,9.8]];
+ const a=seeds[person.start%seeds.length],start=nearest(a[0],a[1],visitors);
+ if(!start)throw Error("No valid visitor spawn");
+ const v={holder,mixer,walk,idle,play,x:start.x,z:start.z,yaw:person.start%2?Math.PI:0,speed:person.speed,velocity:0,path:[],goal:null,poi:null,recent:[],lastStation:null,state:"idle",wait:.35+person.start*.31,stuck:0,trips:0,walkWeight:0,gestureWeight:0,gesture:null,didInteract:false,arrivals:0,history:[],index:person.start};
+ holder.position.set(v.x,0,v.z);holder.rotation.y=v.yaw;
+ scene.add(holder);visitors.push(v);return v;
 }
 function updateVisitor(v,dt,animateRig=true) {
-  let moved=0;
-  if(v.state==="idle") {
-    v.velocity=0;v.wait-=dt;
-    if(v.poi&&v.wait>0)turnVisitor(v,v.poi.look[0],v.poi.look[1],dt);
-    if(v.wait<=0)chooseDestination(v);
-  } else {
-    while(v.path.length&&Math.hypot(v.path[0].x-v.x,v.path[0].z-v.z)<0.025)v.path.shift();
-    const p=v.path[0];
-    if(!p) {v.state="idle";v.wait=v.poi?2.5+Math.random()*4:0.3+Math.random()*1.1;v.velocity=0;}
-    else {
-      const dx=p.x-v.x,dz=p.z-v.z,d=Math.hypot(dx,dz);
-      const angle=turnVisitor(v,p.x,p.z,dt);
-      // Slow at sharp bends and at the final destination; continuous speed otherwise.
-      const turnScale=Math.max(0.10,Math.cos(Math.min(Math.PI/2,Math.abs(angle))));
-      let target=v.speed*turnScale;
-      if(v.path.length===1)target=Math.min(target,Math.sqrt(2*1.1*d));
-      else if(d<0.45) {
-        const q=v.path[1],next=Math.atan2(q.x-p.x,q.z-p.z);
-        const bend=Math.abs(Math.atan2(Math.sin(next-v.yaw),Math.cos(next-v.yaw)));
-        target=Math.min(target,v.speed*(1-Math.min(1,bend/Math.PI)*0.65));
-      }
-      v.velocity+=Math.max(-1.6*dt,Math.min(1.0*dt,target-v.velocity));
-      const step=Math.min(d,v.velocity*dt);
-      const candidate={x:v.x+dx/d*step,z:v.z+dz/d*step};
-      const other=visitors.find(o=>o!==v);
-      const safe=clearSegment(v,candidate)&&(!other||Math.hypot(candidate.x-other.x,candidate.z-other.z)>=0.76);
-      if(safe&&step>0){v.x=candidate.x;v.z=candidate.z;moved=step;v.stuck=0;}
-      else {v.velocity=0;v.stuck+=dt;}
-      if(v.stuck>0.9+(visitors.indexOf(v)*0.35)) {
-        // Yield and pick a genuinely different reachable destination.
-        // If too close to apply an avoidance disc, retreat from the other agent first.
-        if(other&&Math.hypot(v.x-other.x,v.z-other.z)<1.0) {
-          const retreat=walkable.filter(q=>Math.hypot(q.x-v.x,q.z-v.z)>0.25&&Math.hypot(q.x-v.x,q.z-v.z)<1.8&&Math.hypot(q.x-other.x,q.z-other.z)>1.1&&clearSegment(v,q)).sort((a,b)=>Math.hypot(a.x-v.x,a.z-v.z)-Math.hypot(b.x-v.x,b.z-v.z))[0];
-          if(retreat){v.path=[retreat];v.goal=retreat;v.poi=null;v.stuck=0;}else chooseDestination(v);
-        } else chooseDestination(v,other||null);
-      }
-    }
+ let moved=0;
+ if(v.state==="idle"){
+  v.velocity=0;v.wait-=dt;
+  if(v.poi&&v.wait>0){
+   const angle=turnVisitor(v,v.poi.look[0],v.poi.look[1],dt);
+   if(!v.didInteract&&Math.abs(angle)<.45){
+    v.didInteract=true;v.lastStation=v.poi.station;v.recent.push(v.lastStation);if(v.recent.length>3)v.recent.shift();
+    v.history.push(v.lastStation);v.arrivals++;v.gesture=v.play?.[v.index%2]||null;if(v.gesture){v.gesture.reset().play();}
+    if(extendedMode&&v.lastStation.startsWith("cfo-"))cfo.avatarInteract(v.lastStation,v.index);
+   }
   }
-  v.holder.position.set(v.x,0,v.z);
-  v.holder.rotation.y=v.yaw;
-  const actualSpeed=dt>0?moved/dt:0;
-  const weight=Math.min(1,actualSpeed/0.18);
-  v.walkWeight+=(weight-v.walkWeight)*(1-Math.exp(-dt*9));
-  if(animateRig&&v.mixer) {
-    if(v.walk&&v.idle&&v.walk!==v.idle){
-      v.walk.setEffectiveWeight(v.walkWeight);
-      v.idle.setEffectiveWeight(1-v.walkWeight);
-      v.walk.setEffectiveTimeScale(Math.max(0.15,Math.min(1.4,actualSpeed/0.9)));
-    }
-    v.mixer.update(dt);
+  if(v.wait<=0)chooseDestination(v);
+ }else{
+  while(v.path.length&&Math.hypot(v.path[0].x-v.x,v.path[0].z-v.z)<.027)v.path.shift();
+  const p=v.path[0];
+  if(!p){v.state="idle";v.wait=v.poi?3.4+Math.random()*4.1:.4+Math.random();v.velocity=0;v.didInteract=false;}
+  else{
+   const dx=p.x-v.x,dz=p.z-v.z,d=Math.hypot(dx,dz),angle=turnVisitor(v,p.x,p.z,dt);
+   const turnScale=Math.max(.08,Math.cos(Math.min(Math.PI/2,Math.abs(angle))));
+   let target=v.speed*turnScale;
+   if(v.path.length===1)target=Math.min(target,Math.sqrt(2*1.1*d));
+   else if(d<.45){const q=v.path[1],next=Math.atan2(q.x-p.x,q.z-p.z),bend=Math.abs(Math.atan2(Math.sin(next-v.yaw),Math.cos(next-v.yaw)));target=Math.min(target,v.speed*(1-Math.min(1,bend/Math.PI)*.65));}
+   // Slow before peers rather than oscillating at the exclusion radius.
+   const others=peers(v);const forward=others.filter(o=>((o.x-v.x)*dx+(o.z-v.z)*dz)>0).map(o=>Math.hypot(o.x-v.x,o.z-v.z));const nearestPeer=forward.length?Math.min(...forward):99;
+   if(nearestPeer<1.38)target=Math.min(target,Math.max(.10,(nearestPeer-.76)*1.5));
+   v.velocity+=Math.max(-1.6*dt,Math.min(1.0*dt,target-v.velocity));
+   const step=Math.min(d,v.velocity*dt),candidate={x:v.x+dx/d*step,z:v.z+dz/d*step};
+   const safe=step>0&&clearSegment(v,candidate)&&peerClear(v,candidate);
+   if(safe){v.x=candidate.x;v.z=candidate.z;moved=step;v.stuck=0;}
+   else{v.velocity=0;v.stuck+=dt;}
+   if(v.stuck>.85+v.index*.19){
+    // Retreat if crowded; otherwise try a different goal around the current neighbours.
+    const close=others.filter(o=>Math.hypot(o.x-v.x,o.z-v.z)<1.10);
+    if(close.length){
+     const retreat=walkable.filter(q=>{const d=Math.hypot(q.x-v.x,q.z-v.z);return d>.28&&d<2.1&&others.every(o=>Math.hypot(q.x-o.x,q.z-o.z)>.96)&&peerClear(v,q)&&clearSegment(v,q);}).sort((a,b)=>Math.hypot(a.x-v.x,a.z-v.z)-Math.hypot(b.x-v.x,b.z-v.z))[0];
+     if(retreat){v.path=[retreat];v.goal=retreat;v.poi=null;v.stuck=0;}
+     else chooseDestination(v,others);
+    }else chooseDestination(v,others.filter(o=>Math.hypot(o.x-v.x,o.z-v.z)<3.2));
+   }
   }
+ }
+ v.holder.position.set(v.x,0,v.z);v.holder.rotation.y=v.yaw;
+ const actualSpeed=dt>0?moved/dt:0,weight=Math.min(1,actualSpeed/.18);
+ v.walkWeight+=(weight-v.walkWeight)*(1-Math.exp(-dt*9));
+ const gestureTarget=v.state==="idle"&&v.didInteract&&v.wait>.55&&v.gesture?1:0;
+ v.gestureWeight+=(gestureTarget-v.gestureWeight)*(1-Math.exp(-dt*5));
+ if(animateRig&&v.mixer){
+  const gw=(1-v.walkWeight)*v.gestureWeight;
+  if(v.walk&&v.idle&&v.walk!==v.idle){v.walk.setEffectiveWeight(v.walkWeight);v.idle.setEffectiveWeight(Math.max(0,1-v.walkWeight-gw));v.walk.setEffectiveTimeScale(Math.max(.15,Math.min(1.4,actualSpeed/.9)));}
+  if(v.play)for(const a of v.play){if(a)a.setEffectiveWeight(a===v.gesture?gw:0);}
+  v.mixer.update(dt);
+ }
 }
+
 function turnVisitor(v,x,z,dt) {
   const desired=Math.atan2(x-v.x,z-v.z);
   const diff=Math.atan2(Math.sin(desired-v.yaw),Math.cos(desired-v.yaw));
@@ -1280,10 +1306,10 @@ function createParkVisitor(person, gltf) {
     });
     return mixer.clipAction(clip).play();
   };
-  const idle=makeAction("Idle"),walk=makeAction("Walk")||idle;
+  const idle=makeAction("Idle"),walk=makeAction("Walk")||idle;const gestures=[makeAction("Talk"),makeAction("Wave")];gestures.forEach(a=>a?.setEffectiveWeight(0));
   if(idle)idle.setEffectiveWeight(1);
   if(walk&&walk!==idle)walk.setEffectiveWeight(0);
-  initVisitor(holder,person,mixer,walk,idle,null);
+  initVisitor(holder,person,mixer,walk,idle,gestures);
 }
 Promise.allSettled(PARK_PEOPLE.map(person=>loader.loadAsync(AVATAR_ROOT+person.file+".crowd.glb"))).then(results=>{
   results.forEach((result,i)=>{
@@ -1307,7 +1333,7 @@ Promise.allSettled(PARK_PEOPLE.map(person=>loader.loadAsync(AVATAR_ROOT+person.f
  * ------------------------------------------------------------------ */
 
 const CAMERAS={plan:{pos:new THREE.Vector3(10.27,37,15.951),target:new THREE.Vector3(10.27,0,15.94)},axon:{pos:new THREE.Vector3(31,29,39),target:new THREE.Vector3(10.27,.5,15.94)},overview:{pos:new THREE.Vector3(10.4,3.25,25.9),target:new THREE.Vector3(8.6,.90,16)},transport:{pos:new THREE.Vector3(13.8,2.1,20.1),target:new THREE.Vector3(8.702,1,15.966)},naukograds:{pos:new THREE.Vector3(7.7,2.55,25.0),target:new THREE.Vector3(3.8,.85,21.8)},ring:{pos:new THREE.Vector3(13.2,2.1,11.8),target:new THREE.Vector3(10.75,.85,6.631)},visitor:{pos:new THREE.Vector3(9.6,1.65,25.7),target:new THREE.Vector3(8.7,1.25,15.97)}};
-function applyArchitectureMode(name){const cut=name==="plan"||name==="axon";ceiling.visible=!cut;stripLight.visible=!cut;ceilingTech.visible=!cut;exhibitGraphicGroup.visible=!cut&&!cfoMode;sourceInlays.visible=cut&&!cfoMode;wallsGroup.scale.y=name==="axon"?.38:1;planOverlay.visible=name==="plan"&&!cfoMode;for(const a of proposalAssemblies)a.line.visible=name==="plan";}
+function applyArchitectureMode(name){const cut=name==="plan"||name==="axon"||name.endsWith("Top");ceiling.visible=!cut;stripLight.visible=!cut;ceilingTech.visible=!cut;exhibitGraphicGroup.visible=!cut&&!cfoMode;sourceInlays.visible=cut&&!cfoMode;wallsGroup.scale.y=name==="axon"?.38:1;planOverlay.visible=name==="plan"&&!cfoMode;for(const a of proposalAssemblies)a.line.visible=name==="plan";}
 function presetOrbit(preset) {
   const dir = preset.pos.clone().sub(preset.target);
   return {
@@ -1328,6 +1354,18 @@ if(cfoMode){
  CAMERAS.city={pos:new THREE.Vector3(11.9,3.45,25.25),target:new THREE.Vector3(8.7,1.02,20)};
  CAMERAS.cityTop={pos:new THREE.Vector3(8.7,7.8,20.001),target:new THREE.Vector3(8.7,.80,20)};
 }
+function cfoCamera(name,id,top=false){
+ if(!extendedMode)return;
+ const e=editable.get(id);if(!e)return;const x=e.root.position.x,z=e.root.position.z;
+ const target=new THREE.Vector3(x,top?.84:1.07,z);
+ let pos=top?new THREE.Vector3(x,7.65,z+.001):new THREE.Vector3(x+(id==="cfo-transform"?4.4:id==="cfo-family"?1.8:2.9),id==="cfo-family"?3.25:2.85,z+(id==="cfo-family"?2.9:3.65));
+ if(!top){const q=nearest(pos.x,pos.z);if(q){pos.x=q.x;pos.z=q.z;}}
+ CAMERAS[name]={pos,target};
+}
+function refreshCfoCameras(){if(!extendedMode)return;CAMERAS.axon={pos:new THREE.Vector3(26.1,22.0,33.4),target:new THREE.Vector3(10.27,.55,15.94)};for(const [name,id] of [["family","cfo-family"],["scope","cfo-scope"],["transform","cfo-transform"],["city","cfo-city"]]){cfoCamera(name,id);cfoCamera(name+"Top",id,true);}
+ const e=editable.get("cfo-robots");if(e){const d=e.root.position.clone().sub(e.origin);CAMERAS.robots={pos:new THREE.Vector3(17.6,2.85,12.3).add(d),target:new THREE.Vector3(14,1.65,8.8).add(d)};}
+}
+refreshCfoCameras();
 const initialCameraName=CAMERAS[hashName]?hashName:CAMERAS[sharedState?.camera]?sharedState.camera:CAMERAS[sharedState?.zone]?sharedState.zone:(cfoMode?"axon":"overview");
 
 const view = {
@@ -1649,7 +1687,7 @@ function updateProposalDetails(e){
 function selectEdit(e){
  if(!e||e.removed||e.modeHidden)return;
  if(walk.active)setWalk(false,false);
- selectedEdit=e;placeMode=false;editDrag=null;canvas.style.cursor="grab";if(cfoMode){cityInteract=false;syncCfoUi();}
+ selectedEdit=e;placeMode=false;editDrag=null;canvas.style.cursor="grab";if(cfoMode){cityInteract=false;if(extendedMode){activeStation=null;syncExtendedUi();}syncCfoUi();}
  refreshEditBox();refreshEditPanel();highlight(e.card);updateProposalDetails(e);
  editMessage(e.wall?"Экран: перетащите вдоль стены или нажмите «Переместить».":"Перетащите экспонат левой кнопкой или нажмите «Переместить» и укажите место.");
 }
@@ -1685,10 +1723,10 @@ function validPlacement(e,x,z,ignoreVisitors=false){
  return "";
 }
 function recalcAfterEdit(){
- buildNavigation();updatePOIS();
+ buildNavigation();updatePOIS();refreshCfoCameras();
  for(const v of visitors){
   v.path=[];v.goal=null;v.poi=null;v.state="idle";v.wait=.15;v.velocity=0;v.stuck=0;v.recent=[];
-  if(!navigable(v.x,v.z)){const near=nearest(v.x,v.z,visitors.find(o=>o!==v));if(near){v.x=near.x;v.z=near.z;v.holder.position.set(v.x,0,v.z);}}
+  if(!navigable(v.x,v.z)){const near=nearest(v.x,v.z,peers(v));if(near){v.x=near.x;v.z=near.z;v.holder.position.set(v.x,0,v.z);}}
  }
  if(walk.active&&!navigable(walk.pos.x,walk.pos.z)){const near=nearest(walk.pos.x,walk.pos.z);if(near)walk.pos.set(near.x,1.65,near.z);}
  lastMirror=-1000;refreshEditBox();refreshEditPanel();return persistLayout();
@@ -1785,8 +1823,8 @@ window.addEventListener("keydown",ev=>{
 refreshEditPanel();
 const cfoPanel=document.getElementById("cfoPanel");
 const cfoToggle=document.getElementById("cfoModeButton");
-cfoToggle.textContent=cfoMode?"Вернуться к исходному залу":"Новый ЦФО · 2 прототипа";
-cfoToggle.addEventListener("click",()=>{const u=new URL(location.href);u.searchParams.delete("proposals");if(cfoMode)u.searchParams.delete("cfo");else u.searchParams.set("cfo","1");u.hash="interactive";location.href=u.href;});
+cfoToggle.textContent=cfoMode?"Архив · исходная экспозиция":"Вернуться в новый ЦФО";
+cfoToggle.addEventListener("click",()=>{const u=new URL(location.href);u.searchParams.delete("proposals");u.searchParams.delete("extended");u.searchParams.delete("archive");u.searchParams.delete("cfo");if(cfoMode)u.searchParams.set("archive","1");u.hash="interactive";location.href=u.href;});
 const cityPanel=document.getElementById("cfoCityPanel"),robotPanel=document.getElementById("cfoRobotPanel");
 cityPanel.hidden=robotPanel.hidden=!cfoMode;
 document.querySelectorAll("[data-cfo-camera]").forEach(b=>b.hidden=!cfoMode);
@@ -1830,9 +1868,79 @@ if(cfo){
  });
  syncCfoUi();
 }
+const extButton=document.getElementById("extendedModeButton");
+extButton.textContent=extendedMode?"Базовая версия · 2 прототипа":"Расширенная версия · 5 прототипов";
+extButton.addEventListener("click",()=>{const u=new URL(location.href);u.searchParams.delete("proposals");u.searchParams.delete("archive");u.searchParams.delete("cfo");u.searchParams.set("extended",extendedMode?"0":"1");u.hash="interactive";location.href=u.href;});
+const extPanel=document.getElementById("cfoExtendedPanel"),catalog=document.getElementById("cfoCatalog");
+extPanel.hidden=catalog.hidden=!extendedMode;
+document.querySelectorAll("[data-extended-camera]").forEach(b=>b.hidden=!extendedMode);
+let activeStation=null,extLast="";
+function syncExtendedUi(){
+ if(!extendedMode)return;
+ const f=cfo.family.state,s=cfo.scope.state,t=cfo.transform.state;
+ const key=[visitors.length,f.completed,f.done,s.access,s.distance,s.green,s.changes,t.active,t.changes,activeStation,cfo.getAuto(),...Object.values(cfo.interactionCounts)].join("|");
+ if(key===extLast)return;extLast=key;
+ document.getElementById("familyCount").textContent=f.completed+"/10";
+ document.getElementById("familyStatus").textContent=f.done?"Доставка получена":f.completed===10?"Ровер движется":"Все десять ролей доступны одновременно.";
+ document.getElementById("scopeAccess").textContent=s.access+"%";
+ document.getElementById("scopeDistance").textContent=s.distance.toFixed(1);
+ document.getElementById("scopeGreen").textContent=s.green+"%";
+ document.getElementById("transformCount").textContent=t.active+"/10";
+ document.getElementById("avatarCount").textContent=visitors.length+"/6";
+ document.getElementById("avatarVisits").textContent=Object.values(cfo.interactionCounts).reduce((a,b)=>a+b,0);
+ document.querySelectorAll("[data-family-role]").forEach(b=>{const yes=f.roles[Number(b.dataset.familyRole)];b.setAttribute("aria-pressed",String(yes));b.disabled=yes;});
+ document.querySelectorAll("[data-transform-role]").forEach(b=>b.setAttribute("aria-pressed",String(t.roles[Number(b.dataset.transformRole)])));
+ document.querySelectorAll("[data-station-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.stationMode===activeStation)));
+ document.getElementById("autoVisitors").setAttribute("aria-pressed",String(cfo.getAuto()));
+ document.getElementById("autoVisitors").textContent=cfo.getAuto()?"Автодемо посетителей: вкл.":"Автодемо посетителей: выкл.";
+}
+if(extendedMode){
+ const $=id=>document.getElementById(id);
+ function engage(id,cam){clearEditSelection();if(walk.active)setWalk(false,false);cityInteract=false;activeStation=id;cfo.manual(id);moveCamera(cam);syncCfoUi();syncExtendedUi();}
+ const roleButtons=$("familyRoles");
+ cfo.family.roles.forEach((name,i)=>{const b=document.createElement("button");b.type="button";b.dataset.familyRole=i;b.textContent=(i+1)+". "+name;b.addEventListener("click",()=>{cfo.manual("cfo-family");cfo.family.act(i);syncExtendedUi();});roleButtons.append(b);});
+ for(let i=0;i<10;i++){const b=document.createElement("button");b.type="button";b.dataset.transformRole=i;b.textContent=String(i+1);b.addEventListener("click",()=>{cfo.manual("cfo-transform");cfo.transform.act(i);syncExtendedUi();});$("transformRoles").append(b);}
+ cfo.scope.types.forEach(t=>$("scopeType").add(new Option(t.name,t.id)));
+ $("scopeType").addEventListener("change",()=>{cfo.manual("cfo-scope");cfo.scope.state.selected=$("scopeType").value;});
+ $("familyFocus").addEventListener("click",()=>engage("cfo-family","familyTop"));
+ $("scopeFocus").addEventListener("click",()=>engage("cfo-scope","scopeTop"));
+ $("transformFocus").addEventListener("click",()=>engage("cfo-transform","transform"));
+ $("familyReset").addEventListener("click",()=>{cfo.manual("cfo-family");cfo.family.reset();syncExtendedUi();});
+ $("scopeReset").addEventListener("click",()=>{cfo.manual("cfo-scope");cfo.scope.reset();syncExtendedUi();});
+ $("transformReset").addEventListener("click",()=>{cfo.manual("cfo-transform");cfo.transform.reset();syncExtendedUi();});
+ $("scopeDemo").addEventListener("click",()=>{cfo.manual("cfo-scope");const i=cfo.scope.state.tiles.findIndex(t=>t!==cfo.scope.state.selected);if(i>=0)cfo.scope.act(i);syncExtendedUi();});
+ $("autoVisitors").addEventListener("click",()=>{cfo.setAuto(!cfo.getAuto());syncExtendedUi();});
+ for(const id of ["cityStart","cityReset","cityDemo","cityInteract","robotStart","robotPause","robotReset"]){
+  $(id).addEventListener("click",()=>{cfo.manual(id.startsWith("city")?"cfo-city":"cfo-robots");activeStation=null;syncExtendedUi();},true);
+ }
+ canvas.addEventListener("click",ev=>{
+  if(!activeStation||selectedEdit||walk.active||suppressClick)return;
+  const st=activeStation,entry=editable.get(st);if(!entry||entry.removed)return;
+  rayAt(ev);let targets=[],type="",action=null;
+  if(st==="cfo-family"){targets=cfo.family.pads;type="cfoRole";action=i=>cfo.family.act(i);}
+  else if(st==="cfo-scope"){targets=cfo.scope.targets;type="cfoScopeTile";action=i=>cfo.scope.act(i);}
+  else if(st==="cfo-transform"){targets=cfo.transform.pads;type="cfoTransformRole";action=i=>cfo.transform.act(i);}
+  const hits=raycaster.intersectObjects(targets,true);if(!hits.length)return;
+  let o=hits[0].object;while(o&&o.userData[type]===undefined)o=o.parent;if(!o)return;
+  ev.stopImmediatePropagation();ev.preventDefault();cfo.manual(st);action(o.userData[type]);syncExtendedUi();
+ },true);
+ for(const [id,p] of Object.entries(cfo.specs)){
+  const art=document.createElement("article");art.className="cfo-spec";
+  const tag=document.createElement("p");tag.className="eyebrow";tag.textContent=p.theme;
+  const heading=document.createElement("h3");heading.textContent=p.title;
+  const meta=document.createElement("p");meta.className="cfo-spec-meta";meta.textContent=p.roles+" · "+p.duration+" · "+p.foot;
+  art.append(tag,heading,meta);
+  for(const [label,key] of [["Смысл","meaning"],["Механика","mechanic"],["Физическая версия","hardware"],["Граница прототипа","limit"]]){const d=document.createElement("p"),b=document.createElement("strong");b.textContent=label+": ";d.append(b,document.createTextNode(p[key]));art.append(d);}
+  const button=document.createElement("button");button.type="button";button.textContent="Показать в зале";
+  button.addEventListener("click",()=>{document.getElementById("interactive").scrollIntoView();const name={"cfo-family":"family","cfo-city":"city","cfo-scope":"scope","cfo-transform":"transform","cfo-robots":"robots"}[id];moveCamera(name);});art.append(button);$("cfoSpecList").append(art);
+ }
+ $("cfoBrief").hidden=false;$("cfoBrief").querySelector("h3").textContent="Пять прототипов из двадцати точек";
+ $("cfoBrief").querySelector("p:last-child").textContent="Текущая 3D-лаборатория: пять виртуальных прототипов, шесть посетителей. Рабочая цель — 20 точек по пяти темам. Это не утверждённая расстановка и не испытание группы из 10 человек.";
+ syncExtendedUi();
+}
 const modeButton=document.getElementById("proposalModeButton");
 modeButton.textContent=proposalMode?"Исходная расстановка":"Показать 9 предложений";
-modeButton.addEventListener("click",()=>{const u=new URL(location.href);if(proposalMode)u.searchParams.delete("proposals");else u.searchParams.set("proposals","1");location.href=u.href;});
+modeButton.addEventListener("click",()=>{const u=new URL(location.href);u.searchParams.set("archive","1");u.searchParams.delete("cfo");u.searchParams.delete("extended");if(proposalMode)u.searchParams.delete("proposals");else u.searchParams.set("proposals","1");location.href=u.href;});
 const proposalStatus=document.getElementById("proposalStatus");
 proposalStatus.textContent=proposalMode?("Предложения Фазы: "+proposalAssemblies.length+" из 9 моделей"+(proposalFailures.length?". Не загружены: "+proposalFailures.join(", "):". Расстановка — отдельный концептуальный вариант.")):"Исходная экспозиция. Предложения Фазы доступны отдельным вариантом.";
 document.getElementById("proposalList").hidden=!proposalMode;
@@ -1912,7 +2020,7 @@ function animate(now) {
     camera.lookAt(orbit.center);
   }
 
-  if(cfo&&!editDrag){cfo.update(dt);syncCfoUi();}
+  if(cfo&&!editDrag){cfo.update(dt);syncCfoUi();if(extendedMode)syncExtendedUi();}
   if(!motionPaused&&!editDrag) {
   visitors.forEach(v => updateVisitor(v, dt));
 
