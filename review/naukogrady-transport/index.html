@@ -12,8 +12,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@400;500;600&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css?v=cfo-20261210-7">
-  <script defer src="./page.js?v=cfo-20261210-7"></script>
+  <link rel="stylesheet" href="./style.css?v=cfo-20261211-9">
+  <script defer src="./page.js?v=cfo-20261211-9"></script>
   <script type="importmap">
     {
       "imports": {
@@ -21,18 +21,19 @@
       }
     }
   </script>
-  <script type="module" src="./scene.js?v=cfo-20261210-7"></script>
+  <script type="module" src="./scene.js?v=cfo-20261211-9"></script>
 </head>
 <body>
+<script>const p=new URLSearchParams(location.search);const archive=p.get("archive")==="1"||p.get("cfo")==="0"||p.get("proposals")==="1";document.body.dataset.cfo=String(!archive);document.body.dataset.cfoExtended=String(!archive&&p.get("extended")!=="0");if(!archive)document.title="ЦФО · технологии для человека — ФАЗА";</script>
   <a class="skip-link" href="#register">К списку позиций</a>
 
   <header class="site-header">
     <a class="brand" href="https://fazafilms.ru/" aria-label="Студия ФАЗА">ФАЗА<span>.</span></a>
     <nav aria-label="Разделы страницы">
-      <a href="#concept">Концепция</a>
+      <a class="archive-nav" href="#concept">Концепция</a><a class="new-cfo-nav" href="#cfoCatalog">Интерактивы</a>
       <a href="#interactive">3D-просмотр</a>
-      <a href="#register">Позиции</a>
-      <a href="#space">Пространство</a>
+      <a class="archive-nav" href="#register">Позиции</a><a class="new-cfo-nav" href="?archive=1#interactive">Архив экспозиции</a>
+      <a class="archive-nav" href="#space">Пространство</a>
     </nav>
   </header>
 
@@ -43,6 +44,8 @@
         <h1 id="page-title">ЦФО<span>.</span><br>Наукограды<br>и транспортная<br>инфраструктура<span>.</span></h1>
         <p class="hero-lead">Зал ЦФО галереи «Путешествие по России»: панорама «Золотое кольцо России», модуль «Транспортная инфраструктура» с экранными лентами и площадка «Наукограды» с макетами кампуса.</p>
       </div>
+      <div class="cfo-release-banner new-cfo-nav"><strong>ЦФО · обновлённая 3D-лаборатория</strong><span>Пять интерактивов · шесть посетителей</span><a href="#interactive">Открыть 3D-просмотр</a></div>
+      <script>if(document.body.dataset.cfo==="true"){document.getElementById("page-title").innerHTML="ЦФО<span>.</span><br>Технологии<br>для человека<span>.</span>";document.querySelector(".hero-lead").textContent="Коллективные интерактивы, цифровые сервисы и кинетические шоу. Новый вариант наполнения.";}</script>
     </section>
 
     <section class="interactive" id="interactive" aria-labelledby="interactive-title">
@@ -69,7 +72,7 @@
             <button type="button" data-camera="overview" class="is-active">Общий вид</button>
             <button type="button" data-camera="plan">План сверху</button>
             <button type="button" data-camera="axon">Аксонометрия</button>
-            <button type="button" data-cfo-camera data-camera="robots" hidden>Роборуки</button><button type="button" data-cfo-camera data-camera="city" hidden>Умный город</button><button type="button" data-cfo-camera data-camera="cityTop" hidden>Стол сверху</button><button type="button" data-camera="ring">Золотое кольцо</button>
+            <button type="button" data-extended-camera data-camera="family" hidden>Семья</button><button type="button" data-extended-camera data-camera="scope" hidden>CityScope</button><button type="button" data-extended-camera data-camera="transform" hidden>TRANSFORM</button><button type="button" data-cfo-camera data-camera="robots" hidden>Роборуки</button><button type="button" data-cfo-camera data-camera="city" hidden>Умный город</button><button type="button" data-cfo-camera data-camera="cityTop" hidden>Стол сверху</button><button type="button" data-camera="ring">Золотое кольцо</button>
             <button type="button" data-camera="transport">Транспорт</button>
             <button type="button" data-camera="naukograds">Наукограды</button>
             <button type="button" data-camera="visitor">Посетитель</button>
@@ -89,8 +92,16 @@
         <aside class="viewer-panel" aria-label="Управление контентом и оценка">
           <section id="cfoPanel" class="layout-panel cfo-panel">
             <div class="layout-heading"><h3>ЦФО · новые идеи</h3></div>
-            <button type="button" id="cfoModeButton">Новый ЦФО · 2 прототипа</button>
-            <p class="layout-help">Отдельная версия наполнения. Старые экспонаты не удалены из исходного проекта.</p>
+            <button type="button" id="cfoModeButton">Архив · исходная экспозиция</button>
+            <p class="layout-help">Отдельная версия наполнения. Старые экспонаты не удалены из исходного проекта.</p><button type="button" id="extendedModeButton">Расширенная версия · 5 прототипов</button>
+            <div id="cfoExtendedPanel" hidden>
+              <p class="cfo-metrics"><span>Аватары: <b id="avatarCount">0/6</b></span><span>Посещения стендов: <b id="avatarVisits">0</b></span></p>
+              <button type="button" id="autoVisitors" aria-pressed="true">Автодемо посетителей: вкл.</button>
+              <div class="cfo-control"><strong>01 · Один день семьи</strong><p id="familyStatus">Десять ролей — один результат.</p><div class="cfo-buttons"><button id="familyFocus" data-station-mode="cfo-family" type="button" aria-pressed="false">Стол · жетоны</button><button id="familyReset" type="button">Сброс</button></div><p>Готовность: <b id="familyCount">0/10</b></p><div id="familyRoles" class="cfo-role-grid"></div></div>
+              <div class="cfo-control"><strong>02 · CityScope</strong><p>Выберите тип блока и щёлкните по кварталу.</p><select id="scopeType" aria-label="Тип квартала"></select><div class="cfo-buttons"><button id="scopeFocus" data-station-mode="cfo-scope" type="button" aria-pressed="false">План · блоки</button><button id="scopeReset" type="button">Сброс</button></div><button id="scopeDemo" type="button">Переставить демонстрационный блок</button><div class="cfo-metrics"><div><small>Доступность</small><b id="scopeAccess">0%</b></div><div><small>Путь, клетки</small><b id="scopeDistance">0</b></div><div><small>Парки</small><b id="scopeGreen">0%</b></div></div></div>
+              <div class="cfo-control"><strong>03 · Пульс команды / TRANSFORM</strong><p>1000 виртуальных элементов, 10 сигналов. <b id="transformCount">0/10</b></p><div id="transformRoles" class="cfo-role-grid cfo-ten"></div><div class="cfo-buttons"><button id="transformFocus" data-station-mode="cfo-transform" type="button" aria-pressed="false">Стол · импульсы</button><button id="transformReset" type="button">Сброс</button></div></div>
+              <p class="layout-help">Автодемо: посетитель подходит к стенду, показывает жест и вызывает условное действие. После ручного ввода стенд временно защищён от автоматических изменений.</p>
+            </div>
             <div id="cfoRobotPanel" class="cfo-control" hidden>
               <strong>Роборуки · экранный дуэт</strong>
               <p id="robotState">Готово к запуску</p>
@@ -179,6 +190,7 @@
       </div>
 
       <section id="cfoBrief" class="geometry-audit cfo-brief" hidden><div><p class="eyebrow">Рабочий расчёт · 10.12.2026</p><h3>Пять зон, двадцать точек</h3></div><dl><div><dt>Группа</dt><dd>8–10 человек</dd></div><div><dt>В зоне</dt><dd>8–15 минут</dd></div><div><dt>Главные интерактивы</dt><dd>5</dd></div><div><dt>Дополнительные</dt><dd>10 + 5 шоу</dd></div></dl><p>Два прототипа из двадцати предполагаемых точек. Рабочая расстановка не утверждена. Исходная геометрия, высота и физическая безопасность требуют дальнейшей проверки. Сервисы, ИИ и человек будущего — в разработке.</p></section>
+      <section id="cfoCatalog" class="cfo-catalog" hidden><p class="eyebrow">ФАЗА / концептуальная лаборатория ЦФО</p><h2>Пять интерактивов · механики, сценарии и физическая версия</h2><p>Авторские учебные демонстрации. Оригинальные исследования MIT — референсы, а не утверждённые поставщики или готовое оборудование.</p><div id="cfoSpecList" class="cfo-spec-grid"></div><p class="cfo-reference-note">Референсы: <a href="https://cityscope.media.mit.edu/" target="_blank" rel="noopener">MIT CityScope</a> · <a href="https://tangible.media.mit.edu/project/transform/" target="_blank" rel="noopener">MIT TRANSFORM</a> · <a href="https://tangible.media.mit.edu/project/inform/" target="_blank" rel="noopener">inFORM</a></p></section>
       <section class="geometry-audit" aria-label="Геометрическая привязка"><div><p class="eyebrow">Сверка с источниками</p><h3>Векторный план и сборочный DWG</h3></div><dl><div><dt>Габарит зоны</dt><dd>≈ 20,5 × 31,9 м</dd></div><div><dt>Площадь по контуру</dt><dd>≈ 456,5 м²</dd></div><div><dt>Схема контура и стен</dt><dd>19.12.2024</dd></div><div><dt>Медианное расхождение привязки</dt><dd>≈ 0,68 м</dd></div></dl><p>Плановая геометрия получена из векторной схемы 19.12.2024; масштаб оценён по стенам и подиуму DXF, экспортированному из сборочного DWG. Назначение экспонатов сопоставлено со схемой 20.10.2024. Это оценочная плановая привязка, не исполнительная BIM-модель. *Высота 4,2 м, детали и материалы экспонатов — предварительные художественные решения. Тёмный технический потолок и выставочный свет — художественная интерпретация по публичным фотографиям галереи; точные материалы этой зоны не подтверждены. Фактура бетона: ambientCG Concrete048 (CC0); детализированные колокола — визуальный аналог из библиотеки проекта. Аксонометрия — условный разрез стен.</p></section>
       <section class="photoreal-gallery" id="architectural-renders" aria-labelledby="architectural-renders-title">
         <p class="eyebrow">Архитектурная визуализация · контрольные изображения</p>
