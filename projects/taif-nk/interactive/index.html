@@ -275,9 +275,10 @@ body.process-mode.focus13 #stage{width:100%;height:100%}body.process-mode.focus1
 @media(max-width:370px){#zoom13{font-size:10px;right:5px}.view-modes{left:6px!important}.view-modes button{padding-inline:7px!important}}
 
 #onMap13{min-height:34px;background:#284957;color:#b6f1ec;font:600 11px/1.2 system-ui;padding:5px 7px;border:1px solid #5b8390;border-radius:7px}
-</style></head>
-<body>
-<header><div class="brand"><div class="monogram" aria-hidden="true">3D</div><div><h1>ТАИФ-НК</h1><p id="geometry-notice">Реконструкция по открытым источникам</p></div></div><div class="header-actions"><button class="quiet" id="sources">О модели</button><button class="quiet" id="download">Скачать GLB</button><button class="quiet icon" id="fullscreen" aria-label="Открыть на полный экран" title="Открыть на полный экран" aria-pressed="false">⛶</button></div></header>
+</style><link rel="stylesheet" href="./brand.css?v=14">
+</head>
+<body class="brand-taif14">
+<header><div class="brand"><div class="taif-brandmark"><img src="../brand/taif-logo-horizontal.png" width="142" height="40" alt="ТАИФ-НК" decoding="async"></div><div class="brand-caption"><h1>Путь нефти</h1><p class="brand-subtitle">Интерактивная экскурсия</p><p id="geometry-notice" hidden></p></div></div><div class="header-actions"><button class="quiet" id="sources">О модели</button><button class="quiet" id="download">Скачать GLB</button><button class="quiet icon" id="fullscreen" aria-label="Открыть на полный экран" title="Открыть на полный экран" aria-pressed="false">⛶</button></div></header>
 <main id="workspace"><div id="stage"></div><nav class="view-modes" aria-label="Режим просмотра"><button id="overview-mode" aria-pressed="true">Площадка</button><button id="process-mode" aria-pressed="false" disabled>Путь нефти</button><button id="review-mode" aria-pressed="false" disabled>Сверка с источниками</button></nav><div class="review-model-caption">3D · выделенный объект можно вращать и приближать</div><nav id="site-views" aria-label="Площадки предприятия"></nav><div class="compass" title="Север"><span class="label">С</span><svg id="north-arrow" viewBox="0 0 40 40" role="img" aria-label="Север"><path d="M20 3 L29 28 L20 23 Z"/><path d="M20 3 L11 28 L20 23 Z"/></svg></div>
 <div id="process-note" class="process-ui" hidden><strong>Технологическая схема</strong><span>Связи между стадиями. Аппараты показаны условно.</span><span id="process-label-hint" hidden>Нажмите номер, чтобы открыть стадию.</span></div>
 <div id="process-labels" class="process-ui" aria-label="Стадии технологической схемы" hidden></div>

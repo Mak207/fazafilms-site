@@ -1,0 +1,85 @@
+/* TAIF-NK web identity. Provisional HTML palette from brandbook pp. 14–15:
+   printed RGB and HEX disagree in places; confirm the authoritative values.
+   This layer is scoped to the client project; the FAZA masthead is unchanged. */
+body.taif-project14 main {
+  --accent: #BB9959;
+  --accent-end: #BB9959;
+  --taif-brown: #9E652E;
+  --taif-burgundy: #54080a;
+  --taif-green: #116a0f;
+  --taif-gold: #BB9959;
+  --line: #393a32;
+  font-family: Arial, Helvetica, sans-serif;
+}
+body.taif-project14 main :is(button, input, select, textarea) { font-family: Arial, Helvetica, sans-serif; }
+body.taif-project14 main :is(h1, h2, h3, .launch-label, .step-number) {
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: 600;
+  text-transform: none;
+}
+body.taif-project14 main h2 { font-size: clamp(30px, 3.6vw, 48px); line-height: 1.15; letter-spacing: -.025em; }
+body.taif-project14 .hero { padding-block: 58px 98px; min-height: min(810px, calc(100svh - 80px)); }
+body.taif-project14 .taif-client-mark {
+  display: inline-flex;
+  padding: 20px;
+  margin: -20px 0 25px -20px;
+  background: transparent;
+}
+/* The supplied 142×40 PNG is never stretched, filtered or redrawn.
+   20px clear space exceeds one lettering-height T at this display size. */
+body.taif-project14 .taif-client-mark img {
+  display: block;
+  width: 142px;
+  height: 40px;
+  max-width: none;
+  object-fit: contain;
+  filter: none;
+  transform: none;
+  box-shadow: none;
+  opacity: 1;
+}
+body.taif-project14 .hero .eyebrow { color: #d3ba8e; letter-spacing: .13em; margin-bottom: 20px; }
+body.taif-project14 .hero h1 {
+  max-width: 860px;
+  font-size: clamp(48px, 6.2vw, 88px);
+  line-height: 1.04;
+  letter-spacing: -.045em;
+  margin: 0 0 27px;
+}
+body.taif-project14 .hero-intro { max-width: 480px; line-height: 1.7; }
+body.taif-project14 main .button { border-radius: 7px; }
+body.taif-project14 main .button-primary {
+  background: var(--taif-gold);
+  color: #171d17;
+  border: 1px solid var(--taif-gold);
+  font-weight: 700;
+}
+body.taif-project14 main .button-primary:hover { background: #d0b27a; border-color: #d0b27a; }
+body.taif-project14 main .button-outline { border-color: #7b725e; background: #111a1490; color: #f5f5f2; }
+body.taif-project14 main .button-outline:hover { background: #263023; border-color: var(--taif-gold); }
+body.taif-project14 main :is(button, a, summary):focus-visible { outline: 3px solid #d5bd90; outline-offset: 4px; }
+body.taif-project14 main .eyebrow { color: #cbb382; }
+body.taif-project14 main .viewer-modes { border-color: #4b4d40; }
+body.taif-project14 main .viewer-modes button[aria-pressed="true"] { background: var(--taif-green); color: #fff; border-color: var(--taif-green); }
+body.taif-project14 main :is(.viewer-shell, .film-frame) { border-color: #5b523e; }
+body.taif-project14 main :is(.launch-icon, .film-play-icon) { background: var(--taif-gold); color: #162017; border-color: var(--taif-gold); }
+body.taif-project14 main .launch-label { font-size: clamp(24px, 3vw, 35px); letter-spacing: -.025em; }
+body.taif-project14 main :is(.film-scene, .scene-return) { background: #18251c; border-color: #51513b; border-radius: 8px; }
+body.taif-project14 main :is(.film-scene, .scene-return) .eyebrow { color: #d4bc8b; }
+body.taif-project14 main .film-chapters { border-color: #51513b; }
+body.taif-project14 main :is(.film-chapters summary span, .film-cues button span) { color: #d4bc8b; }
+body.taif-project14 main .film-cues button { background: #18221b; border-color: #4b4c3b; }
+body.taif-project14 main .film-cues button:hover,
+body.taif-project14 main .film-cues button[aria-current="true"] { background: #293d25; border-color: #BB9959; }
+body.taif-project14 main .project-steps h3 { font-size: 23px; line-height: 1.25; }
+body.taif-project14 main .project-steps li { border-color: #494235; }
+body.taif-project14 main .step-number { color: #d2b579; border-color: #81643f; }
+body.taif-project14 main .evidence { border-color: #494235; }
+@media (max-width:760px) {
+  body.taif-project14 .hero { min-height: 750px; padding-block: 38px 80px; }
+  body.taif-project14 .taif-client-mark { margin-bottom: 18px; }
+  body.taif-project14 .hero h1 { font-size: clamp(42px, 10.6vw, 68px); line-height: 1.06; margin-bottom: 22px; }
+  body.taif-project14 .hero .eyebrow { font-size: 9px; margin-bottom: 17px; }
+  body.taif-project14 .hero-intro { max-width: 360px; font-size: 14px; }
+  body.taif-project14 main .project-steps h3 { font-size: 21px; }
+}
