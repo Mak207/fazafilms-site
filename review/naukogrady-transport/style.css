@@ -299,3 +299,7 @@ body[data-cfo=true] .cfo-brief[hidden]{display:grid!important}body[data-cfo=true
 .cinema-controls[hidden]{display:none!important}.cinema-controls select{flex:1;min-width:170px;max-width:320px;background:#202e35;color:#e5efee;border:1px solid #52666d;border-radius:6px;padding:7px 10px;font:inherit}
 #cinemaVersion{margin-left:auto;font-size:10px;font-weight:700;letter-spacing:.14em;color:#aac6cc}
 @media(max-width:600px){.cinema-controls{padding:7px 10px;gap:7px}.cinema-controls select{min-width:150px}#cinemaVersion{margin-left:0}}
+
+.relief-picture-title{font-size:15px;font-weight:650;color:#b8e3dd;margin:10px 0 7px}.cfo-control #transformMode{margin-bottom:8px}.cfo-control #transformRoles{margin-top:9px}
+
+#cityTrafficMetrics[hidden],#cityNetworkMetrics[hidden]{display:none!important}#cityActorStatus{color:#b7dfd7;min-height:1.6em}#cityActorDemo{font-weight:700}#cityTrafficMetrics small{font-size:10px}

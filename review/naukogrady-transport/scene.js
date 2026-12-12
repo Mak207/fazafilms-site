@@ -910,11 +910,11 @@ const obstacles=[];
 const cfoMode=!archiveRequested;
 const proposalMode=!cfoMode&&new URLSearchParams(location.search).get("proposals")==="1";
 const extendedMode=cfoMode&&extendedRequested;
-const cfo=cfoMode?(await import("./cfo-concepts.js?v=20261212-12")).buildCfoConcepts(THREE,scene):null;
-if(extendedMode)(await import("./cfo-experience.js?v=20261212-12")).extendCfo(THREE,scene,cfo);
+const cfo=cfoMode?(await import("./cfo-concepts.js?v=20261212-14")).buildCfoConcepts(THREE,scene):null;
+if(extendedMode)(await import("./cfo-experience.js?v=20261212-14")).extendCfo(THREE,scene,cfo);
 let cinema=null;
 if(extendedMode){
- const film=await import("./cfo-cinema.js?v=20261212-12");
+ const film=await import("./cfo-cinema.js?v=20261212-14");
  film.finishExhibits(THREE,cfo);
  renderer.toneMappingExposure=.97;
  scene.background.setHex(0x11151a);scene.fog.color.copy(scene.background);
@@ -1262,9 +1262,146 @@ function applyGait(v,dt,moved,yawDelta){
   v.holder.updateMatrixWorld(true);
  }
 }
+let cityActor=null,cityActorStatus="Готов к показу",cityActorCompleted=0;
+const cityNames=["Аиша","Даниэль","Эмма","Кенджи","Миа","Карлос"];
+function cityDemoLabel(stage,v){
+ const t=cfo?.city.traffic;if(!t)return;
+ t.state.demoStage=stage;t.state.actor=v?cityNames[v.index]:"";
+ const labels={approach:"Подходит к стенду",turn:"Поворачивается к консоли",present:"Предъявляет блок",observe:"Смотрит на очереди",press:"Включает адаптивные фазы",result:"Сравнивает результат",done:"Демонстрация завершена",cancelled:"Демонстрация остановлена"};
+ t.state.phase=labels[stage]||"Свободное движение";cityActorStatus=t.state.phase;
+}
+function cancelCityActor(){
+ if(!cityActor)return;
+ const v=cityActor.v;v.cityDemo=null;v.wait=.7;v.poi=null;v.path=[];v.state="idle";v.goal=null;v.velocity=0;
+ cfo.city.traffic.barrier.visible=false;cityActor=null;cityDemoLabel("cancelled",null);
+}
+function pickCityEdge(){
+ // Near edge of the road grid; choose an edge actually used by the road service.
+ const p=cfo.city.state.paths.find(p=>p.layer==="road"&&p.path.length>1);
+ const a=p?.path[0],b=p?.path[1];
+ return cfo.city.edges.find(e=>(e.a===a&&e.b===b)||(e.a===b&&e.b===a))?.id??0;
+}
+function startCityActor(){
+ if(!extendedMode||cityActor||!cfo?.city.traffic||!isActuallyVisible(cfo.city.root))return false;
+ const root=cfo.city.root,x=root.position.x,z=root.position.z,others=visitors;
+ const bounds=navPolygons.find(b=>inPoly(x,z,b.poly));
+ const nearZ=(bounds?.z1??z+1.725)+AVATAR_RADIUS+.008;
+ const goals=[0,-.06,.06].map(dx=>({x:x+dx,z:nearZ})).filter(g=>navigable(g.x,g.z));
+ const candidates=[];
+ for(const v of others){
+  if(!v.rig)continue;const avoid=peers(v);
+  for(const goal of goals){
+   if(avoid.some(o=>Math.hypot(goal.x-o.x,goal.z-o.z)<PEER_CLEARANCE+.20))continue;
+   const node=nearest(goal.x,goal.z,avoid);
+   if(!node||Math.hypot(node.x-goal.x,node.z-goal.z)>.65||!clearSegment(node,goal,avoid))continue;
+   candidates.push({v,node,goal,score:Math.hypot(v.x-goal.x,v.z-goal.z)});
+  }
+ }
+ candidates.sort((a,b)=>a.score-b.score);
+ for(const o of candidates){
+  const route=planPath(o.v,o.node,peers(o.v));if(!route)continue;
+  const v=o.v;v.path=[...route,o.goal];v.goal=o.goal;v.poi=null;v.state="walk";v.wait=0;v.stuck=0;v.didInteract=false;v.velocity=0;
+  cityActor={v,stage:"approach",t:0,total:0,edge:0,handError:1e6,contacts:[],points:[],done:false};
+  v.cityDemo=cityActor;cityDemoLabel("approach",v);cfo.manual("cfo-city");
+  cfo.city.reset();cfo.city.setLayer("road");cfo.city.traffic.setView("traffic");cfo.city.traffic.setController("fixed");
+  cityActor.edge=pickCityEdge();cfo.city.traffic.state.phase="Посетитель подходит к консоли";
+  return true;
+ }
+ cityActorStatus="Нет свободного подхода. Освободите место у консоли.";return false;
+}
+function aimBone(bone,child,goal,w){
+ const orig=bone.quaternion.clone();
+ const origin=bone.getWorldPosition(new THREE.Vector3()),end=child.getWorldPosition(new THREE.Vector3());
+ const from=end.sub(origin),to=goal.clone().sub(origin);if(from.lengthSq()<1e-10||to.lengthSq()<1e-10)return;
+ const delta=new THREE.Quaternion().setFromUnitVectors(from.normalize(),to.normalize());
+ const world=delta.multiply(bone.getWorldQuaternion(new THREE.Quaternion()));
+ const local=bone.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(world);
+ bone.quaternion.copy(orig).slerp(local,w);bone.updateMatrixWorld(true);
+}
+function cityReach(v,goal,weight){
+ v.holder.updateMatrixWorld(true);
+ // The visitor leans slightly toward the high, near-edge reader.
+ const spine=v.rig?.getObjectByName("mixamorigSpine1")||v.rig?.getObjectByName("mixamorigSpine");
+ if(spine){
+  const dir=goal.clone().sub(spine.getWorldPosition(new THREE.Vector3()));dir.y=0;dir.normalize();
+  const axis=new THREE.Vector3(0,1,0).cross(dir).normalize();
+  const world=new THREE.Quaternion().setFromAxisAngle(axis,.17*weight).multiply(spine.getWorldQuaternion(new THREE.Quaternion()));
+  spine.quaternion.copy(spine.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(world));
+  v.holder.updateMatrixWorld(true);
+ }
+ const arms=["Left","Right"].map(side=>{
+  const b=v.rig?.getObjectByName("mixamorig"+side+"Arm"),el=v.rig?.getObjectByName("mixamorig"+side+"ForeArm"),hand=v.rig?.getObjectByName("mixamorig"+side+"Hand");
+  return {side,b,el,hand,dist:b?b.getWorldPosition(new THREE.Vector3()).distanceTo(goal):Infinity};
+ }).filter(o=>o.b&&o.el&&o.hand).sort((a,b)=>a.dist-b.dist);
+ if(!arms.length)return null;
+ const {side,b,el,hand}=arms[0];
+ const a=b.getWorldPosition(new THREE.Vector3()),e=el.getWorldPosition(new THREE.Vector3()),h=hand.getWorldPosition(new THREE.Vector3());
+ const l=a.distanceTo(e),r=e.distanceTo(h),axis=goal.clone().sub(a),dist=axis.length(),d=THREE.MathUtils.clamp(dist,Math.abs(l-r)+.001,l+r-.002);
+ if(dist<1e-6||l<.01||r<.01)return null;
+ axis.normalize();const p=(l*l-r*r+d*d)/(2*d),height=Math.sqrt(Math.max(0,l*l-p*p));
+ const down=new THREE.Vector3(0,-1,0).addScaledVector(axis,axis.y).normalize();
+ const desiredElbow=a.clone().addScaledVector(axis,p).addScaledVector(down,height),desiredHand=a.clone().addScaledVector(axis,d);
+ aimBone(b,el,desiredElbow,weight);aimBone(el,hand,desiredHand,weight);v.holder.updateMatrixWorld(true);
+ const finger=v.rig.getObjectByName("mixamorig"+side+"HandMiddle1");
+ if(finger){const contact=goal.clone().add(new THREE.Vector3(0,-.04,-.15));aimBone(hand,finger,contact,weight);v.holder.updateMatrixWorld(true);}
+ return {point:hand.getWorldPosition(new THREE.Vector3()),error:hand.getWorldPosition(new THREE.Vector3()).distanceTo(goal),side,length:l+r,required:dist};
+}
+function actorTarget(stage,v){
+ const root=cfo.city.root;
+ // A safe outside-edge touch point, just in front of the physical-style dock.
+ const xx=stage==="press"?root.position.x+.20:root.position.x-.20;
+ const z=root.position.z+1.835;
+ return new THREE.Vector3(xx,1.153,z);
+}
+function cityActorTick(v,dt,animateRig){
+ const a=v.cityDemo;if(!a||cityActor!==a)return;
+ a.total+=dt;
+ if(a.total>90||!isActuallyVisible(cfo.city.root)||!navigable(v.x,v.z)){cancelCityActor();return;}
+ if(a.stage==="approach"){
+  if(v.state==="idle"){a.stage="turn";a.t=0;cityDemoLabel("turn",v);}
+  return;
+ }
+ if(a.stage==="turn"){
+  if(Math.abs(Math.atan2(Math.sin(Math.atan2(cfo.city.root.position.x-v.x,cfo.city.root.position.z-v.z)-v.yaw),Math.cos(Math.atan2(cfo.city.root.position.x-v.x,cfo.city.root.position.z-v.z)-v.yaw)))<.10){a.stage="present";a.t=0;cityDemoLabel("present",v);}
+  return;
+ }
+ a.t+=dt;
+ const t=cfo.city.traffic,token=t.barrier,root=cfo.city.root;
+ if(a.stage==="present"||a.stage==="press"){
+  const stage=a.stage,goal=actorTarget(stage,v),weight=THREE.MathUtils.smoothstep(a.t,0,.65)*(1-THREE.MathUtils.smoothstep(a.t,1.8,2.4));
+  let reach=null;if(animateRig)reach=cityReach(v,goal,weight);
+  if(reach){
+   a.handError=Math.min(a.handError,reach.error);a.reachDebug={side:reach.side,length:reach.length,required:reach.required,error:reach.error};
+   if(stage==="present"&&a.t<1.1){token.visible=true;const local=root.worldToLocal(reach.point.clone().add(new THREE.Vector3(0,-.045,-.065)));if(a.t>.85)local.lerp(new THREE.Vector3(-.20,1.13,1.63),THREE.MathUtils.smoothstep(a.t,.85,1.1));token.position.copy(local);}
+  }
+  if(a.t>=1.1&&!a.committed){
+   // The slot acknowledges the visible near-edge action, rather than a click on a distant road.
+   if(animateRig&&(!reach||reach.error>.14)){cancelCityActor();cityActorStatus="Показ остановлен: консоль вне досягаемости";return;}
+   a.committed=true;
+   a.contacts.push({stage,time:a.total,error:reach?.error??null,detail:a.reachDebug});
+   if(stage==="present"){
+    token.visible=true;token.position.set(-.20,1.13,1.63);
+    cfo.city.toggleBlock(a.edge);t.state.phase="Блок принят · машины объезжают";
+   }else{t.setController("adaptive");t.state.phase="Адаптивные фазы включены";}
+  }
+  if(a.t>=2.4){
+   a.stage=stage==="present"?"observe":"result";a.t=0;a.committed=false;cityDemoLabel(a.stage,v);
+  }
+  return;
+ }
+ if(a.stage==="observe"&&a.t>=9){a.stage="press";a.t=0;a.handError=1e6;cityDemoLabel("press",v);}
+ else if(a.stage==="result"&&a.t>=12){
+  a.done=true;cityActorCompleted++;cityActorLast={actor:cityNames[v.index],contacts:a.contacts.slice(),elapsed:a.total,completed:cityActorCompleted,edge:a.edge};
+  cityDemoLabel("done",v);v.cityDemo=null;v.wait=2;v.poi=null;v.goal=null;cityActor=null;
+ }
+}
+let cityActorLast=null;
 function updateVisitor(v,dt,animateRig=true) {
  let moved=0;const oldYaw=v.yaw;
- if(v.state==="idle"){
+ if(v.state==="idle"&&v.cityDemo){
+  v.velocity=0;v.wait=1;
+  turnVisitor(v,cfo.city.root.position.x,cfo.city.root.position.z,dt);
+ }else if(v.state==="idle"){
   v.velocity=0;v.wait-=dt;
   if(v.poi&&v.wait>0){
    const angle=turnVisitor(v,v.poi.look[0],v.poi.look[1],dt);
@@ -1301,15 +1438,16 @@ function updateVisitor(v,dt,animateRig=true) {
      const close=others.filter(o=>Math.hypot(o.x-v.x,o.z-v.z)<PEER_CLEARANCE+.32);
      if(close.length){
       const retreat=walkable.filter(q=>{const d=Math.hypot(q.x-v.x,q.z-v.z);return d>.28&&d<2.1&&others.every(o=>Math.hypot(q.x-o.x,q.z-o.z)>PEER_CLEARANCE+.16)&&peerClear(v,q)&&clearSegment(v,q);}).sort((a,b)=>Math.hypot(a.x-v.x,a.z-v.z)-Math.hypot(b.x-v.x,b.z-v.z))[0];
-      if(retreat){v.path=[retreat];v.goal=retreat;v.poi=null;v.stuck=0;}
-      else chooseDestination(v,others);
-     }else chooseDestination(v,others.filter(o=>Math.hypot(o.x-v.x,o.z-v.z)<3.2));
+      if(retreat){if(v.cityDemo)cancelCityActor();v.state="walk";v.path=[retreat];v.goal=retreat;v.poi=null;v.stuck=0;}
+      else {if(v.cityDemo)cancelCityActor();chooseDestination(v,others);}
+     }else {if(v.cityDemo)cancelCityActor();chooseDestination(v,others.filter(o=>Math.hypot(o.x-v.x,o.z-v.z)<3.2));}
     }
    }
   }
  }
  v.holder.position.set(v.x,0,v.z);v.holder.rotation.y=v.yaw;
  if(animateRig)applyGait(v,dt,moved,v.yaw-oldYaw);
+ if(v.cityDemo)cityActorTick(v,dt,animateRig);
 }
 
 function turnVisitor(v,x,z,dt) {
@@ -1442,12 +1580,18 @@ if(cfoMode){
 function cfoCamera(name,id,top=false){
  if(!extendedMode)return;
  const e=editable.get(id);if(!e)return;const x=e.root.position.x,z=e.root.position.z;
- const target=new THREE.Vector3(x,top?.84:1.07,z);
+ const target=new THREE.Vector3(x,top?.84:id==="cfo-transform"?1.82:1.07,z);
  let pos=top?new THREE.Vector3(x,7.65,z+.001):new THREE.Vector3(x+(id==="cfo-transform"?4.55:id==="cfo-family"?2.7:id==="cfo-city"?3.45:3.0),id==="cfo-family"?3.35:id==="cfo-city"?3.35:3.10,z+(id==="cfo-family"?3.1:id==="cfo-city"?4.40:3.75));
+ if(id==="cfo-transform"&&!top){
+  // Front three-quarter view: local +Z faces the room after the wall's 90-degree rotation.
+  const rel=new THREE.Vector3(-1.82,2.42,5.25).applyAxisAngle(new THREE.Vector3(0,1,0),e.root.rotation.y);
+  pos=new THREE.Vector3(x+rel.x,2.42,z+rel.z);target.set(x-.12,1.94,z);
+ }
  if(!top){const q=nearest(pos.x,pos.z);if(q){pos.x=q.x;pos.z=q.z;}}
  CAMERAS[name]={pos,target};
 }
 function refreshCfoCameras(){if(!extendedMode)return;CAMERAS.axon={pos:new THREE.Vector3(26.1,22.0,33.4),target:new THREE.Vector3(10.27,.55,15.94)};for(const [name,id] of [["family","cfo-family"],["scope","cfo-scope"],["transform","cfo-transform"],["city","cfo-city"]]){cfoCamera(name,id);cfoCamera(name+"Top",id,true);}
+ const ce=editable.get("cfo-city");if(ce){const x=ce.root.position.x,z=ce.root.position.z;CAMERAS.cityActor={pos:new THREE.Vector3(x+4.9,3.55,z+5.0),target:new THREE.Vector3(x,.96,z+.38)};}
  const e=editable.get("cfo-robots");if(e){const d=e.root.position.clone().sub(e.origin);CAMERAS.robots={pos:new THREE.Vector3(15.65,2.62,13.35).add(d),target:new THREE.Vector3(14,1.95,8.8).add(d)};}
 }
 refreshCfoCameras();
@@ -1918,7 +2062,7 @@ let cityInteract=false;
 let cfoLastUi="";
 function syncCfoUi(){
  if(!cfo)return;
- const s=cfo.city.state,r=cfo.robot.state,summary=[s.blocked.size,s.initialServed,s.served,s.rerouted,Math.ceil(s.remaining),s.playing,s.finished,Math.floor(r.elapsed),r.mode,r.join,r.variant,r.phaseLabel,s.level,s.peakLoss,Math.round(s.disruptionTime),cityInteract].join("|");
+ const s=cfo.city.state,r=cfo.robot.state,summary=[s.blocked.size,s.initialServed,s.served,s.rerouted,Math.ceil(s.remaining),s.playing,s.finished,Math.floor(r.elapsed),r.mode,r.join,r.variant,r.phaseLabel,s.level,s.peakLoss,Math.round(s.disruptionTime),cityInteract,Math.floor(cfo.city.traffic.state.elapsed*2),cfo.city.traffic.state.view,cfo.city.traffic.state.controller,cfo.city.traffic.state.phase,cfo.city.traffic.state.actor,cityActorStatus].join("|");
  if(summary===cfoLastUi)return;cfoLastUi=summary;
  document.getElementById("cityBlocks").textContent=s.blocked.size+"/"+s.budget;
  document.getElementById("cityBefore").textContent=s.initialServed+"/10";
@@ -1927,6 +2071,21 @@ function syncCfoUi(){
  document.getElementById("cityClock").textContent=Math.ceil(s.remaining)+" с";
  document.getElementById("cityResult").textContent=s.finished?("ФИНАЛ · "+(s.served===10?"город сохранил все 10 услуг":"команда нарушила "+(10-s.served)+" услуг")+". Пик потерь: "+s.peakLoss+"."):s.blocked.size?"Обходы подсвечены. Недоступно: "+(10-s.served)+" из 10.":"Выберите сеть и поставьте препятствие.";
  document.getElementById("cityScore").textContent="Максимум недоступных: "+s.peakLoss+" · Потери: "+Math.round(s.disruptionTime)+" усл.·с";
+ const tr=cfo.city.traffic,report=tr.report();
+ document.getElementById("cityView").value=tr.state.view;
+ document.getElementById("cityAdaptive").setAttribute("aria-pressed",String(tr.state.controller==="adaptive"));
+ document.getElementById("cityAdaptive").textContent=tr.state.controller==="adaptive"?"Фазы: адаптивные":"Фазы: обычные";
+ document.getElementById("cityTrafficMetrics").hidden=tr.state.view!=="traffic";
+ document.getElementById("cityNetworkMetrics").hidden=tr.state.view!=="networks";
+ document.getElementById("cityTrafficDemand").textContent=report.demand+" · "+Math.floor(report.elapsed)+"/60 с";
+ document.getElementById("cityWaitFixed").textContent=report.fixed.average.toFixed(1)+" с";
+ document.getElementById("cityWaitAdaptive").textContent=report.adaptive.average.toFixed(1)+" с";
+ document.getElementById("cityQueue").textContent=report.fixed.queued+" / "+report.adaptive.queued;
+ document.getElementById("cityDone").textContent=report.fixed.done+" / "+report.adaptive.done;
+ document.getElementById("cityActorStatus").textContent=(tr.state.actor?tr.state.actor+": ":"")+cityActorStatus;
+ document.getElementById("cityActorDemo").disabled=!!cityActor||!extendedMode;
+ document.getElementById("cityActorCancel").disabled=!cityActor;
+ if(tr.state.view==="traffic")document.getElementById("cityResult").textContent=tr.state.phase+" · обходов машин: "+report.fixed.reroutes;
  document.getElementById("robotVariantInfo").textContent=cfo.robot.media.descriptions[r.variant];
  document.getElementById("robotState").textContent=r.running?r.phaseLabel+" · "+Math.floor(r.elapsed)+" / "+r.duration+" с":r.mode==="done"?"Шоу завершено":r.mode==="paused"?"Пауза · "+r.phaseLabel:"Готово · "+r.phaseLabel;
  document.getElementById("cityInteract").setAttribute("aria-pressed",String(cityInteract));
@@ -1935,21 +2094,36 @@ function syncCfoUi(){
 if(cfo){
  const layers=document.getElementById("cityLayer");
  for(const l of cfo.city.layers){const opt=new Option(l.name,l.id);layers.add(opt);}
- layers.addEventListener("change",()=>cfo.city.setLayer(layers.value));
+ layers.addEventListener("change",()=>{cancelCityActor();cfo.city.setLayer(layers.value);syncCfoUi();});
+ const tv=document.getElementById("cityView");
+ tv.addEventListener("change",()=>{cancelCityActor();if(tv.value==="traffic"){layers.value="road";cfo.city.setLayer("road");}cfo.city.traffic.setView(tv.value);syncCfoUi();});
+ document.getElementById("cityAdaptive").addEventListener("click",()=>{cancelCityActor();cfo.city.traffic.setView("traffic");cfo.city.traffic.setController(cfo.city.traffic.state.controller==="fixed"?"adaptive":"fixed");syncCfoUi();});
+ document.getElementById("cityActorDemo").addEventListener("click",()=>{cityInteract=false;clearEditSelection();if(walk.active)setWalk(false,false);if(startCityActor())moveCamera("cityActor");syncCfoUi();});
+ document.getElementById("cityActorCancel").addEventListener("click",()=>{cancelCityActor();syncCfoUi();});
  const lv=document.getElementById("cityLevel");for(const [id,p] of Object.entries(cfo.city.levels))lv.add(new Option(p.label+" · "+p.budget+" блоков / "+p.time+" с",id));lv.value=cfo.city.state.level;
  lv.addEventListener("change",()=>{if(extendedMode)cfo.manual("cfo-city");cfo.city.setLevel(lv.value);syncCfoUi();});
  const variants=document.getElementById("robotVariant");for(const [id,name] of Object.entries(cfo.robot.media.names))variants.add(new Option(name,id));variants.value=cfo.robot.state.variant;
  variants.addEventListener("change",()=>{if(extendedMode)cfo.manual("cfo-robots");cityInteract=false;clearEditSelection();cfo.robot.setVariant(variants.value);moveCamera("robots");syncCfoUi();});
  function enableCity(){clearEditSelection();if(walk.active)setWalk(false,false);cityInteract=true;moveCamera("cityTop");syncCfoUi();}
  document.getElementById("cityInteract").addEventListener("click",()=>{if(cityInteract){cityInteract=false;syncCfoUi();}else enableCity();});
- document.getElementById("cityStart").addEventListener("click",()=>{cfo.city.start();enableCity();});
- document.getElementById("cityReset").addEventListener("click",()=>{cfo.city.reset();syncCfoUi();});
+ document.getElementById("cityStart").addEventListener("click",()=>{cancelCityActor();cfo.city.start();enableCity();});
+ document.getElementById("cityReset").addEventListener("click",()=>{cancelCityActor();cfo.city.traffic.barrier.visible=false;cfo.city.reset();cityActorStatus="Готов к показу";syncCfoUi();});
  document.getElementById("robotStart").addEventListener("click",()=>{cityInteract=false;clearEditSelection();if(walk.active)setWalk(false,false);moveCamera("robots");cfo.robot.start();syncCfoUi();});
  document.getElementById("robotPause").addEventListener("click",()=>{cfo.robot.stop();syncCfoUi();});
  document.getElementById("robotReset").addEventListener("click",()=>{cfo.robot.reset();syncCfoUi();});
  canvas.addEventListener("click",ev=>{
-  if(!cityInteract||selectedEdit||walk.active||suppressClick||!isActuallyVisible(cfo.city.root))return;
-  rayAt(ev);const hits=raycaster.intersectObjects(cfo.city.edgeTargets,false);
+  if(selectedEdit||walk.active||suppressClick||!isActuallyVisible(cfo.city.root))return;
+  if(!cityInteract&&!["city","cityTop","cityActor"].includes(currentCamera))return;
+  rayAt(ev);
+  if(cfo.city.traffic.state.view==="traffic"){
+   const control=raycaster.intersectObjects(cfo.city.traffic.consoleTargets,false)[0];
+   if(control){ev.stopImmediatePropagation();ev.preventDefault();cancelCityActor();if(extendedMode)cfo.manual("cfo-city");
+    if(control.object.userData.cityConsole==="adaptive")cfo.city.traffic.setController(cfo.city.traffic.state.controller==="fixed"?"adaptive":"fixed");
+    else{cfo.city.setLayer("road");cfo.city.toggleBlock(pickCityEdge());}
+    syncCfoUi();return;
+   }
+  }
+  if(!cityInteract)return;const hits=raycaster.intersectObjects(cfo.city.edgeTargets,false);
   if(!hits.length)return;ev.stopImmediatePropagation();ev.preventDefault();cfo.city.toggleBlock(hits[0].object.userData.cfoCityEdge);syncCfoUi();
  },true);
  document.getElementById("cityDemo").addEventListener("click",()=>{
@@ -1971,7 +2145,7 @@ let activeStation=null,extLast="";
 function syncExtendedUi(){
  if(!extendedMode)return;
  const f=cfo.family.state,s=cfo.scope.state,t=cfo.transform.state;
- const key=[visitors.length,f.completed,f.done,s.access,s.distance,s.green,s.changes,s.baseline?.access,s.baseline?.distance,s.baseline?.green,t.active,t.changes,t.mode,activeStation,cfo.getAuto(),...Object.values(cfo.interactionCounts)].join("|");
+ const key=[visitors.length,f.completed,f.done,s.access,s.distance,s.green,s.changes,s.baseline?.access,s.baseline?.distance,s.baseline?.green,t.active,t.changes,t.mode,t.auto,activeStation,cfo.getAuto(),...Object.values(cfo.interactionCounts)].join("|");
  if(key===extLast)return;extLast=key;
  document.getElementById("familyCount").textContent=f.completed+"/10";
  document.getElementById("familyStatus").textContent=f.done?"Доставка получена":f.completed===10?"Ровер движется":"Все десять ролей доступны одновременно.";
@@ -1980,6 +2154,10 @@ function syncExtendedUi(){
  document.getElementById("scopeGreen").textContent=s.green+"%";
  const signed=n=>n>0?"+"+n:String(n);const b=s.baseline;document.getElementById("scopeCompare").textContent=b?"B − A: доступность "+signed(s.access-b.access)+" п.п. · путь "+signed(Math.round((s.distance-b.distance)*10)/10)+" · парки "+signed(s.green-b.green)+" п.п.":"Сохраните вариант А, затем измените кварталы.";
  document.getElementById("transformCount").textContent=t.active+"/10";
+ document.getElementById("transformMode").value=t.mode;
+ document.getElementById("transformAuto").setAttribute("aria-pressed",String(t.auto));
+ document.getElementById("transformAuto").textContent=t.auto?"Автогалерея: вкл.":"Автогалерея: выкл.";
+ document.getElementById("transformPicture").textContent=cfo.transform.modes[t.mode];
  document.getElementById("avatarCount").textContent=visitors.length+"/6";
  document.getElementById("avatarVisits").textContent=Object.values(cfo.interactionCounts).reduce((a,b)=>a+b,0);
  document.querySelectorAll("[data-family-role]").forEach(b=>{const yes=f.roles[Number(b.dataset.familyRole)];b.setAttribute("aria-pressed",String(yes));b.disabled=yes;});
@@ -1999,6 +2177,8 @@ if(extendedMode){
  for(const [id,name] of Object.entries(cfo.transform.modes))$("transformMode").add(new Option(name,id));
  $("transformMode").value=cfo.transform.state.mode;
  $("transformMode").addEventListener("change",()=>{cfo.manual("cfo-transform");cfo.transform.setMode($("transformMode").value);syncExtendedUi();});
+ $("transformAuto").addEventListener("click",()=>{cfo.manual("cfo-transform");cfo.transform.setAuto(!cfo.transform.state.auto);syncExtendedUi();});
+ $("transformNext").addEventListener("click",()=>{cfo.manual("cfo-transform");const r=cfo.transform,ids=r.sequence,i=ids.indexOf(r.state.mode);r.setMode(ids[(i+1)%ids.length]);syncExtendedUi();});
  $("scopeType").addEventListener("change",()=>{cfo.manual("cfo-scope");cfo.scope.state.selected=$("scopeType").value;});
  $("familyFocus").addEventListener("click",()=>engage("cfo-family","familyTop"));
  $("scopeFocus").addEventListener("click",()=>engage("cfo-scope","scopeTop"));

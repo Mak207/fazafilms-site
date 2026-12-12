@@ -1,4 +1,5 @@
-import { createMediaSystem } from "./cfo-kinetic.js?v=20261212-12";
+import { createTraffic } from "./cfo-traffic.js?v=20261212-14";
+import { createMediaSystem } from "./cfo-kinetic.js?v=20261212-14";
 
 export function buildCfoConcepts(THREE,scene){
  const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
@@ -191,8 +192,9 @@ export function buildCfoConcepts(THREE,scene){
   const target=box(city,horizontal?d.length()*.78:.14,.016,horizontal?.14:d.length()*.78,road,mid.x,.924,mid.z);
   target.userData.cfoCityEdge=e.id;edgeTargets.push(target);
   const token=new THREE.Group();token.position.set(mid.x,.935,mid.z);
-  box(token,.16,.13,.16,blockedMat,0,.065,0);box(token,.13,.018,.13,blockTop,0,.14,0);
-  for(const dz of [-.045,0,.045]){const stripe=box(token,.14,.006,.018,black,0,.151,dz);stripe.rotation.y=.6;}
+  box(token,.095,.105,.208,blockedMat,0,.055,0);box(token,.11,.016,.224,blockTop,0,.008,0);
+  for(const zz of [-.077,-.026,.026,.077])box(token,.097,.106,.024,blockTop,0,.056,zz);
+  if(!horizontal)token.rotation.y=Math.PI/2;
   const ring=new THREE.Mesh(new THREE.TorusGeometry(.105,.012,8,24),new THREE.MeshBasicMaterial({color:0xff6759}));ring.rotation.x=-Math.PI/2;ring.position.y=.018;token.add(ring);
   token.visible=false;city.add(token);markers.push(token);
  }
@@ -210,6 +212,7 @@ export function buildCfoConcepts(THREE,scene){
   const path=[];for(let n=end;;n=prev[n]){path.push(n);if(n===start)break;}return path.reverse();
  }
  const baseline=layers.flatMap(l=>l.targets.map(t=>shortest(l.source,t,new Set())));
+ let traffic=null;
  const routeMats=layers.map(l=>mat(l.color,.38,.08,l.color,1.25));
  const rerouteMats=layers.map(l=>mat(l.color,.31,.05,l.color,2.7));
  const pulses=[];for(let i=0;i<30;i++){const l=layers[Math.floor(i/6)];const o=box(city,.055,.034,.055,new THREE.MeshBasicMaterial({color:l.color}));o.castShadow=false;o.visible=false;pulses.push(o);}
@@ -238,10 +241,26 @@ export function buildCfoConcepts(THREE,scene){
   for(let i=0;i<markers.length;i++)markers[i].visible=state.blocked.has(i);
   state.peakLoss=Math.max(state.peakLoss,10-state.served);
   state.paths.forEach((p,i)=>{endpointRings[i].material.color.setHex(p.path.length?layers[Math.floor(i/2)].color:0xff564e);});
+  if(traffic)traffic.setBlocked([...state.blocked].filter(([id,layer])=>layer==="road").map(([id])=>id));
   paintCity();return state;
  }
  function paintCity(){
   const {g,c,t}=monitor;g.fillStyle="#101b25";g.fillRect(0,0,1024,512);g.fillStyle="#60eddd";g.fillRect(0,0,12,512);
+  if(traffic&&traffic.state.view==="traffic"){
+   const t0=traffic.report(),f=t0.fixed,a=t0.adaptive;
+   g.fillStyle="#eaf7f7";g.font="bold 47px Arial";g.fillText("ГОРОД ПРОТИВ ИИ · ДВИЖЕНИЕ",40,60);
+   g.font="26px Arial";g.fillStyle="#b9cfd9";g.fillText("Одинаковые поступления: "+t0.demand+" машин · "+Math.floor(t0.elapsed)+"/60 с",40,112);
+   g.fillStyle=traffic.state.controller==="fixed"?"#324b52":"#20313b";g.fillRect(40,150,454,225);
+   g.fillStyle=traffic.state.controller==="adaptive"?"#28574e":"#20313b";g.fillRect(530,150,454,225);
+   for(const [x,title,v,col] of [[60,"ОБЫЧНЫЕ ФАЗЫ",f,"#f1bd86"],[550,"АДАПТИВНЫЕ ФАЗЫ",a,"#83ead0"]]){
+    g.font="bold 27px Arial";g.fillStyle="#eaf2f3";g.fillText(title,x,188);
+    g.font="bold 67px Arial";g.fillStyle=col;g.fillText(v.average.toFixed(1)+" с",x,270);
+    g.font="23px Arial";g.fillStyle="#bccfd3";g.fillText("накопленное ожидание / машину",x,305);
+    g.fillText("Доехали: "+v.done+" · очередь: "+v.queued,x,346);
+   }
+   g.fillStyle="#a5d9d2";g.font="27px Arial";g.fillText(traffic.state.actor?traffic.state.actor+" · "+traffic.state.phase:traffic.state.phase,40,423);
+   g.fillStyle="#b0c1c6";g.font="22px Arial";g.fillText("Учебная модель · сравнение на одном горизонте",40,470);t.needsUpdate=true;return;
+  }
   g.fillStyle="#eaf7f7";g.font="bold 54px Arial";g.fillText("ГОРОД ПРОТИВ ИИ",40,72);
   g.font="32px Arial";g.fillStyle="#c1d5de";g.fillText("Условная модель городских сетей",40,120);
   g.fillStyle="#95aeb9";g.font="29px Arial";g.fillText("БЛОКИ",40,208);g.fillText("ДО ПЕРЕСЧЁТА",285,208);g.fillText("ПОСЛЕ",685,208);
@@ -249,7 +268,7 @@ export function buildCfoConcepts(THREE,scene){
   g.font="30px Arial";g.fillStyle="#a7c7ce";g.fillText("Обходов: "+state.rerouted+"  ·  "+levels[state.level].label,40,370);
   g.font="27px Arial";g.fillText(state.finished?(state.served===10?"ФИНАЛ · все услуги доступны":"ФИНАЛ · нарушено услуг: "+(10-state.served)):"Перестройка сети — учебный алгоритм",40,438);t.needsUpdate=true;
  }
- function setLayer(id){if(layers.some(l=>l.id===id))state.layer=id;}
+ function setLayer(id){if(layers.some(l=>l.id===id)){state.layer=id;traffic?.setView(id==="road"?"traffic":"networks");}}
  function toggleBlock(id){
   if(!Number.isInteger(id)||!edges[id])return false;
   if(state.finished)return false;
@@ -257,20 +276,22 @@ export function buildCfoConcepts(THREE,scene){
   else {if(state.blocked.size>=state.budget)return false;state.blocked.set(id,state.layer);}
   state.changes++;recompute();return true;
  }
- function resetCity(){state.blocked.clear();state.remaining=state.duration;state.playing=false;state.finished=false;state.changes=0;state.peakLoss=0;state.disruptionTime=0;recompute();}
+ function resetCity(){state.blocked.clear();state.remaining=state.duration;state.playing=false;state.finished=false;state.changes=0;state.peakLoss=0;state.disruptionTime=0;recompute();traffic?.reset([]);}
  function setLevel(id){if(!Object.hasOwn(levels,id))return false;state.level=id;state.budget=levels[id].budget;state.duration=levels[id].time;resetCity();return true;}
  function startCity(){resetCity();state.playing=true;state.round++;}
  let tick=0;
  function updateCity(dt){
   tick+=dt;
+  traffic?.update(dt);const net=!traffic||traffic.state.view==="networks";routeGroup.visible=net;endpointRings.forEach(o=>o.visible=net);
   if(state.playing){state.disruptionTime+=(10-state.served)*dt;state.remaining=Math.max(0,state.remaining-dt);if(state.remaining<=0){state.playing=false;state.finished=true;paintCity();}}
   for(let i=0;i<markers.length;i++)if(markers[i].visible)markers[i].children.at(-1).scale.setScalar(1+.15*Math.sin(tick*5+i));
-  for(let i=0;i<pulses.length;i++){const path=state.paths[Math.floor(i/3)]?.path||[],o=pulses[i];o.visible=path.length>1;if(!o.visible)continue;const f=(tick*1.3+(i%3)*(path.length-1)/3)%(path.length-1),k=Math.floor(f);o.position.copy(pos(path[k])).lerp(pos(path[k+1]),f-k);o.position.y=.968;const scale=state.paths[Math.floor(i/3)].broken?1.35:1;o.scale.setScalar(scale);}
+  for(let i=0;i<pulses.length;i++){const path=state.paths[Math.floor(i/3)]?.path||[],o=pulses[i];o.visible=net&&path.length>1;if(!o.visible)continue;const f=(tick*1.3+(i%3)*(path.length-1)/3)%(path.length-1),k=Math.floor(f);o.position.copy(pos(path[k])).lerp(pos(path[k+1]),f-k);o.position.y=.968;const scale=state.paths[Math.floor(i/3)].broken?1.35:1;o.scale.setScalar(scale);}
   for(let i=0;i<state.paths.length;i++){
-   const p=state.paths[i].path,o=vehicles[i];o.visible=p.length>=2;if(!o.visible)continue;
+   const p=state.paths[i].path,o=vehicles[i];o.visible=net&&p.length>=2;if(!o.visible)continue;
    const f=(tick*.8+i*.27)%(p.length-1),k=Math.floor(f),a=pos(p[k]),b=pos(p[k+1]);o.position.copy(a).lerp(b,f-k);o.position.y=.964;o.rotation.y=Math.abs(a.x-b.x)>.1?0:Math.PI/2;
   }
  }
+ traffic=createTraffic(THREE,city,edges,adj,pos,shortest,paintCity);
  recompute();rootList.push({id:"cfo-city",name:"Умный город · город против ИИ",root:city,foot:[cw,cd]});
- return {rootList,city:{root:city,state,layers,edges,edgeTargets,markers,shortest,toggleBlock,setLayer,setLevel,levels,start:startCity,reset:resetCity,update:updateCity},robot:{root:robots,state:robot,media,setVariant,start:()=>{robot.elapsed=0;robot.running=true;robot.mode="show";},stop:()=>{robot.running=false;robot.mode="paused";},reset:()=>{robot.elapsed=0;robot.running=false;robot.mode="ready";updateRobot(0);},update:updateRobot},update:dt=>{updateRobot(dt);updateCity(dt);}};
+ return {rootList,city:{root:city,state,layers,edges,edgeTargets,markers,traffic,shortest,toggleBlock,setLayer,setLevel,levels,start:startCity,reset:resetCity,update:updateCity},robot:{root:robots,state:robot,media,setVariant,start:()=>{robot.elapsed=0;robot.running=true;robot.mode="show";},stop:()=>{robot.running=false;robot.mode="paused";},reset:()=>{robot.elapsed=0;robot.running=false;robot.mode="ready";updateRobot(0);},update:updateRobot},update:dt=>{updateRobot(dt);updateCity(dt);}};
 }

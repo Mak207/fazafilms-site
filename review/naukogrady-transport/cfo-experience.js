@@ -1,3 +1,4 @@
+import { buildReliefWall } from "./cfo-relief.js?v=20261212-14";
 
 /* FAZA CFO: original concept prototypes informed by tangible-interface research.
  * All service/city/biometric states are synthetic. No external accounts, medical readings or actuator commands. */
@@ -244,60 +245,18 @@ export function extendCfo(THREE,scene,cfo){
  function setTile(i,type=scopeState.selected){if(!Number.isInteger(i)||i<0||i>=24||!types.some(t=>t.id===type))return false;if(scopeState.tiles[i]===type)return false;scopeState.tiles[i]=type;scopeState.changes++;scopeState.lastTile=i;scopeState.flash=2.5;changedOutline.position.set(sx(i),.959,sz(i));redrawTile(i);recomputeScope();return true;}
  function resetScope(){scopeState.tiles=tileState.slice();scopeState.changes=0;scopeState.flash=0;scopeState.lastTile=-1;scopeState.baseline=null;tileTargets.length=0;for(let i=0;i<24;i++)redrawTile(i);recomputeScope();}
  for(let i=0;i<24;i++)redrawTile(i);recomputeScope();spot(scopeRoot,0,3.9,.25,[0,.9,0]);
- // 03: TRANSFORM-inspired collective shape display. 1000 independent virtual pins.
- const transformRoot=root("cfo-transform","Пульс команды · TRANSFORM",3,22,4.2,2.1,Math.PI/2);
- table(transformRoot,4.2,2.1);
- const tx=40,tz=25,n=tx*tz;
- const pinGeo=new THREE.BoxGeometry(.086,1,.060);
- const pinMat=new THREE.MeshPhysicalMaterial({color:0xb5c4c6,roughness:.27,metalness:.42,clearcoat:.28,clearcoatRoughness:.22});
- const pins=new THREE.InstancedMesh(pinGeo,pinMat,n);pins.instanceMatrix.setUsage(THREE.DynamicDrawUsage);pins.frustumCulled=false;pins.castShadow=true;pins.receiveShadow=true;transformRoot.add(pins);
- const capGeo=new THREE.BoxGeometry(.089,.021,.063);
- const caps=new THREE.InstancedMesh(capGeo,m(0xffffff,.27,.25),n);caps.instanceMatrix.setUsage(THREE.DynamicDrawUsage);caps.frustumCulled=false;caps.castShadow=false;caps.receiveShadow=true;transformRoot.add(caps);
- const pinHeights=new Float32Array(n).fill(.065);
- const transformModes={wave:"Волна",terrain:"Рельеф",impulse:"Импульсы",team:"Общий знак"};
- const transformState={roles:Array(10).fill(false),active:0,mode:"wave",changes:0};
- const transformDisplay=screen(transformRoot,3.55,.62,0,1.61,-.94,"ПУЛЬС КОМАНДЫ","1000 элементов · 10 участников · одна форма");
- const transformPads=[];
- for(let i=0;i<10;i++){const x=-1.74+(i%5)*.87,z=i<5?.92:-.91;const b=cyl(transformRoot,.105,.047,stageMats[i%5],x,.955,z);b.userData.cfoTransformRole=i;transformPads.push(b);}
- function drawTransform(){
-  const g=transformDisplay.g;header(g,"ПУЛЬС КОМАНДЫ","Форма: "+transformModes[transformState.mode]+" · условные сигналы");
-  g.font="bold 88px Arial";g.fillStyle="#8de7d8";g.fillText(transformState.active+" / 10",55,400);g.font="34px Arial";g.fillStyle="#d5e5e7";g.fillText("Вклад каждого меняет поверхность",55,465);
-  for(let i=0;i<10;i++){g.fillStyle=transformState.roles[i]?"#8ce9d7":"#3f5b64";g.fillRect(60+i*148,570,126,60);}transformDisplay.t.needsUpdate=true;
- }
- function transformAction(i){if(!Number.isInteger(i)||i<0||i>=10)return false;transformState.roles[i]=!transformState.roles[i];transformState.active=transformState.roles.filter(Boolean).length;transformState.changes++;drawTransform();return true;}
- function setTransformMode(id){if(!Object.hasOwn(transformModes,id))return false;transformState.mode=id;drawTransform();return true;}
- function resetTransform(){transformState.roles.fill(false);transformState.active=0;transformState.changes=0;drawTransform();}
- let elapsed=0,tf=0;const cold=new THREE.Color(0x465b72),hot=new THREE.Color(0x49f1d8),col=new THREE.Color();
- function updateTransform(dt){
-  elapsed+=dt;tf+=dt;if(tf<.032&&dt!==0)return;const delta=tf;tf=0;
-  const active=transformState.roles;
-  for(let j=0;j<tz;j++)for(let i=0;i<tx;i++){
-   const k=j*tx+i,x=(i-19.5)*.091,z=(j-12)*.067;
-   const power=transformState.active/10;
-   let h=.045+.055*(.5+.5*Math.sin(i*.22+j*.13-elapsed*1.3));
-   if(transformState.mode==="terrain"){h=.035+(.18+.20*power)*(Math.exp(-((x+.85)**2*1.4+(z+.16)**2*2.2))+.72*Math.exp(-((x-.8)**2*1.7+(z-.30)**2*3)));}
-   if(transformState.mode==="impulse")h=.045;
-   if(transformState.mode==="team"){const u=x/1.2,v=-z/.82;const heart=(u*u+v*v-1)**3-u*u*v*v*v;h=.045+(heart<0?(.10+.26*power)*(.93+.07*Math.sin(elapsed*3)):0);}
-   for(let r=0;r<10;r++)if(active[r]){const rx=(r%5-2)*.69,rz=r<5?.59:-.59,d=Math.hypot(x-rx,z-rz);
-    if(transformState.mode==="impulse"){const pulse=(elapsed*.8+r*.17)%1.9;h+=.22*Math.exp(-((d-pulse)**2)*36);}
-    else if(transformState.mode==="terrain")h+=.035*Math.exp(-d*d*3);
-    else if(transformState.mode==="wave")h+=.095*(.5+.5*Math.sin(d*6.2-elapsed*2.7+r*.6))*Math.exp(-d*.65);
-    else h+=.035*Math.exp(-d*d*8);
-   }
-   if(transformState.active===10&&transformState.mode==="wave")h+=.11*Math.exp(-(x*x+z*z)*.6);
-   h=Math.min(.48,h);pinHeights[k]+=(h-pinHeights[k])*(dt===0?1:1-Math.exp(-Math.max(.016,delta)*7));
-   const hh=pinHeights[k];blank.position.set(x,.921+hh/2,z);blank.scale.set(1,hh,1);blank.rotation.set(0,0,0);blank.updateMatrix();pins.setMatrixAt(k,blank.matrix);
-   blank.position.set(x,.928+hh,z);blank.scale.set(1,1,1);blank.updateMatrix();caps.setMatrixAt(k,blank.matrix);col.copy(cold).lerp(hot,Math.min(1,Math.pow(hh/.43,.76)));caps.setColorAt(k,col);
-  }
-  pins.instanceMatrix.needsUpdate=caps.instanceMatrix.needsUpdate=true;if(caps.instanceColor)caps.instanceColor.needsUpdate=true;
- }
- drawTransform();updateTransform(0);spot(transformRoot,0,3.9,.2,[0,1,0]);
+ // 03: Vertical, colored kinetic relief; independent virtual displacement of 2560 elements.
+ const transformRoot=root("cfo-transform","Пульс команды · кинетическая стена",3,22,4.2,2.1,Math.PI/2);
+ contact(transformRoot,4.2,2.1);
+ const relief=buildReliefWall(THREE,transformRoot,stageMats);
+ const transformState=relief.state,transformAction=relief.act,updateTransform=relief.update;
+ spot(transformRoot,-1.45,3.98,.70,[-.65,1.8,-.25]);spot(transformRoot,1.45,3.98,.65,[.75,1.85,-.22]);
  // Scene-level descriptions and an autonomous demonstration mode.
  const specs={
   "cfo-family":{title:"Один день семьи",theme:"Государственные и повседневные сервисы",roles:"10 человек, 5 пар",duration:"60–120 с",foot:"5,4 × 2,4 м",meaning:"Одна жизненная ситуация вместо отдельных экранов услуг.",mechanic:"Две роли на каждом из пяти этапов: запись/личность, льготы/билеты, платежи, логистика, получение. Когда все десять действий выполнены, ровер доставляет предмет. Пять пар стоят по двум длинным сторонам; подписанные жетоны и подсветка связывают этапы, итог — доставка и световой финал. В браузере нажмите на жетоны или кнопки.",hardware:"Стол с RFID/NFC-жетонами, подсветкой, общей панелью и ограждённой трассой ровера; все данные вымышлены.",limit:"Один браузерный курсор; физическая цепочка и одновременный ввод не испытаны."},
-  "cfo-city":{title:"Город против ИИ",theme:"Умный город",roles:"10 человек, 5 пар сетей",duration:"60–90 с",foot:"5,7 × 3,45 м",meaning:"Город устойчив, когда системы могут перестраивать потоки.",mechanic:"Выберите одну из пяти условных сетей и уровень сложности (4, 7 или 10 блоков). Цветные импульсы показывают путь, яркий обход и красный маркер — затруднение. Алгоритм ищет альтернативные пути и сравнивает доступность услуг до и после. Игра на синтетическом графе.",hardware:"Макет, физические блоки с метками, камера/датчики, общая визуализация.",limit:"Это BFS-симуляция, не ИИ-модель и не реальная карта критической инфраструктуры."},
+  "cfo-city":{title:"Город против ИИ",theme:"Умный город",roles:"10 человек, 5 пар сетей",duration:"60–90 с",foot:"5,7 × 3,45 м",meaning:"Город устойчив, когда системы могут перестраивать потоки.",mechanic:"Два режима. Движение: реальные в 3D миниатюрные автомобили, светофоры, очереди, блокирование улицы и сравнение обычных и адаптивных фаз при одинаковом входном потоке. Сети: пять условных сетей, до 10 блоков, поиск обходов и доступность услуг. Демонстрация с аватаром показывает подход к консоли, предъявление блока и переключение фаз.",hardware:"Макет, физические блоки с метками, камера/датчики, общая визуализация.",limit:"Детерминированная учебная симуляция и BFS, не обученная ИИ-модель, не транспортный прогноз и не карта реальных сетей."},
   "cfo-scope":{title:"Город, который мы выбираем",theme:"Умный город / качество жизни",roles:"10 человек, 5 пар типов объектов",duration:"60–120 с",foot:"4,4 × 2,8 м",meaning:"Городская планировка влияет на доступность повседневных услуг.",mechanic:"Переставляйте 24 квартала из пяти типов: жильё, работа, школа, клиника, парк. Система пересчитывает долю ближайших услуг, средний путь в клетках и зелёные зоны; сохраните вариант А и сравните с вариантом Б.",hardware:"Физические маркированные блоки, оптическое распознавание, локальная симуляция и общая проекция.",limit:"Авторская учебная модель по принципу CityScope; не код MIT, не городские прогнозы."},
-  "cfo-transform":{title:"Пульс команды",theme:"Человек будущего / коллективное взаимодействие",roles:"10 человек, 10 независимых вкладов",duration:"45–90 с",foot:"4,2 × 2,1 м",meaning:"Данные и действия людей получают ощутимую форму.",mechanic:"Каждый участник активирует свой условный импульс. 1000 виртуальных элементов меняют рельеф. Четыре режима: волна, топографический рельеф, импульсы и общий знак. Десять участников создают общую композицию.",hardware:"Матрица приводов под закрытой безопасной поверхностью, отдельные сенсоры/кнопки, синхронизация. В физической версии количество приводов требует технико-экономической проверки.",limit:"Не измеряет пульс или здоровье; подвижная матрица только в 3D."},
+  "cfo-transform":{title:"Пульс команды · кинетическая стена",theme:"Человек будущего / коллективное взаимодействие",roles:"10 человек, 10 независимых вкладов",duration:"45–90 с",foot:"4,2 × 2,1 м",meaning:"Изображение и коллективные действия становятся физическим рельефом.",mechanic:"Вертикальная матрица 64 × 40 (2560 виртуальных объёмных пикселей). Пять цветных картин: горы, город, океан, цветок, космос; четыре абстрактных режима. Каждый элемент меняет вылет и цвет. Десять сигналов меняют глубину и движение картины; ручной выбор или автогалерея.",hardware:"Концепция горизонтально выдвигаемых модулей с цветными лицевыми гранями, жёсткий вертикальный корпус, отдельная консоль и защищённая рабочая зона. Тип приводов, ход, нагрузки и защита требуют проектирования.",limit:"Авторская виртуальная адаптация принципа shape display, не реконструкция конкретной установки из ролика. Не измеряет здоровье. Физические механизмы не испытаны."},
   "cfo-robots":{title:"Роборуки · кинетические медиа-скульптуры",theme:"Беспилотники и роботы",roles:"8–10 зрителей, 2–5 пар выбора",duration:"44 с шоу",foot:"7,4 × 4,2 м",meaning:"Синхронность и согласование движений создают единый результат.",mechanic:"Три композиции: «Пространственный пазл» (основная, взаимодополняющие объёмные блоки по видеореференсу), «Портал», «Грань». В основном шоу две части собираются в квадратный медиарельеф, раскрываются и вращаются в глубину; боковые грани светятся. Два манипулятора синхронизируют движение и медиаконтент.",hardware:"Промышленные роботы с независимой защитной системой и сервисным доступом; концептуальный образ.",limit:"Только виртуальная кинематика, не промышленная программа; точные рабочие зоны и защита требуют проектирования."}
  };
  const userBusy=new Map(),interactionCounts=Object.fromEntries(Object.keys(specs).map(id=>[id,0]));let auto=true;
@@ -309,10 +268,6 @@ export function extendCfo(THREE,scene,cfo){
    if(id==="cfo-family"&&familyState.completed<10)familyAction(familyState.roles.indexOf(false));
    if(id==="cfo-scope"){const i=(index*5+scopeState.changes*7)%24;setTile(i,types[(index+scopeState.changes+1)%5].id);}
    if(id==="cfo-transform"){const i=(index+transformState.changes)%10;transformAction(i);}
-   if(id==="cfo-city"&&!cfo.city.state.playing&&!cfo.city.state.finished&&cfo.city.state.blocked.size<2){
-    const path=cfo.city.state.paths.find(p=>p.layer===cfo.city.state.layer&&p.path.length>1)?.path;
-    if(path){const e=cfo.city.edges.find(e=>(e.a===path[0]&&e.b===path[1])||(e.b===path[0]&&e.a===path[1]));if(e)cfo.city.toggleBlock(e.id);}
-   }
    if(id==="cfo-robots"&&!cfo.robot.state.running)cfo.robot.start();
  }
  const baseUpdate=cfo.update;
@@ -320,8 +275,8 @@ export function extendCfo(THREE,scene,cfo){
  Object.assign(cfo,{
   family:{root:familyRoot,state:familyState,roles:familyRoles,pads:familyPads,act:familyAction,reset:resetFamily,update:updateFamily},
   scope:{root:scopeRoot,state:scopeState,types,tiles:tileGroups,targets:tileGroups,act:setTile,reset:resetScope,saveBaseline:saveScopeBaseline},
-  transform:{root:transformRoot,state:transformState,pads:transformPads,pins,heights:pinHeights,modes:transformModes,setMode:setTransformMode,act:transformAction,reset:resetTransform,update:updateTransform},
-  specs,manual,avatarInteract,interactionCounts,setAuto:v=>{auto=!!v;},getAuto:()=>auto
+  transform:relief,
+  specs,manual,avatarInteract,interactionCounts,canAuto:id=>auto&&(userBusy.get(id)||0)<=performance.now(),setAuto:v=>{auto=!!v;},getAuto:()=>auto
  });
  return cfo;
 }
