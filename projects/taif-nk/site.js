@@ -32,7 +32,7 @@
   function selectMode(mode, stageId = null) {
     const command = stageId ? 'process.step' : mode === 'process' ? 'process.open' : 'process.close';
     const extra = stageId ? { stageId } : {};
-    const separate = new URL('./interactive/index.html?v=10', location.href);
+    const separate = new URL('./interactive/index.html?v=12', location.href);
     if (mode === 'process') separate.searchParams.set('mode', 'process');
     if (stageId) separate.searchParams.set('stage', stageId);
     document.getElementById('openModelSeparate').href = separate.href;
@@ -104,23 +104,12 @@
         reflectMode(pendingCommand.mode === 'process');
         pendingCommand = null;
       }
+    } else if (data.type === 'film.open' && typeof data.stageId === 'string') {
+      openStageFilm(data.stageId);
     } else if (data.type === 'state' && data.state?.process) {
       reflectMode(Boolean(data.state.process.active));
     }
   });
-
-  // On small screens the scene is started only by the reader, avoiding an
-  // unexpected model download while scrolling past the project description.
-  const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-  if ('IntersectionObserver' in window && window.matchMedia('(min-width: 900px)').matches && !connection?.saveData) {
-    const modelObserver = new IntersectionObserver((entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) {
-        startModel();
-        modelObserver.disconnect();
-      }
-    }, { threshold: 0.15 });
-    modelObserver.observe(shell);
-  }
 
   const video = document.getElementById('projectFilm');
   const filmLaunch = document.getElementById('filmLaunch');
@@ -160,7 +149,7 @@
     }
   }
 
-  filmLaunch.addEventListener('click', () => playFilm());
+  filmLaunch.addEventListener('click', () => playFilm(false, video.hasAttribute('src') ? null : initialEpisode?.time ?? null));
   filmRetry.addEventListener('click', () => playFilm(true));
   video.addEventListener('error', showFilmError);
   video.addEventListener('playing', () => {
@@ -179,6 +168,7 @@
     button, time: Number(button.dataset.frame) / 24, stage: button.dataset.stage,
     title: button.querySelector('strong').textContent, copy: button.dataset.summary
   }));
+  const initialEpisode = scenes.find(scene => scene.stage === new URLSearchParams(location.search).get('episode'));
   const sceneLink = document.getElementById('filmSceneLink');
   const sceneReturn = document.getElementById('sceneReturn');
   const resume = document.getElementById('resumeFilm');
@@ -203,7 +193,7 @@
       `Эпизод ${String(next + 1).padStart(2, '0')} из ${scenes.length}`;
     sceneTitle.textContent = scene.title;
     document.getElementById('filmSceneCopy').textContent = scene.copy;
-    const url = new URL('./interactive/index.html?v=10', location.href);
+    const url = new URL('./interactive/index.html?v=12', location.href);
     if (scene.stage !== 'site') {
       url.searchParams.set('mode', 'process');
       url.searchParams.set('stage', scene.stage);
@@ -212,13 +202,21 @@
     sceneLink.firstChild.nodeValue = scene.stage === 'site' ? 'Открыть площадку ' : 'Разобрать в 3D ';
   }
 
+  function playScene(scene) {
+    showScene(scene.time);
+    playFilm(false, scene.time + 1 / 24);
+    video.scrollIntoView({block: 'center'});
+    video.focus({preventScroll: true});
+  }
+  function openStageFilm(stageId) {
+    const scene = scenes.find(item => item.stage === stageId);
+    if (!scene) return;
+    sceneReturn.hidden = true;
+    bookmark = null;
+    playScene(scene);
+  }
   for (const scene of scenes) {
-    scene.button.addEventListener('click', () => {
-      showScene(scene.time);
-      playFilm(false, scene.time + 1 / 24);
-      video.scrollIntoView({block: 'center'});
-      video.focus({preventScroll: true});
-    });
+    scene.button.addEventListener('click', () => playScene(scene));
   }
   for (const event of ['timeupdate', 'seeking', 'loadedmetadata']) {
     video.addEventListener(event, () => showScene(video.currentTime));
@@ -246,7 +244,7 @@
     video.scrollIntoView({block: 'center'});
     video.focus({preventScroll: true});
   });
-  showScene(0);
+  showScene(initialEpisode?.time ?? 0);
   // No autoplay and no playback outside the visible tab.
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && !video.paused) video.pause();
