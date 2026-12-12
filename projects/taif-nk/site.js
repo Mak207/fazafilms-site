@@ -9,6 +9,36 @@
   let modelRequested = false;
   let modelReady = false;
   let modelTimer;
+  let pendingCommand = null;
+  let commandSequence = 0;
+  const modeButtons = [...document.querySelectorAll('[data-model-mode]')];
+
+  function sendCommand(command, extra = {}) {
+    frame.contentWindow?.postMessage({
+      namespace: 'taif-viewer', version: 1, type: 'command',
+      command, id: `page-${++commandSequence}`, ...extra
+    }, window.location.origin);
+  }
+
+  function reflectMode(processActive) {
+    modeButtons.forEach((button) => {
+      button.setAttribute('aria-pressed', String((button.dataset.modelMode === 'process') === processActive));
+    });
+    modelStatus.textContent = processActive
+      ? 'Выбирайте главы или стадии. Световые точки показывают направление потоков на условной схеме.'
+      : defaultHelp;
+  }
+
+  function selectMode(mode) {
+    const command = mode === 'process' ? 'process.open' : 'process.close';
+    if (modelReady) {
+      sendCommand(command);
+      reflectMode(mode === 'process');
+    } else {
+      pendingCommand = command;
+      startModel();
+    }
+  }
 
   function showViewer() {
     placeholder.hidden = true;
@@ -26,7 +56,9 @@
     launch.querySelector('.launch-hint').textContent = 'Через несколько секунд можно будет исследовать площадку';
     modelStatus.textContent = 'Загружается трёхмерная модель.';
     frame.hidden = false;
-    frame.src = frame.dataset.src;
+    const viewerURL = new URL(frame.dataset.src, location.href);
+    if (pendingCommand === 'process.open') viewerURL.searchParams.set('mode', 'process');
+    frame.src = viewerURL.href;
     modelTimer = window.setTimeout(() => {
       if (!modelReady) {
         showViewer();
@@ -35,10 +67,14 @@
     }, 45000);
   }
 
-  launch.addEventListener('click', startModel);
+  launch.addEventListener('click', () => selectMode('process'));
   document.querySelectorAll('[data-start-model]').forEach((link) => {
-    link.addEventListener('click', startModel);
+    link.addEventListener('click', () => selectMode('site'));
   });
+  document.querySelectorAll('[data-start-process]').forEach((link) => {
+    link.addEventListener('click', () => selectMode('process'));
+  });
+  modeButtons.forEach((button) => button.addEventListener('click', () => selectMode(button.dataset.modelMode)));
   frame.addEventListener('load', () => {
     if (modelRequested) showViewer();
   });
@@ -57,6 +93,13 @@
       shell.removeAttribute('aria-busy');
       showViewer();
       modelStatus.textContent = defaultHelp;
+      if (pendingCommand) {
+        sendCommand(pendingCommand);
+        reflectMode(pendingCommand === 'process.open');
+        pendingCommand = null;
+      }
+    } else if (data.type === 'state' && data.state?.process) {
+      reflectMode(Boolean(data.state.process.active));
     }
   });
 
@@ -94,7 +137,7 @@
     filmFallback.hidden = true;
     filmLaunch.hidden = true;
     playRequested = true;
-    filmStatus.textContent = 'Загружаем фрагмент…';
+    filmStatus.textContent = 'Загружаем фильм…';
     if (!video.getAttribute('src') || retry) {
       video.src = video.dataset.src;
       video.load();
@@ -114,13 +157,15 @@
   filmRetry.addEventListener('click', () => playFilm(true));
   video.addEventListener('error', showFilmError);
   video.addEventListener('playing', () => {
-    filmStatus.textContent = 'Рабочий фрагмент. Полный маршрут переработки развивается вместе с проектом.';
+    const seconds = Number.isFinite(video.duration) ? Math.round(video.duration) : 0;
+    const duration = seconds ? `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')} · ` : '';
+    filmStatus.textContent = `${duration}Первый обзор оборудования. Технологические связи доступны в интерактиве.`;
   });
   video.addEventListener('waiting', () => {
     if (playRequested && !filmFailed) filmStatus.textContent = 'Видео загружается…';
   });
   video.addEventListener('ended', () => {
-    filmStatus.textContent = 'Фрагмент завершён. Его можно повторить или перейти к исследованию модели.';
+    filmStatus.textContent = 'Фильм завершён. Повторите просмотр или исследуйте нужную стадию в интерактиве.';
   });
   // No autoplay and no playback outside the visible tab.
   document.addEventListener('visibilitychange', () => {
