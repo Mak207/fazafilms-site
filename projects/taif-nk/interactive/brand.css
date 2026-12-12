@@ -1,0 +1,143 @@
+/* Authentic TAIF-NK mark + web UI identity. HTML palette is provisional:
+   printed RGB and HEX disagree in places; confirm the authoritative values.
+   Process data, canvas, semantic
+   stream colors and motion are intentionally outside this presentation layer. */
+body.brand-taif14 {
+  --ink: #1d2b1d;
+  --muted: #596953;
+  --green: #116a0f;
+  --line: #cbd0bd;
+  --paper: #f5f6ef;
+  --taif-brown: #9E652E;
+  --taif-burgundy: #54080a;
+  --taif-green: #116a0f;
+  --taif-gold: #BB9959;
+  --process-accent: #BB9959;
+  font-family: Arial, Helvetica, sans-serif;
+}
+body.brand-taif14 :is(button, select, input, label, h1, h2, h3, h4, p, summary, dialog) {
+  font-family: Arial, Helvetica, sans-serif !important;
+}
+body.brand-taif14 header {
+  height: 86px;
+  padding: 3px 24px 3px 8px;
+  background: #fcfcf7;
+  border-bottom: 2px solid #BB9959;
+}
+body.brand-taif14 .brand { gap: 12px; min-width: 0; }
+body.brand-taif14 .taif-brandmark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  padding: 16px 20px;
+  background: transparent;
+}
+/* Native 142×40 pixels; padding is greater than 1T. No effects on the mark. */
+body.brand-taif14 .taif-brandmark img {
+  display: block;
+  width: 142px;
+  height: 40px;
+  max-width: none;
+  object-fit: contain;
+  filter: none;
+  transform: none;
+  opacity: 1;
+  box-shadow: none;
+}
+body.brand-taif14 .brand h1 { font-family: Arial, Helvetica, sans-serif; font-size: 19px; font-weight: 700; color: #234124; }
+body.brand-taif14 .brand .brand-subtitle { font-size: 11px; color: #596953; }
+body.brand-taif14 #geometry-notice { display: none !important; }
+body.brand-taif14 #workspace { height: calc(100% - 86px); }
+body.brand-taif14 .quiet { border-color: #c2c8b7; border-radius: 5px; }
+body.brand-taif14 .quiet:hover { background: #edf2e8; }
+body.brand-taif14 :is(button, a, select, canvas):focus-visible { outline: 3px solid #9E652E; outline-offset: 3px; }
+body.brand-taif14.process-mode :is(button, a, select, canvas):focus-visible { outline-color: #e5cc9d; }
+body.brand-taif14 :is(.view-modes, #site-views) { border-color: #b7bfaa; border-radius: 6px; }
+body.brand-taif14 .view-modes button[aria-pressed="true"],
+body.brand-taif14 #site-views button.active { background: #116a0f; color: #fff; }
+body.brand-taif14 .toolbar button[aria-pressed="true"],
+body.brand-taif14 :is(#focus, #tour-start, #tour-resume, #selection #object13) { background: #116a0f; color: #fff; border-color: #116a0f; }
+body.brand-taif14 .compass svg path:first-child { fill: #116a0f; }
+body.brand-taif14 .spinner { border-top-color: #116a0f; }
+body.brand-taif14 .panel { border-color: #b5bea8; background: #fcfcf8f5; }
+body.brand-taif14 .detail-link { color: #116a0f; }
+body.brand-taif14.process-mode .view-modes { background: #19271eeb; border-color: #5b624d; }
+body.brand-taif14.process-mode .view-modes button { color: #e4e9df; }
+body.brand-taif14.process-mode .view-modes button[aria-pressed="true"] { background: #BB9959; color: #172117; }
+body.brand-taif14 #process-panel { background: #16241c; color: #eef0e9; border-color: #5a5c43; scrollbar-color: #777958 #16241c; }
+body.brand-taif14 #process-panel #process-select { background: #233326; color: #fff; border-color: #76765a; font-family: Arial, Helvetica, sans-serif; }
+body.brand-taif14 :is(#home13, #testLab, #terms13, #home13 p) { font-family: Arial, Helvetica, sans-serif; }
+body.brand-taif14 :is(#home13, #testLab) button,
+body.brand-taif14 #zoom13 { font-family: Arial, Helvetica, sans-serif; background: #293d2d; color: #f2f5ee; border-color: #737458; }
+body.brand-taif14 #home13 #say13,
+body.brand-taif14 #tabs13 [aria-pressed="true"],
+body.brand-taif14 #testLab #feedback button { background: #BB9959; color: #172117; border-color: #BB9959; }
+body.brand-taif14 #home13 button:hover,
+body.brand-taif14 #testLab button:hover,
+body.brand-taif14 #zoom13:hover { border-color: #d5bc8a; }
+body.brand-taif14 #home13 #exits13,
+body.brand-taif14 #return13 button,
+body.brand-taif14 #repeat13 { background: #1c2b21; color: #ddc694; }
+body.brand-taif14 #spoken13 { border-left-color: #BB9959; color: #e8d6b1; }
+body.brand-taif14 #tracker13 { background: #1e3023; }
+body.brand-taif14 #testLab[open] { background: #1a2c20; border-color: #777454; }
+body.brand-taif14 :is(#testLab, #terms13, #tracker13) summary { color: #dfc99e; }
+body.brand-taif14 #routeContext12 { background: #1b2c21; border-color: #637057; }
+body.brand-taif14 #routeContext12 :is(small, label, summary) { color: #d8c6a4; }
+body.brand-taif14 #routeProgress12 { color: #dfc99e; font-family: Arial, Helvetica, sans-serif; }
+body.brand-taif14 .route-context-cells > div { background: #2a3c2c; }
+body.brand-taif14 .route-context-cells .current12 { background: #394b30; border-left-color: #BB9959; }
+body.brand-taif14 .route-context-cells span { font-family: Arial, Helvetica, sans-serif; }
+body.brand-taif14 #watchScene12 { background: #2b3f2d; border-color: #72785b; color: #f0efe2; }
+body.brand-taif14 #onMap13 { background: #293f2b; color: #f0efe2; border-color: #72785b; font-family: Arial, Helvetica, sans-serif; }
+body.brand-taif14 #learning10 button,
+body.brand-taif14 .process-sequence button { background: #293d2d; color: #f2f5ee; border-color: #737458; }
+body.brand-taif14 #learning10 button[aria-pressed="true"] { background: #3a5236; border-color: #c1b481; }
+body.brand-taif14 #learning10 #experiment10 { background: #293b29; }
+body.brand-taif14 #learning10 :is(#experiment10, #routeDetails10) summary { color: #ddc694; }
+body.brand-taif14 #process-controls { background: #19271ef0; border-color: #5b624d; }
+body.brand-taif14 #process-controls button { background: #283b2d; color: #f3f5ef; border-color: #697258; }
+body.brand-taif14 #process-controls button.primary,
+body.brand-taif14 .process-sequence button:last-child { background: #BB9959; color: #172117; border-color: #BB9959; }
+body.brand-taif14 #process-story-state { background: #334534; }
+body.brand-taif14 #process-story-state span { background: #BB9959; }
+body.brand-taif14 .process-flow-list button { background: #213327; border-color: #5e6a51; }
+body.brand-taif14 .process-flow-list button:hover { background: #314a36; border-color: #a89c70; }
+body.brand-taif14 .process-flow-list .flow-to { color: #b9c9b5; }
+body.brand-taif14 .process-node-label.selected,
+body.brand-taif14 #process-labels.compact-labels .process-node-label.selected .node-number { background: #BB9959; border-color: #d2b477; color: #172117; }
+body.brand-taif14 #process-labels.compact-labels .process-node-label.selected { background: transparent; }
+body.brand-taif14 #districts13 button { font-family: Arial, Helvetica, sans-serif; }
+/* Site pins retain their semantic --pin colors and map links are untouched. */
+body.brand-taif14 #districts13 #selected13 { background: #116a0f; color: #fff; border-color: #b6cba3; }
+body.brand-taif14 #episode13 { background: #19291f; border-color: #7a795a; }
+body.brand-taif14 #episode13 :is(h2, select, button) { font-family: Arial, Helvetica, sans-serif; }
+body.brand-taif14 #episode13 :is(select, button) { background: #2b3e2e; border-color: #717755; color: #f1f3ea; }
+body.brand-taif14 #episode13 #toLesson13 { background: #BB9959; color: #172117; border-color: #BB9959; }
+body.brand-taif14 #episode13 :is(label, small) { color: #ddc9a0; }
+body.brand-taif14 #sources-dialog { background: #fcfcf7; border-top: 3px solid #BB9959; }
+body.brand-taif14 #sources-dialog #close-sources { background: #116a0f; color: #fff; border: 0; border-radius: 5px; min-height: 40px; padding: 8px 14px; }
+/* Smaller headers downsample the same logo; clear space scales with it. */
+body.brand-taif14.embedded header { height: 72px; padding: 3px 14px 3px 2px; }
+body.brand-taif14.embedded .taif-brandmark { padding: 14px; }
+body.brand-taif14.embedded .taif-brandmark img { width: 113.6px; height: 32px; }
+body.brand-taif14.embedded .brand { gap: 4px; }
+body.brand-taif14.embedded .brand h1 { font-size: 16px; }
+body.brand-taif14.embedded .brand .brand-subtitle { display: block; font-size: 10px; }
+body.brand-taif14.embedded #workspace { height: calc(100% - 72px); }
+@media (max-width:800px) {
+  body.brand-taif14 header { height: 76px; padding: 3px 12px 3px 2px; gap: 7px; }
+  body.brand-taif14 .taif-brandmark { padding: 14px; }
+  body.brand-taif14 .taif-brandmark img { width: 113.6px; height: 32px; }
+  body.brand-taif14 .brand { gap: 4px; }
+  body.brand-taif14 .brand h1 { font-size: 16px; }
+  body.brand-taif14 #workspace { height: calc(100% - 76px); }
+  body.brand-taif14 .brand .brand-subtitle { font-size: 10px; }
+  body.brand-taif14 .header-actions button { min-height: 38px; }
+}
+@media (max-width:580px) {
+  body.brand-taif14 .brand-caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+  body.brand-taif14 .header-actions { gap: 7px; }
+  body.brand-taif14 header, body.brand-taif14.embedded header { justify-content: space-between; }
+}
