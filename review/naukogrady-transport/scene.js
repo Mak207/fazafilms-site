@@ -910,11 +910,11 @@ const obstacles=[];
 const cfoMode=!archiveRequested;
 const proposalMode=!cfoMode&&new URLSearchParams(location.search).get("proposals")==="1";
 const extendedMode=cfoMode&&extendedRequested;
-const cfo=cfoMode?(await import("./cfo-concepts.js?v=20261212-15")).buildCfoConcepts(THREE,scene):null;
-if(extendedMode)(await import("./cfo-experience.js?v=20261212-15")).extendCfo(THREE,scene,cfo);
+const cfo=cfoMode?(await import("./cfo-concepts.js?v=20261212-16")).buildCfoConcepts(THREE,scene):null;
+if(extendedMode)(await import("./cfo-experience.js?v=20261212-16")).extendCfo(THREE,scene,cfo);
 let cinema=null;
 if(extendedMode){
- const film=await import("./cfo-cinema.js?v=20261212-15");
+ const film=await import("./cfo-cinema.js?v=20261212-16");
  film.finishExhibits(THREE,cfo);
  renderer.toneMappingExposure=.97;
  scene.background.setHex(0x11151a);scene.fog.color.copy(scene.background);
@@ -1694,7 +1694,7 @@ function cfoCamera(name,id,top=false){
 function refreshCfoCameras(){if(!extendedMode)return;CAMERAS.axon={pos:new THREE.Vector3(26.1,22.0,33.4),target:new THREE.Vector3(10.27,.55,15.94)};for(const [name,id] of [["family","cfo-family"],["scope","cfo-scope"],["transform","cfo-transform"],["city","cfo-city"]]){cfoCamera(name,id);cfoCamera(name+"Top",id,true);}
  const se=editable.get("cfo-scope");if(se){const x=se.root.position.x,z=se.root.position.z;CAMERAS.scopeActor={pos:new THREE.Vector3(x-3.1,3.55,z+4.9),target:new THREE.Vector3(x,.96,z+.45)};}
  const ce=editable.get("cfo-city");if(ce){const x=ce.root.position.x,z=ce.root.position.z;CAMERAS.cityActor={pos:new THREE.Vector3(x+4.9,3.55,z+5.0),target:new THREE.Vector3(x,.96,z+.38)};}
- const e=editable.get("cfo-robots");if(e){const d=e.root.position.clone().sub(e.origin);CAMERAS.robots={pos:new THREE.Vector3(15.65,2.62,13.35).add(d),target:new THREE.Vector3(14,1.95,8.8).add(d)};}
+ const e=editable.get("cfo-robots");if(e){const d=e.root.position.clone().sub(e.origin);CAMERAS.robots={pos:new THREE.Vector3(15.65,2.62,13.35).add(d),target:new THREE.Vector3(14,1.95,8.8).add(d)};CAMERAS.robotsDepth={pos:new THREE.Vector3(17.65,2.95,12.55).add(d),target:new THREE.Vector3(14,1.98,9.20).add(d)};}
 }
 refreshCfoCameras();
 const initialCameraName=CAMERAS[hashName]?hashName:CAMERAS[sharedState?.camera]?sharedState.camera:CAMERAS[sharedState?.zone]?sharedState.zone:(cfoMode?"axon":"overview");

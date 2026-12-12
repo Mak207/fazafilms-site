@@ -12,8 +12,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@400;500;600&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css?v=cfo-20261212-15">
-  <script defer src="./page.js?v=cfo-20261212-15"></script>
+  <link rel="stylesheet" href="./style.css?v=cfo-20261212-16">
+  <script defer src="./page.js?v=cfo-20261212-16"></script>
   <script type="importmap">
     {
       "imports": {
@@ -21,7 +21,7 @@
       }
     }
   </script>
-  <script type="module" src="./scene.js?v=cfo-20261212-15"></script>
+  <script type="module" src="./scene.js?v=cfo-20261212-16"></script>
 </head>
 <body>
 <script>const p=new URLSearchParams(location.search);const archive=p.get("archive")==="1"||p.get("cfo")==="0"||p.get("proposals")==="1";document.body.dataset.cfo=String(!archive);document.body.dataset.cfoExtended=String(!archive&&p.get("extended")!=="0");if(!archive)document.title="ЦФО · технологии для человека — ФАЗА";</script>
@@ -44,7 +44,7 @@
         <h1 id="page-title">ЦФО<span>.</span><br>Наукограды<br>и транспортная<br>инфраструктура<span>.</span></h1>
         <p class="hero-lead">Зал ЦФО галереи «Путешествие по России»: панорама «Золотое кольцо России», модуль «Транспортная инфраструктура» с экранными лентами и площадка «Наукограды» с макетами кампуса.</p>
       </div>
-      <div class="cfo-release-banner new-cfo-nav"><strong>ЦФО · обновлённая 3D-лаборатория</strong><span>Пять интерактивов · шесть посетителей · три медиа-скульптуры · коллективный CityScope · v15</span><a href="#interactive">Открыть 3D-просмотр</a></div>
+      <div class="cfo-release-banner new-cfo-nav"><strong>ЦФО · обновлённая 3D-лаборатория</strong><span>Пять интерактивов · шесть посетителей · три медиа-скульптуры · коллективный CityScope · двухслойные роборуки · v16</span><a href="#interactive">Открыть 3D-просмотр</a></div>
       <script>if(document.body.dataset.cfo==="true"){document.getElementById("page-title").innerHTML="ЦФО<span>.</span><br>Технологии<br>для человека<span>.</span>";document.querySelector(".hero-lead").textContent="Коллективные интерактивы, цифровые сервисы и кинетические шоу. Новый вариант наполнения.";}</script>
     </section>
 
@@ -68,12 +68,12 @@
             <div class="edit-actions"><button type="button" id="editMove" aria-pressed="false">Переместить</button><button type="button" id="editDelete">Удалить</button><button type="button" id="editCancel" aria-label="Снять выбор">×</button></div>
             <p id="editHint" role="status">Перетащите экспонат.</p>
           </div>
-          <div class="cinema-controls" id="cinemaControls" hidden><label for="cinemaQuality">Качество 3D</label><select id="cinemaQuality" aria-label="Качество 3D"></select><span id="cinemaVersion" hidden>v15 · ГОРОД, КОТОРЫЙ МЫ ВЫБИРАЕМ</span></div>
+          <div class="cinema-controls" id="cinemaControls" hidden><label for="cinemaQuality">Качество 3D</label><select id="cinemaQuality" aria-label="Качество 3D"></select><span id="cinemaVersion" hidden>v16 · РОБОРУКИ 3D</span></div>
           <div class="viewer-cameras" role="group" aria-label="Точки обзора">
             <button type="button" data-camera="overview" class="is-active">Общий вид</button>
             <button type="button" data-camera="plan">План сверху</button>
             <button type="button" data-camera="axon">Аксонометрия</button>
-            <button type="button" data-extended-camera data-camera="family" hidden>Семья</button><button type="button" data-extended-camera data-camera="scope" hidden>CityScope</button><button type="button" data-extended-camera data-camera="transform" hidden>Кинетическая стена</button><button type="button" data-cfo-camera data-camera="robots" hidden>Роборуки</button><button type="button" data-cfo-camera data-camera="city" hidden>Умный город</button><button type="button" data-cfo-camera data-camera="cityTop" hidden>Стол сверху</button><button type="button" data-camera="ring">Золотое кольцо</button>
+            <button type="button" data-extended-camera data-camera="family" hidden>Семья</button><button type="button" data-extended-camera data-camera="scope" hidden>CityScope</button><button type="button" data-extended-camera data-camera="transform" hidden>Кинетическая стена</button><button type="button" data-cfo-camera data-camera="robots" hidden>Роборуки</button><button type="button" data-extended-camera data-camera="robotsDepth" hidden>Роборуки · глубина</button><button type="button" data-cfo-camera data-camera="city" hidden>Умный город</button><button type="button" data-cfo-camera data-camera="cityTop" hidden>Стол сверху</button><button type="button" data-camera="ring">Золотое кольцо</button>
             <button type="button" data-camera="transport">Транспорт</button>
             <button type="button" data-camera="naukograds">Наукограды</button>
             <button type="button" data-camera="visitor">Посетитель</button>
@@ -126,7 +126,7 @@
               <strong>Роборуки · кинетические медиа-скульптуры</strong>
               <label for="robotVariant">Медиа-скульптура</label><select id="robotVariant"></select><p id="robotVariantInfo" class="layout-help"></p><p id="robotState">Готово к запуску</p>
               <div class="cfo-buttons"><button id="robotStart" type="button">Запустить шоу</button><button id="robotPause" type="button">Пауза</button><button id="robotReset" type="button">Сброс</button></div>
-              <p class="layout-help">Три виртуальные композиции на одной платформе. «Пространственный пазл» — два объёмных взаимодополняющих блока с активными боковыми гранями по видеореференсу. 44 секунды движения и общий медиаконтент. Не управление настоящими роботами.</p>
+              <p class="layout-help">Три виртуальные композиции на одной платформе. «Пространственный пазл 3D» — две взаимодополняющие жёсткие группы из 30 кубических секций, распределённых в двух рядах по глубине (шаг 52 см). Разные контуры переднего и заднего ряда образуют настоящие углубления. Выберите ракурс «Роборуки · глубина». 44 секунды движения и общий медиаконтент. Не управление настоящими роботами.</p>
             </div>
             <div id="cfoCityPanel" class="cfo-control" data-station-panel="cfo-city" hidden>
               <strong>Город против ИИ · движение</strong><p class="layout-help">Машины, светофоры и очереди. Поставьте блок на улицу и сравните обычные и адаптивные фазы при одинаковом потоке. Пять сетей доступны отдельно.</p>
