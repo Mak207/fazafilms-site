@@ -1,4 +1,5 @@
-import { buildReliefWall } from "./cfo-relief.js?v=20261212-14";
+import { createPlanning } from "./cfo-planning.js?v=20261212-15";
+import { buildReliefWall } from "./cfo-relief.js?v=20261212-15";
 
 /* FAZA CFO: original concept prototypes informed by tangible-interface research.
  * All service/city/biometric states are synthetic. No external accounts, medical readings or actuator commands. */
@@ -182,15 +183,30 @@ export function extendCfo(THREE,scene,cfo){
    const g=new THREE.Group();g.position.set(sx(i),.928,sz(i));g.userData.cfoScopeTile=i;scopeRoot.add(g);tileGroups.push(g);
    const base=box(scopeRoot,.58,.035,.53,muted,sx(i),.916,sz(i));base.userData.cfoScopeTile=i;
  }
+ const planning=createPlanning(THREE,scopeRoot,sx,sz,types);
+ const swaps=new Map();
  const parkSurface=m(0x486f57,.9,0);
  const roadMat=m(0x192a34,.85,.04),laneMat=m(0xd7d8c9,.52,.06),windowLight=m(0xf4deab,.4,.03,0xd1a76b,.45);
  for(let i=0;i<7;i++){const x=-1.89+i*.63;box(scopeRoot,.048,.012,2.32,roadMat,x,.925,0);for(let j=0;j<8;j++)box(scopeRoot,.008,.005,.12,laneMat,x,.935,-1.01+j*.28);}
  for(let j=0;j<5;j++){const z=-1.16+j*.58;box(scopeRoot,3.8,.012,.048,roadMat,0,.926,z);for(let i=0;i<12;i++)box(scopeRoot,.12,.005,.008,laneMat,-1.72+i*.31,.936,z);}
- const traffic=[];for(let i=0;i<8;i++){const v=new THREE.Group();box(v,.074,.035,.028,i%2?white:yellow,0,.019,0);box(v,.030,.018,.024,glass,-.004,.044,0);scopeRoot.add(v);traffic.push(v);}
  const changedOutline=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([V(-.285,.01,-.265),V(.285,.01,-.265),V(.285,.01,.265),V(-.285,.01,.265)]),new THREE.LineBasicMaterial({color:0x9ffff0,transparent:true,opacity:.9}));changedOutline.visible=false;scopeRoot.add(changedOutline);
- let scopeTime=0;
- function updateScope(dt){scopeTime+=dt;for(let i=0;i<traffic.length;i++){const v=traffic[i],h=i%2===0;const f=(scopeTime*(.32+i*.014)+i*.61)%(h?3.7:2.22);v.position.set(h?-1.85+f:-1.89+(i%6)*.63,.942,h?-1.16+Math.floor(i/2)*.58:-1.11+f);v.rotation.y=h?0:-Math.PI/2;}if(scopeState.flash>0){scopeState.flash=Math.max(0,scopeState.flash-dt);changedOutline.material.opacity=.6+.35*Math.sin(scopeState.flash*9);}changedOutline.visible=scopeState.flash>0;}
-
+ function finishSwap(i){
+  const a=swaps.get(i);if(!a)return;
+  a.old.traverse(o=>{if(o.isInstancedMesh)o.dispose();});a.old.removeFromParent();
+  a.g.position.y=.928;a.g.visible=true;a.g.scale.setScalar(1);swaps.delete(i);
+ }
+ function updateScope(dt){
+  planning.update(dt);
+  for(const [i,a] of swaps){
+   a.t+=dt;
+   const oldPhase=THREE.MathUtils.smoothstep(a.t,0,.62),newPhase=THREE.MathUtils.smoothstep(a.t,.58,1.30);
+   a.old.position.y=.928+Math.sin(oldPhase*Math.PI)*.21-oldPhase*.09;
+   a.old.scale.setScalar(Math.max(.001,1-oldPhase));a.old.visible=a.t<.62;
+   a.g.visible=a.t>=.55;a.g.position.y=.928+.32*(1-newPhase);a.g.scale.setScalar(.85+.15*newPhase);
+   if(a.t>=1.30)finishSwap(i);
+  }
+  if(scopeState.flash>0){scopeState.flash=Math.max(0,scopeState.flash-dt);changedOutline.material.opacity=.6+.35*Math.sin(scopeState.flash*9);}changedOutline.visible=scopeState.flash>0;
+ }
  function redrawTile(i){
   const g=tileGroups[i];g.traverse(o=>{if(o.isInstancedMesh)o.dispose();});g.clear();
   const t=scopeState.tiles[i],material=scoMaterials[t];
@@ -229,21 +245,33 @@ export function extendCfo(THREE,scene,cfo){
   if(t==="school"){box(g,.13,.025,.007,white,0,.186,d/2+.014);}
  }
  function recomputeScope(){
-  const homes=scopeState.tiles.map((t,i)=>t==="home"?i:-1).filter(i=>i>=0);scopeState.homes=homes.length;
-  const dist=(a,b)=>Math.abs(a%6-b%6)+Math.abs(Math.floor(a/6)-Math.floor(b/6));
-  let covered=0,sum=0;
-  for(const a of homes){for(const type of ["school","clinic","work"]){const list=scopeState.tiles.map((t,i)=>t===type?i:-1).filter(i=>i>=0);const d=list.length?Math.min(...list.map(b=>dist(a,b))):8;sum+=d;if(d<=2)covered++;}}
-  scopeState.access=homes.length?Math.round(100*covered/(homes.length*3)):0;
-  scopeState.distance=homes.length?Math.round(sum/(homes.length*3)*10)/10:0;
-  scopeState.green=Math.round(scopeState.tiles.filter(t=>t==="park").length/24*100);
-  const g=scopeDisplay.g;header(g,"CITYSCOPE · ГОРОД","Учебный квартал: меняйте физические блоки");
-  const values=[[scopeState.access+"%","Рядом с услугами"],[scopeState.distance.toFixed(1),"Средний путь, клетки"],[scopeState.green+"%","Доля парков"]];
-  values.forEach(([v,l],i)=>{const x=55+i*505;g.fillStyle="#24404c";g.fillRect(x,318,470,315);g.fillStyle="#8de5d8";g.font="bold 96px Arial";g.fillText(v,x+22,454);g.fillStyle="#d9e8ea";g.font="29px Arial";g.fillText(l,x+22,555);});if(scopeState.baseline){const b=scopeState.baseline;g.font="bold 30px Arial";g.fillStyle="#e4d59e";const signed=n=>n>0?"+"+n:String(n);g.fillText("B − A: доступность "+signed(scopeState.access-b.access)+" п.п.  ·  путь "+signed(Math.round((scopeState.distance-b.distance)*10)/10)+"  ·  парки "+signed(scopeState.green-b.green)+" п.п.",55,725);}
-  scopeDisplay.t.needsUpdate=true;
+  const stats=planning.recompute(scopeState.tiles);const {routes,...metrics}=stats;Object.assign(scopeState,metrics);
+  const g=scopeDisplay.g;header(g,"CITYSCOPE · ГОРОД","Планировка → маршруты жителей → доступность");
+  const val=n=>n===null?"—":n.toFixed(1)+" мин";
+  const values=[[scopeState.access+"%","Услуги ≤ 8 мин"],[val(scopeState.minutes.school),"Школа"],[val(scopeState.minutes.clinic),"Клиника"],[val(scopeState.minutes.park),"Парк"]];
+  values.forEach(([v,l],i)=>{const x=55+i*376;g.fillStyle="#24404c";g.fillRect(x,298,350,236);g.fillStyle="#8de5d8";g.font="bold 65px Arial";g.fillText(v,x+15,405);g.fillStyle="#d9e8ea";g.font="30px Arial";g.fillText(l,x+15,484);});
+  g.font="bold 32px Arial";g.fillStyle="#e1e9e9";g.fillText("Жильё "+scopeState.homes+" / 24  ·  Рабочие кварталы "+scopeState.jobs+"  ·  Парки "+scopeState.green+"%  ·  Работа "+val(scopeState.minutes.work),55,600);
+  if(scopeState.baseline){const b=scopeState.baseline,signed=n=>n>0?"+"+n:String(n);g.font="bold 30px Arial";g.fillStyle="#e4d59e";g.fillText("B − A: услуги "+signed(scopeState.access-b.access)+" п.п.  ·  парки "+signed(scopeState.green-b.green)+" п.п.  ·  работа "+signed(scopeState.jobs-b.jobs)+" кв.",55,675);}
+  g.font="25px Arial";g.fillStyle="#afc7d0";g.fillText("Учебный масштаб: 1 клетка = 4 минуты. Не реальный городской прогноз.",55,746);scopeDisplay.t.needsUpdate=true;
  }
- function saveScopeBaseline(){scopeState.baseline={access:scopeState.access,distance:scopeState.distance,green:scopeState.green,tiles:scopeState.tiles.slice()};recomputeScope();}
- function setTile(i,type=scopeState.selected){if(!Number.isInteger(i)||i<0||i>=24||!types.some(t=>t.id===type))return false;if(scopeState.tiles[i]===type)return false;scopeState.tiles[i]=type;scopeState.changes++;scopeState.lastTile=i;scopeState.flash=2.5;changedOutline.position.set(sx(i),.959,sz(i));redrawTile(i);recomputeScope();return true;}
- function resetScope(){scopeState.tiles=tileState.slice();scopeState.changes=0;scopeState.flash=0;scopeState.lastTile=-1;scopeState.baseline=null;tileTargets.length=0;for(let i=0;i<24;i++)redrawTile(i);recomputeScope();}
+ function saveScopeBaseline(){
+  scopeState.baseline={access:scopeState.access,distance:scopeState.distance,green:scopeState.green,homes:scopeState.homes,jobs:scopeState.jobs,minutes:{...scopeState.minutes},coverage:{...scopeState.coverage},tiles:scopeState.tiles.slice()};recomputeScope();
+ }
+ function setTile(i,type=scopeState.selected){
+  if(!Number.isInteger(i)||i<0||i>=24||!types.some(t=>t.id===type)||scopeState.tiles[i]===type)return false;
+  finishSwap(i);
+  const g=tileGroups[i],old=new THREE.Group();old.position.copy(g.position);old.userData.nonPhysical=true;scopeRoot.add(old);while(g.children.length)old.add(g.children[0]);
+  scopeState.tiles[i]=type;scopeState.changes++;scopeState.lastTile=i;scopeState.flash=2.5;
+  changedOutline.position.set(sx(i),.981,sz(i));redrawTile(i);
+  g.position.y=.928+.32;g.visible=false;swaps.set(i,{old,g,t:0});
+  recomputeScope();return true;
+ }
+ function resetScope(){
+  for(const i of [...swaps.keys()])finishSwap(i);
+  scopeState.tiles=tileState.slice();scopeState.changes=0;scopeState.flash=0;scopeState.lastTile=-1;scopeState.baseline=null;tileTargets.length=0;
+  planning.token.visible=false;planning.setView("all");
+  for(let i=0;i<24;i++)redrawTile(i);recomputeScope();
+ }
  for(let i=0;i<24;i++)redrawTile(i);recomputeScope();spot(scopeRoot,0,3.9,.25,[0,.9,0]);
  // 03: Vertical, colored kinetic relief; independent virtual displacement of 2560 elements.
  const transformRoot=root("cfo-transform","Пульс команды · кинетическая стена",3,22,4.2,2.1,Math.PI/2);
@@ -255,7 +283,7 @@ export function extendCfo(THREE,scene,cfo){
  const specs={
   "cfo-family":{title:"Один день семьи",theme:"Государственные и повседневные сервисы",roles:"10 человек, 5 пар",duration:"60–120 с",foot:"5,4 × 2,4 м",meaning:"Одна жизненная ситуация вместо отдельных экранов услуг.",mechanic:"Две роли на каждом из пяти этапов: запись/личность, льготы/билеты, платежи, логистика, получение. Когда все десять действий выполнены, ровер доставляет предмет. Пять пар стоят по двум длинным сторонам; подписанные жетоны и подсветка связывают этапы, итог — доставка и световой финал. В браузере нажмите на жетоны или кнопки.",hardware:"Стол с RFID/NFC-жетонами, подсветкой, общей панелью и ограждённой трассой ровера; все данные вымышлены.",limit:"Один браузерный курсор; физическая цепочка и одновременный ввод не испытаны."},
   "cfo-city":{title:"Город против ИИ",theme:"Умный город",roles:"10 человек, 5 пар сетей",duration:"60–90 с",foot:"5,7 × 3,45 м",meaning:"Город устойчив, когда системы могут перестраивать потоки.",mechanic:"Два режима. Движение: реальные в 3D миниатюрные автомобили, светофоры, очереди, блокирование улицы и сравнение обычных и адаптивных фаз при одинаковом входном потоке. Сети: пять условных сетей, до 10 блоков, поиск обходов и доступность услуг. Демонстрация с аватаром показывает подход к консоли, предъявление блока и переключение фаз.",hardware:"Макет, физические блоки с метками, камера/датчики, общая визуализация.",limit:"Детерминированная учебная симуляция и BFS, не обученная ИИ-модель, не транспортный прогноз и не карта реальных сетей."},
-  "cfo-scope":{title:"Город, который мы выбираем",theme:"Умный город / качество жизни",roles:"10 человек, 5 пар типов объектов",duration:"60–120 с",foot:"4,4 × 2,8 м",meaning:"Городская планировка влияет на доступность повседневных услуг.",mechanic:"Переставляйте 24 квартала из пяти типов: жильё, работа, школа, клиника, парк. Система пересчитывает долю ближайших услуг, средний путь в клетках и зелёные зоны; сохраните вариант А и сравните с вариантом Б.",hardware:"Физические маркированные блоки, оптическое распознавание, локальная симуляция и общая проекция.",limit:"Авторская учебная модель по принципу CityScope; не код MIT, не городские прогнозы."},
+  "cfo-scope":{title:"Город, который мы выбираем",theme:"Умный город / качество жизни",roles:"10 человек, 5 пар типов объектов",duration:"60–120 с",foot:"4,4 × 2,8 м",meaning:"Городская планировка влияет на доступность повседневных услуг.",mechanic:"24 квартала пяти типов. Выберите модуль и замените квартал, увидите пешеходные маршруты от домов до ближайших услуг. Четыре посетителя последовательно предлагают школу, клинику, парк и жильё. Расчёт времени по уличной сетке, доступности в пределах 8 условных минут, доли парков и числа рабочих кварталов. Сравнение A/B показывает и выгоды, и компромиссы.",hardware:"Физические маркированные блоки, оптическое распознавание, локальная симуляция и общая проекция.",limit:"Авторская учебная модель по принципу CityScope; не код MIT, не городские прогнозы."},
   "cfo-transform":{title:"Пульс команды · кинетическая стена",theme:"Человек будущего / коллективное взаимодействие",roles:"10 человек, 10 независимых вкладов",duration:"45–90 с",foot:"4,2 × 2,1 м",meaning:"Изображение и коллективные действия становятся физическим рельефом.",mechanic:"Вертикальная матрица 64 × 40 (2560 виртуальных объёмных пикселей). Пять цветных картин: горы, город, океан, цветок, космос; четыре абстрактных режима. Каждый элемент меняет вылет и цвет. Десять сигналов меняют глубину и движение картины; ручной выбор или автогалерея.",hardware:"Концепция горизонтально выдвигаемых модулей с цветными лицевыми гранями, жёсткий вертикальный корпус, отдельная консоль и защищённая рабочая зона. Тип приводов, ход, нагрузки и защита требуют проектирования.",limit:"Авторская виртуальная адаптация принципа shape display, не реконструкция конкретной установки из ролика. Не измеряет здоровье. Физические механизмы не испытаны."},
   "cfo-robots":{title:"Роборуки · кинетические медиа-скульптуры",theme:"Беспилотники и роботы",roles:"8–10 зрителей, 2–5 пар выбора",duration:"44 с шоу",foot:"7,4 × 4,2 м",meaning:"Синхронность и согласование движений создают единый результат.",mechanic:"Три композиции: «Пространственный пазл» (основная, взаимодополняющие объёмные блоки по видеореференсу), «Портал», «Грань». В основном шоу две части собираются в квадратный медиарельеф, раскрываются и вращаются в глубину; боковые грани светятся. Два манипулятора синхронизируют движение и медиаконтент.",hardware:"Промышленные роботы с независимой защитной системой и сервисным доступом; концептуальный образ.",limit:"Только виртуальная кинематика, не промышленная программа; точные рабочие зоны и защита требуют проектирования."}
  };
@@ -266,7 +294,7 @@ export function extendCfo(THREE,scene,cfo){
    if(!auto||(userBusy.get(id)||0)>performance.now())return;
    const entry=cfo.rootList.find(a=>a.id===id);if(!entry||!entry.root.visible)return;
    if(id==="cfo-family"&&familyState.completed<10)familyAction(familyState.roles.indexOf(false));
-   if(id==="cfo-scope"){const i=(index*5+scopeState.changes*7)%24;setTile(i,types[(index+scopeState.changes+1)%5].id);}
+   // CityScope layouts are only changed by explicit user actions or the visible four-role demo.
    if(id==="cfo-transform"){const i=(index+transformState.changes)%10;transformAction(i);}
    if(id==="cfo-robots"&&!cfo.robot.state.running)cfo.robot.start();
  }
@@ -274,7 +302,7 @@ export function extendCfo(THREE,scene,cfo){
  cfo.update=dt=>{baseUpdate(dt);updateFamily(dt);updateScope(dt);updateTransform(dt);};
  Object.assign(cfo,{
   family:{root:familyRoot,state:familyState,roles:familyRoles,pads:familyPads,act:familyAction,reset:resetFamily,update:updateFamily},
-  scope:{root:scopeRoot,state:scopeState,types,tiles:tileGroups,targets:tileGroups,act:setTile,reset:resetScope,saveBaseline:saveScopeBaseline},
+  scope:{root:scopeRoot,state:scopeState,types,tiles:tileGroups,targets:tileGroups,act:setTile,reset:resetScope,saveBaseline:saveScopeBaseline,planning,update:updateScope},
   transform:relief,
   specs,manual,avatarInteract,interactionCounts,canAuto:id=>auto&&(userBusy.get(id)||0)<=performance.now(),setAuto:v=>{auto=!!v;},getAuto:()=>auto
  });

@@ -303,3 +303,14 @@ body[data-cfo=true] .cfo-brief[hidden]{display:grid!important}body[data-cfo=true
 .relief-picture-title{font-size:15px;font-weight:650;color:#b8e3dd;margin:10px 0 7px}.cfo-control #transformMode{margin-bottom:8px}.cfo-control #transformRoles{margin-top:9px}
 
 #cityTrafficMetrics[hidden],#cityNetworkMetrics[hidden]{display:none!important}#cityActorStatus{color:#b7dfd7;min-height:1.6em}#cityActorDemo{font-weight:700}#cityTrafficMetrics small{font-size:10px}
+
+.station-label{margin-top:12px!important;font-weight:650!important}
+[data-station-panel][hidden]{display:none!important}
+#scopeActorDemo{background:#386b60;border-color:#78b5a3;color:#f0fff9;font-weight:700}
+#scopeShowStatus{min-height:1.6em;color:#a8e5d7}
+.scope-roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:6px 0}
+.scope-roles span{background:#192a24;border:1px solid #3c574a;border-radius:6px;padding:7px;font-size:11px;overflow-wrap:anywhere}
+.scope-roles span[data-done=true]{background:#295346;color:#d4ffeb;border-color:#6ab39c}
+.scope-compare{width:100%;border-collapse:collapse;font-size:10px;line-height:1.4;margin:10px 0}
+.scope-compare th,.scope-compare td{text-align:left;padding:6px 3px;border-bottom:1px solid #365047}
+.scope-compare thead{color:#a7beb6}.scope-compare td:nth-child(3){color:#9fe1d4;font-weight:650}
