@@ -5,7 +5,7 @@
   const placeholder = document.getElementById('viewerPlaceholder');
   const launch = document.getElementById('modelLaunch');
   const modelStatus = document.getElementById('modelStatus');
-  const defaultHelp = 'Перетаскивайте для вращения. Приближайте колесом или двумя пальцами.';
+  const defaultHelp = 'Нажмите на название площадки или дважды на объект, чтобы увидеть эпизод фильма.';
   let modelRequested = false;
   let modelReady = false;
   let modelTimer;
@@ -24,17 +24,19 @@
     modeButtons.forEach((button) => {
       button.setAttribute('aria-pressed', String((button.dataset.modelMode === 'process') === processActive));
     });
+    if(shell.dataset.still){modelStatus.textContent='Режим иллюстраций. Выбирайте стадию и включайте рассказ.';return}
     modelStatus.textContent = processActive
       ? 'Выбирайте главы или стадии. Световые точки показывают направление потоков на условной схеме.'
       : defaultHelp;
   }
 
   function selectMode(mode, stageId = null) {
-    const command = stageId ? 'process.step' : mode === 'process' ? 'process.open' : 'process.close';
+    if(!video.paused)video.pause();
+    const command = mode==='map'?'map.show':stageId ? 'process.step' : mode === 'process' ? 'process.open' : 'process.close';
     const extra = stageId ? { stageId } : {};
-    const separate = new URL('./interactive/index.html?v=12', location.href);
+    const separate = new URL('./interactive/index.html?v=13', location.href);
     if (mode === 'process') separate.searchParams.set('mode', 'process');
-    if (stageId) separate.searchParams.set('stage', stageId);
+    if (stageId) separate.searchParams.set(mode==='map'?'map':'stage',stageId);
     document.getElementById('openModelSeparate').href = separate.href;
     if (modelReady) {
       sendCommand(command, extra);
@@ -63,14 +65,17 @@
     frame.hidden = false;
     const viewerURL = new URL(frame.dataset.src, location.href);
     if (pendingCommand?.mode === 'process') viewerURL.searchParams.set('mode', 'process');
-    if (pendingCommand?.extra.stageId) viewerURL.searchParams.set('stage', pendingCommand.extra.stageId);
+    if (pendingCommand?.extra.stageId) viewerURL.searchParams.set(pendingCommand.mode==='map'?'map':'stage',pendingCommand.extra.stageId);
+    if(new URLSearchParams(location.search).has('still'))viewerURL.searchParams.set('still','1');
     frame.src = viewerURL.href;
     modelTimer = window.setTimeout(() => {
       if (!modelReady) {
-        showViewer();
-        modelStatus.textContent = 'Модель ещё загружается. Если сцена не появилась, откройте её отдельно по ссылке справа.';
+        if(!viewerURL.searchParams.has('still')){
+          viewerURL.searchParams.set('still','1');frame.src=viewerURL.href;
+          modelStatus.textContent='Открываем иллюстрации для вашего устройства.';
+        }else{showViewer();modelStatus.textContent='Откройте модель отдельно по ссылке справа.'}
       }
-    }, 45000);
+    }, 23000);
   }
 
   launch.addEventListener('click', () => selectMode('process'));
@@ -92,6 +97,7 @@
     if (event.origin !== window.location.origin || event.source !== frame.contentWindow) return;
     const data = event.data;
     if (!data || data.namespace !== 'taif-viewer' || data.version !== 1) return;
+    if(data.type==='clip.play'){video.pause();return}if(data.still)shell.dataset.still='1';
     if (data.type === 'ready') {
       modelReady = true;
       window.clearTimeout(modelTimer);
@@ -193,12 +199,12 @@
       `Эпизод ${String(next + 1).padStart(2, '0')} из ${scenes.length}`;
     sceneTitle.textContent = scene.title;
     document.getElementById('filmSceneCopy').textContent = scene.copy;
-    const url = new URL('./interactive/index.html?v=12', location.href);
+    const url = new URL('./interactive/index.html?v=13', location.href);
     if (scene.stage !== 'site') {
       url.searchParams.set('mode', 'process');
       url.searchParams.set('stage', scene.stage);
     }
-    sceneLink.href = url.href;
+    document.getElementById('filmMap13').style.display=scene.stage==='site'||shell.dataset.still?'none':'';sceneLink.href = url.href;
     sceneLink.firstChild.nodeValue = scene.stage === 'site' ? 'Открыть площадку ' : 'Разобрать в 3D ';
   }
 
@@ -221,11 +227,16 @@
   for (const event of ['timeupdate', 'seeking', 'loadedmetadata']) {
     video.addEventListener(event, () => showScene(video.currentTime));
   }
+  document.querySelector('#filmMap13').onclick=()=>{
+    const scene=scenes[activeIndex];video.pause();bookmark=video.hasAttribute('src')?video.currentTime:scene.time
+    document.getElementById('returnScene').textContent=scene.title;resume.textContent='Продолжить фильм с '+stamp(bookmark)
+    sceneReturn.hidden=false;selectMode('map',scene.stage);sceneReturn.scrollIntoView({block:'start'})
+  }
   sceneLink.addEventListener('click', event => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     const scene = scenes[activeIndex];
-    const end = video.ended ? scene.time : video.currentTime;
+    const end = !video.hasAttribute('src')||video.ended ? scene.time : video.currentTime;
     bookmark = Number.isFinite(end) ? end : scene.time;
     video.pause();
     document.getElementById('returnScene').textContent = scene.title;
@@ -244,6 +255,23 @@
     video.scrollIntoView({block: 'center'});
     video.focus({preventScroll: true});
   });
+  const restore=document.querySelector('#restore13'),saveKey='taif-nk.film.13';
+  let savedTime=0;
+  try{savedTime=Number(localStorage.getItem(saveKey))}catch{}
+  if(!initialEpisode && savedTime>=3 && savedTime<184.8){
+    restore.textContent='Продолжить с '+stamp(savedTime);
+    restore.hidden=false;
+    restore.onclick=()=>playFilm(false,savedTime);
+  }
+  video.addEventListener('play',()=>{restore.hidden=true;if(modelReady)sendCommand('process.pause')});
+  function remember(){
+    try{
+      if(video.ended||video.currentTime>184.8)localStorage.removeItem(saveKey)
+      else if(video.currentTime>=3&&!video.seeking)localStorage.setItem(saveKey,String(video.currentTime))
+    }catch{}
+  }
+  for(const name of ['timeupdate','pause','ended'])video.addEventListener(name,remember);
+  window.addEventListener('pagehide',remember);
   showScene(initialEpisode?.time ?? 0);
   // No autoplay and no playback outside the visible tab.
   document.addEventListener('visibilitychange', () => {
