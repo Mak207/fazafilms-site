@@ -902,15 +902,16 @@ const PARK_PEOPLE = [
 const AVATAR_ROOT = "./assets/models/park/";
 
 /* Visitor navigation: clearance-aware grid, independent destinations. */
-const AVATAR_RADIUS = 0.34;
+const AVATAR_RADIUS=extendedRequested?.62:.42;
+const PEER_CLEARANCE=extendedRequested?1.24:.84;
 const GRID=.29;
 const NX=Math.ceil(HALL_W/GRID),NZ=Math.ceil(HALL_D/GRID);
 const obstacles=[];
 const cfoMode=!archiveRequested;
 const proposalMode=!cfoMode&&new URLSearchParams(location.search).get("proposals")==="1";
 const extendedMode=cfoMode&&extendedRequested;
-const cfo=cfoMode?(await import("./cfo-concepts.js?v=20261210-7")).buildCfoConcepts(THREE,scene):null;
-if(extendedMode)(await import("./cfo-experience.js?v=20261211-9")).extendCfo(THREE,scene,cfo);
+const cfo=cfoMode?(await import("./cfo-concepts.js?v=20261212-10")).buildCfoConcepts(THREE,scene):null;
+if(extendedMode)(await import("./cfo-experience.js?v=20261212-10")).extendCfo(THREE,scene,cfo);
 document.body.dataset.cfoExtended=String(extendedMode);
 document.body.dataset.cfo=String(cfoMode);
 if(cfoMode)document.querySelector(".geometry-audit[aria-label=\"Геометрическая привязка\"] > p").textContent="Габариты получены из векторной схемы 19.12.2024 с оценочной привязкой к DXF сборочного DWG. Медианное расхождение привязки около 0,68 м. Высота 4,2 м предварительная. Новые интерактивы и отделка — авторские концепты, а не утверждённые конструктивные решения. Аксонометрия показывает условный разрез стен.";
@@ -919,7 +920,7 @@ if(cfoMode){
  document.getElementById("page-title").innerHTML="ЦФО<span>.</span><br>Технологии<br>для человека<span>.</span>";
  document.querySelector(".hero-lead").textContent="Новый вариант наполнения. Пять тематических зон, коллективное участие, физические действия и кинетические шоу. На этой стадии показаны "+(extendedMode?"пять":"два")+" рабочих виртуальных прототипов.";
  document.getElementById("interactive-title").textContent="Новые интерактивы · 3D-лаборатория";
- document.querySelector(".interactive-heading > p").textContent=extendedMode?"Пять прототипов: цифровые услуги, городские сети, CityScope, кинетическая поверхность и роботизированное шоу. Шесть виртуальных посетителей переходят между стендами. Все сценарии — учебные и концептуальные.":"Роборуки с экранными кубами и город с блокируемыми коммуникациями. Геометрия зала сохранена; прежняя экспозиция скрыта в отдельном режиме, чтобы сравнивать новые варианты.";
+ document.querySelector(".interactive-heading > p").textContent=extendedMode?"Пять прототипов: цифровые услуги, городские сети, CityScope, кинетическая поверхность и роботизированное шоу. Шесть виртуальных посетителей переходят между стендами. Все сценарии — учебные и концептуальные.":"Роборуки с кинетическими медиа-скульптурами и город с блокируемыми коммуникациями. Геометрия зала сохранена; прежняя экспозиция скрыта в отдельном режиме, чтобы сравнивать новые варианты.";
 }
 const PROPOSALS=[{"id":"barge","title":"Бурлацкая лямка","description":"Канат с ограниченным ходом и датчиком усилия; тяга перемещает баржу в экранном сюжете.","foot":[2.254,2.117],"x":15.162,"z":17.7,"yaw":4.71238898038469,"working":[2.8,4.0],"workCenter":[14.4,17.7],"approach":[13.483,17.7],"sourceZone":"6 · Ярославская область","sourcePosition":[-8.2,-1.8],"sourceYaw":28.0,"sourceStatus":"зафиксированная привязка; применен ранее пропущенный поворот 28°"},{"id":"glass","title":"Дыхание стекла","description":"Ручной мех, сопло и датчик давления; выдувание, огранка и преломление света.","foot":[0.934,1.514],"x":1.937,"z":18.9,"yaw":1.5707963267948966,"working":[1.6,3.0],"workCenter":[2.5,18.900000000000002],"approach":[3.314,18.9],"sourceZone":"12 · Мастерская","sourcePosition":[10.49,-11.9],"sourceYaw":180.0,"sourceStatus":"размещается; тыльный сервис остается вне потока"},{"id":"regional","title":"Окна на Волгу","description":"Три арочных окна, датчик жеста и сценарий раскрытия пейзажей Волги.","foot":[5.803,0.626],"x":17.693,"z":17.6,"yaw":1.5707963267948966,"working":[6.2,2.4],"workCenter":[18.400000000000002,17.6],"approach":[18.626,17.6],"sourceZone":"5 · Тверская область","sourcePosition":[-18.6,11.5],"sourceYaw":180.0,"sourceStatus":"выведено из плоскости северной перегородки и развернуто экранной стороной к посетителю"},{"id":"bells","title":"Голоса колоколов","description":"Три полноразмерных корпуса с независимыми голосами и местами участников.","foot":[6.383,1.631],"x":13.9,"z":9.196,"yaw":0.0,"working":[7.1,3.8],"workCenter":[13.9,10.100000000000001],"approach":[13.9,10.631],"sourceZone":"7 · Московская область","sourcePosition":[-20.2,-12.4],"sourceYaw":180.0,"sourceStatus":"новая оболочка заменяет дублирующую звонницу; три голоса сохраняются"},{"id":"craft","title":"Городецкая роза","description":"Деревянное блюдо, кисть и камера над рабочей поверхностью.","foot":[1.801,0.998],"x":6.1,"z":26.221,"yaw":3.141592653589793,"working":[2.4,2.8],"workCenter":[6.1000000000000005,25.5],"approach":[6.1,25.102],"sourceZone":"12 · Мастерская","sourcePosition":[13.89,-11.9],"sourceYaw":180.0,"sourceStatus":"размещается в отдельной ячейке"},{"id":"passport","title":"Билет путешественника","description":"Стол, штамп и считывающая камера; выбор остановок путешествия.","foot":[1.844,0.939],"x":16.399,"z":24.8,"yaw":1.5707963267948966,"working":[2.5,2.9],"workCenter":[17.2,24.8],"approach":[17.489,24.8],"sourceZone":"13 · Выбор путешествия","sourcePosition":[18.35,0.2],"sourceYaw":0.0,"sourceStatus":"рабочая проектная привязка; требует финального утверждения"},{"id":"loom","title":"Узор в четыре руки","description":"Ткацкая рама, две рукоятки, челнок и поочерёдные проходы.","foot":[2.621,1.687],"x":8.623,"z":23.4,"yaw":1.5707963267948966,"working":[5.1,2.4],"workCenter":[8.8,23.400000000000002],"approach":[10.087,23.4],"sourceZone":"12 · Текстильная мастерская","sourcePosition":[17.29,-11.9],"sourceYaw":90.0,"sourceStatus":"зафиксирована поперечная постановка"},{"id":"soundmap","title":"Волга на слух","description":"Рельефная карта Волги, три клавиши выбора участка и звуковое сопровождение.","foot":[1.916,1.149],"x":15.5,"z":20.655,"yaw":0.0,"working":[2.6,3.0],"workCenter":[15.5,21.400000000000002],"approach":[15.5,21.849],"sourceZone":"3 · Карта Золотого кольца","sourcePosition":[25.8,10.5],"sourceYaw":0.0,"sourceStatus":"показан как вариант замены конфликтующего наполнения, не как дополнительный объект"},{"id":"shadow","title":"Оживи Нижегородскую ярмарку","description":"Оптическая скамья, каретка и фигура зазывалы; запуск панорамы ярмарки.","foot":[1.607,1.084],"x":16.0,"z":7.228,"yaw":3.141592653589793,"working":[2.4,2.7],"workCenter":[16.0,6.6000000000000005],"approach":[16.0,6.066],"sourceZone":"11 · Праздник","sourcePosition":[5.8,-6.2],"sourceYaw":18.0,"sourceStatus":"прибор размещается; панорама требует подтверждения стены"}];
 const proposalAssemblies=[];
@@ -993,16 +994,17 @@ function convexHull(points){
  return lo.slice(0,-1).concat(hi.slice(0,-1));
 }
 function initialFootprint(e){
- if(e.proposal||e.cfo)return e.foot.map(p=>p.slice());
+ if(e.proposal)return e.foot.map(p=>p.slice());
  const points=e.foot?e.foot.map(p=>p.slice()):[];
  e.root.traverse(o=>{
   if(!o.isMesh||o.userData.nonPhysical)return;
+  for(let n=o;n&&n!==e.root;n=n.parent)if(!n.visible)return;
   if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();
   const b=o.geometry.boundingBox;
   if(!b||b.isEmpty())return;
   const corners=[];
   for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y])for(const z of [b.min.z,b.max.z])corners.push(new THREE.Vector3(x,y,z).applyMatrix4(o.matrixWorld));
-  if(Math.max(...corners.map(v=>v.y))<=.075||Math.min(...corners.map(v=>v.y))>=1.98)return;
+  if(Math.max(...corners.map(v=>v.y))<=.075||Math.min(...corners.map(v=>v.y))>=2.15)return;
   corners.forEach(v=>points.push([v.x,v.z]));
  });
  if(points.length<3)points.push([e.origin.x-.15,e.origin.z-.15],[e.origin.x+.15,e.origin.z-.15],[e.origin.x+.15,e.origin.z+.15],[e.origin.x-.15,e.origin.z+.15]);
@@ -1046,7 +1048,20 @@ function refreshObstacles(){
  navPolygons=[...fixedWallPolygons,...[...editable.values()].filter(e=>!e.removed&&!e.modeHidden).map(e=>polyRecord(footprintAt(e)))];
  obstacles.length=0;
 }
-refreshObstacles();
+// Reject old saved placements that are now geometrically invalid; keep original layout as fallback.
+function validateLoadedLayout(){
+ const active=[...editable.values()].filter(e=>!e.modeHidden&&!e.removed);
+ for(const e of active){
+  if(e.root.position.distanceTo(e.origin)<.001)continue;
+  const poly=footprintAt(e);
+  if(!e.wall&&(poly.some(([x,z])=>!pointInHall(x,z))||SOURCE_WALLS.some(w=>polygonsOverlap(poly,w)))||
+     active.some(o=>o!==e&&polygonsOverlap(poly,footprintAt(o)))){
+    e.root.position.copy(e.origin);
+  }
+ }
+ scene.updateMatrixWorld(true);
+}
+validateLoadedLayout();refreshObstacles();
 function nearEdges(x,z,r,edges){const r2=r*r;for(const e of edges){if(x<e.x0-r||x>e.x1+r||z<e.z0-r||z>e.z1+r)continue;const a=e.a,b=e.b,dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1)));if((x-a[0]-t*dx)**2+(z-a[1]-t*dz)**2<r2)return true;}return false;}
 function navigable(x,z,extra=0){const r=AVATAR_RADIUS+extra;if(!pointInHall(x,z)||nearEdges(x,z,r,hallEdges))return false;for(const b of navPolygons){if(x<b.x0-r||x>b.x1+r||z<b.z0-r||z>b.z1+r)continue;if(inPoly(x,z,b.poly)||nearEdges(x,z,r,b.edges))return false;}for(const b of obstacles){const dx=Math.max(b.x0-x,0,x-b.x1),dz=Math.max(b.z0-z,0,z-b.z1);if(dx*dx+dz*dz<r*r)return false;}return true;}
 
@@ -1055,7 +1070,7 @@ function clearSegment(a,b,avoid=null,extra=0) {
   for(let i=0;i<=n;i++) {
     const x=a.x+(b.x-a.x)*i/n,z=a.z+(b.z-a.z)*i/n;
     if(!navigable(x,z,extra)) return false;
-    if(avoid&&(Array.isArray(avoid)?avoid:[avoid]).some(o=>Math.hypot(x-o.x,z-o.z)<.7599))return false;
+    if(avoid&&(Array.isArray(avoid)?avoid:[avoid]).some(o=>Math.hypot(x-o.x,z-o.z)<PEER_CLEARANCE-.0001))return false;
   }
   return true;
 }
@@ -1090,7 +1105,7 @@ function nearest(x,z,avoid=null,from=null) {
   let best=null,dist=Infinity;
   for(const p of walkable) {
     const d=(p.x-x)**2+(p.z-z)**2;
-    if(d>=dist || (avoid&&(Array.isArray(avoid)?avoid:[avoid]).some(o=>Math.hypot(p.x-o.x,p.z-o.z)<.82)))continue;
+    if(d>=dist || (avoid&&(Array.isArray(avoid)?avoid:[avoid]).some(o=>Math.hypot(p.x-o.x,p.z-o.z)<PEER_CLEARANCE+.08)))continue;
     if(from&&!clearSegment(from,p,avoid))continue;
     best=p;dist=d;
   }
@@ -1137,17 +1152,17 @@ function updatePOIS(){
   let candidates=[[a.x0-.82,z],[a.x1+.82,z],[x,a.z0-.82],[x,a.z1+.82]];
   if(extendedMode){
    candidates=[];
-   for(const t of [-.30,0,.30]){candidates.push([x+t*ww,a.z0-.84],[x+t*ww,a.z1+.84]);}
-   for(const t of [-.24,.24])candidates.push([a.x0-.84,z+t*dd],[a.x1+.84,z+t*dd]);
+   for(const t of [-.31,0,.31]){candidates.push([x+t*ww,a.z0-1.08],[x+t*ww,a.z1+1.08]);}
+   for(const t of [-.26,.26])candidates.push([a.x0-1.08,z+t*dd],[a.x1+1.08,z+t*dd]);
   }
-  const found=[];for(const [ax,az] of candidates){const n=nearest(ax,az);if(!n||Math.hypot(n.x-ax,n.z-az)>.64||found.some(p=>Math.hypot(p.x-n.x,p.z-n.z)<.82))continue;found.push(n);}
+  const found=[];for(const [ax,az] of candidates){const n=nearest(ax,az);if(!n||Math.hypot(n.x-ax,n.z-az)>.64||found.some(p=>Math.hypot(p.x-n.x,p.z-n.z)<(extendedMode?1.08:.82)))continue;found.push(n);}
   return found.map((node,i)=>({id:e.id+":"+i,station:e.id,node,look:[x,z]}));
  });
 }
 updatePOIS();
 const visitors=[];
 function peers(v){return visitors.filter(o=>o!==v);}
-function peerClear(v,q,limit=.76){
+function peerClear(v,q,limit=PEER_CLEARANCE){
  return peers(v).every(o=>{
   const dx=q.x-v.x,dz=q.z-v.z,den=dx*dx+dz*dz;
   const t=den?Math.max(0,Math.min(1,((o.x-v.x)*dx+(o.z-v.z)*dz)/den)):0;
@@ -1156,7 +1171,7 @@ function peerClear(v,q,limit=.76){
 }
 function chooseDestination(v,avoid=null) {
  const others=peers(v);
- const freeGoal=n=>others.every(o=>Math.hypot(n.x-o.x,n.z-o.z)>.94&&(!o.goal||Math.hypot(n.x-o.goal.x,n.z-o.goal.z)>.93));
+ const freeGoal=n=>others.every(o=>Math.hypot(n.x-o.x,n.z-o.z)>PEER_CLEARANCE+.20&&(!o.goal||Math.hypot(n.x-o.goal.x,n.z-o.goal.z)>PEER_CLEARANCE+.16));
  const eligible=POIS.filter(p=>Math.hypot(p.node.x-v.x,p.node.z-v.z)>1.6&&freeGoal(p.node)&&p.station!==v.lastStation);
  let options=eligible.filter(p=>!v.recent.includes(p.station));
  if(!options.length)options=eligible;
@@ -1180,67 +1195,98 @@ function initVisitor(holder, person, mixer, walk, idle, play) {
  if(!start)throw Error("No valid visitor spawn");
  const v={holder,mixer,walk,idle,play,x:start.x,z:start.z,yaw:person.start%2?Math.PI:0,speed:person.speed,velocity:0,path:[],goal:null,poi:null,recent:[],lastStation:null,state:"idle",wait:.35+person.start*.31,stuck:0,trips:0,walkWeight:0,gestureWeight:0,gesture:null,didInteract:false,arrivals:0,history:[],index:person.start};
  holder.position.set(v.x,0,v.z);holder.rotation.y=v.yaw;
+ v.rig=mixer?holder.children[0]:null;v.rigBase=v.rig?.position.clone();v.gaitSpeed=walk?.cfoStrideSpeed||.98;
+ v.feet=v.rig?[v.rig.getObjectByName("mixamorigLeftToeBase"),v.rig.getObjectByName("mixamorigRightToeBase")].filter(Boolean):[];
+ v.lock=null;v.distanceTraveled=0;v.phaseTravel=0;
  scene.add(holder);visitors.push(v);return v;
 }
+function applyGait(v,dt,moved,yawDelta){
+ if(!v.mixer)return;
+ const stepDistance=moved>1e-7?moved:Math.abs(yawDelta)*.22;
+ const active=stepDistance>1e-7,weight=active?1:0;
+ v.walkWeight+=(weight-v.walkWeight)*(1-Math.exp(-dt*(active?24:12)));
+ // No idle clip advancing in a translated pose. Walk phase comes from measured displacement.
+ const gestureTarget=!active&&v.state==="idle"&&v.didInteract&&v.wait>.55&&v.gesture?1:0;
+ v.gestureWeight+=(gestureTarget-v.gestureWeight)*(1-Math.exp(-dt*5));
+ const gw=(1-v.walkWeight)*v.gestureWeight;
+ if(v.walk&&v.idle&&v.walk!==v.idle){
+  v.walk.setEffectiveWeight(v.walkWeight);
+  v.idle.setEffectiveWeight(Math.max(0,1-v.walkWeight-gw));
+  v.walk.setEffectiveTimeScale(dt>0?stepDistance/(dt*v.gaitSpeed):0);
+ }
+ if(v.play)for(const a of v.play)if(a)a.setEffectiveWeight(a===v.gesture?gw:0);
+ v.mixer.update(dt);v.distanceTraveled+=moved;v.phaseTravel+=stepDistance;
+ // Small planted-toe correction in holder-local space. It cannot change the path center.
+ if(v.rig&&v.rigBase){
+  v.holder.updateMatrixWorld(true);
+  const feet=v.feet.map(b=>({bone:b,world:b.getWorldPosition(new THREE.Vector3())})).sort((a,b)=>a.world.y-b.world.y);
+  const f=feet[0];
+  const straight=moved>1e-6&&Math.abs(yawDelta)<.045&&v.walkWeight>.92&&f&&f.world.y<.045;
+  if(straight){
+   if(v.lock?.bone!==f.bone)v.lock={bone:f.bone,anchor:f.world.clone()};
+   const err=v.lock.anchor.clone().sub(f.world);err.y=0;err.applyQuaternion(v.holder.quaternion.clone().invert());
+   const offset=v.rig.position.clone().sub(v.rigBase).add(err);offset.y=0;if(offset.length()>.065)offset.setLength(.065);
+   v.rig.position.copy(v.rigBase).add(offset);
+  }else{
+   v.lock=null;v.rig.position.lerp(v.rigBase,1-Math.exp(-dt*9));
+  }
+  v.holder.updateMatrixWorld(true);
+ }
+}
 function updateVisitor(v,dt,animateRig=true) {
- let moved=0;
+ let moved=0;const oldYaw=v.yaw;
  if(v.state==="idle"){
   v.velocity=0;v.wait-=dt;
   if(v.poi&&v.wait>0){
    const angle=turnVisitor(v,v.poi.look[0],v.poi.look[1],dt);
-   if(!v.didInteract&&Math.abs(angle)<.45){
+   if(!v.didInteract&&Math.abs(angle)<.16){
     v.didInteract=true;v.lastStation=v.poi.station;v.recent.push(v.lastStation);if(v.recent.length>3)v.recent.shift();
-    v.history.push(v.lastStation);v.arrivals++;v.gesture=v.play?.[v.index%2]||null;if(v.gesture){v.gesture.reset().play();}
+    v.history.push(v.lastStation);v.arrivals++;
+    const waveSafe=navigable(v.x,v.z,.22)&&peers(v).every(o=>Math.hypot(o.x-v.x,o.z-v.z)>PEER_CLEARANCE+.35);
+    v.gesture=v.play?.[waveSafe?v.index%2:0]||null;if(v.gesture){v.gesture.reset().play();}
     if(extendedMode&&v.lastStation.startsWith("cfo-"))cfo.avatarInteract(v.lastStation,v.index);
    }
   }
   if(v.wait<=0)chooseDestination(v);
  }else{
-  while(v.path.length&&Math.hypot(v.path[0].x-v.x,v.path[0].z-v.z)<.027)v.path.shift();
+  while(v.path.length&&Math.hypot(v.path[0].x-v.x,v.path[0].z-v.z)<.022)v.path.shift();
   const p=v.path[0];
   if(!p){v.state="idle";v.wait=v.poi?3.4+Math.random()*4.1:.4+Math.random();v.velocity=0;v.didInteract=false;}
   else{
-   const dx=p.x-v.x,dz=p.z-v.z,d=Math.hypot(dx,dz),angle=turnVisitor(v,p.x,p.z,dt);
-   const turnScale=Math.max(.08,Math.cos(Math.min(Math.PI/2,Math.abs(angle))));
-   let target=v.speed*turnScale;
-   if(v.path.length===1)target=Math.min(target,Math.sqrt(2*1.1*d));
-   else if(d<.45){const q=v.path[1],next=Math.atan2(q.x-p.x,q.z-p.z),bend=Math.abs(Math.atan2(Math.sin(next-v.yaw),Math.cos(next-v.yaw)));target=Math.min(target,v.speed*(1-Math.min(1,bend/Math.PI)*.65));}
-   // Slow before peers rather than oscillating at the exclusion radius.
-   const others=peers(v);const forward=others.filter(o=>((o.x-v.x)*dx+(o.z-v.z)*dz)>0).map(o=>Math.hypot(o.x-v.x,o.z-v.z));const nearestPeer=forward.length?Math.min(...forward):99;
-   if(nearestPeer<1.38)target=Math.min(target,Math.max(.10,(nearestPeer-.76)*1.5));
-   v.velocity+=Math.max(-1.6*dt,Math.min(1.0*dt,target-v.velocity));
-   const step=Math.min(d,v.velocity*dt),candidate={x:v.x+dx/d*step,z:v.z+dz/d*step};
-   const safe=step>0&&clearSegment(v,candidate)&&peerClear(v,candidate);
-   if(safe){v.x=candidate.x;v.z=candidate.z;moved=step;v.stuck=0;}
-   else{v.velocity=0;v.stuck+=dt;}
-   if(v.stuck>.85+v.index*.19){
-    // Retreat if crowded; otherwise try a different goal around the current neighbours.
-    const close=others.filter(o=>Math.hypot(o.x-v.x,o.z-v.z)<1.10);
-    if(close.length){
-     const retreat=walkable.filter(q=>{const d=Math.hypot(q.x-v.x,q.z-v.z);return d>.28&&d<2.1&&others.every(o=>Math.hypot(q.x-o.x,q.z-o.z)>.96)&&peerClear(v,q)&&clearSegment(v,q);}).sort((a,b)=>Math.hypot(a.x-v.x,a.z-v.z)-Math.hypot(b.x-v.x,b.z-v.z))[0];
-     if(retreat){v.path=[retreat];v.goal=retreat;v.poi=null;v.stuck=0;}
-     else chooseDestination(v,others);
-    }else chooseDestination(v,others.filter(o=>Math.hypot(o.x-v.x,o.z-v.z)<3.2));
+   const dx=p.x-v.x,dz=p.z-v.z,d=Math.hypot(dx,dz),desired=Math.atan2(dx,dz);turnVisitor(v,p.x,p.z,dt);
+   const angle=Math.abs(Math.atan2(Math.sin(desired-v.yaw),Math.cos(desired-v.yaw)));
+   // Turn first, then advance. Never translate sideways while playing a forward walk.
+   if(angle>.16){v.velocity=0;v.stuck=0;}
+   else{
+    let target=v.speed*Math.cos(angle);
+    if(v.path.length===1)target=Math.min(target,Math.sqrt(2*1.05*d));
+    else if(d<.58){const q=v.path[1],next=Math.atan2(q.x-p.x,q.z-p.z),bend=Math.abs(Math.atan2(Math.sin(next-v.yaw),Math.cos(next-v.yaw)));target=Math.min(target,v.speed*(1-Math.min(1,bend/Math.PI)*.74));}
+    const others=peers(v),forward=others.filter(o=>((o.x-v.x)*dx+(o.z-v.z)*dz)>0).map(o=>Math.hypot(o.x-v.x,o.z-v.z)),near=forward.length?Math.min(...forward):99;
+    if(near<PEER_CLEARANCE+.62)target=Math.min(target,Math.max(.06,(near-PEER_CLEARANCE)*1.5));
+    v.velocity+=Math.max(-1.9*dt,Math.min(1.05*dt,target-v.velocity));
+    const step=Math.min(d,v.velocity*dt),candidate={x:v.x+dx/d*step,z:v.z+dz/d*step};
+    const safe=step>0&&clearSegment(v,candidate)&&peerClear(v,candidate);
+    if(safe){v.x=candidate.x;v.z=candidate.z;moved=step;v.stuck=0;}
+    else{v.velocity=0;v.stuck+=dt;}
+    if(v.stuck>.85+v.index*.19){
+     const close=others.filter(o=>Math.hypot(o.x-v.x,o.z-v.z)<PEER_CLEARANCE+.32);
+     if(close.length){
+      const retreat=walkable.filter(q=>{const d=Math.hypot(q.x-v.x,q.z-v.z);return d>.28&&d<2.1&&others.every(o=>Math.hypot(q.x-o.x,q.z-o.z)>PEER_CLEARANCE+.16)&&peerClear(v,q)&&clearSegment(v,q);}).sort((a,b)=>Math.hypot(a.x-v.x,a.z-v.z)-Math.hypot(b.x-v.x,b.z-v.z))[0];
+      if(retreat){v.path=[retreat];v.goal=retreat;v.poi=null;v.stuck=0;}
+      else chooseDestination(v,others);
+     }else chooseDestination(v,others.filter(o=>Math.hypot(o.x-v.x,o.z-v.z)<3.2));
+    }
    }
   }
  }
  v.holder.position.set(v.x,0,v.z);v.holder.rotation.y=v.yaw;
- const actualSpeed=dt>0?moved/dt:0,weight=Math.min(1,actualSpeed/.18);
- v.walkWeight+=(weight-v.walkWeight)*(1-Math.exp(-dt*9));
- const gestureTarget=v.state==="idle"&&v.didInteract&&v.wait>.55&&v.gesture?1:0;
- v.gestureWeight+=(gestureTarget-v.gestureWeight)*(1-Math.exp(-dt*5));
- if(animateRig&&v.mixer){
-  const gw=(1-v.walkWeight)*v.gestureWeight;
-  if(v.walk&&v.idle&&v.walk!==v.idle){v.walk.setEffectiveWeight(v.walkWeight);v.idle.setEffectiveWeight(Math.max(0,1-v.walkWeight-gw));v.walk.setEffectiveTimeScale(Math.max(.15,Math.min(1.4,actualSpeed/.9)));}
-  if(v.play)for(const a of v.play){if(a)a.setEffectiveWeight(a===v.gesture?gw:0);}
-  v.mixer.update(dt);
- }
+ if(animateRig)applyGait(v,dt,moved,v.yaw-oldYaw);
 }
 
 function turnVisitor(v,x,z,dt) {
   const desired=Math.atan2(x-v.x,z-v.z);
   const diff=Math.atan2(Math.sin(desired-v.yaw),Math.cos(desired-v.yaw));
-  v.yaw+=Math.max(-2.8*dt,Math.min(2.8*dt,diff));
+  v.yaw+=Math.max(-2.45*dt,Math.min(2.45*dt,diff));
   return diff;
 }
 
@@ -1291,21 +1337,31 @@ function createParkVisitor(person, gltf) {
   holder.add(shadow);
 
   const mixer = new THREE.AnimationMixer(rig);
-  const makeAction = function(name) {
+  const hips=rig.getObjectByName("mixamorigHips");
+  const rest=hips?hips.position.clone():new THREE.Vector3();
+  const rootAudit=[];
+  const makeAction=function(name){
     const original=THREE.AnimationClip.findByName(gltf.animations||[],name);
     if(!original)return null;
-    const clip=original.clone();
-    // Holder owns world locomotion; remove drift from horizontal hip motion.
+    const clip=original.clone();let stride=.98;
+    // The exported Walk clip starts with an absolute translation of -1.2/-1.45 m.
+    // Remove BOTH the constant origin offset and the accumulated travel; holder owns world motion.
     clip.tracks.forEach(track=>{
       if(!/Hips.*\.position$/i.test(track.name)||track.getValueSize()!==3)return;
-      const values=track.values,n=track.times.length;
-      for(const axis of [0,2]){
-        const first=values[axis],last=values[(n-1)*3+axis];
-        for(let i=0;i<n;i++)values[i*3+axis]-=(last-first)*(track.times[i]-track.times[0])/Math.max(1e-6,track.times[n-1]-track.times[0]);
+      const values=track.values,n=track.times.length,duration=Math.max(1e-6,track.times[n-1]-track.times[0]);
+      const first=[values[0],values[2]],last=[values[(n-1)*3],values[(n-1)*3+2]];
+      if(name==="Walk"){const measured=Math.hypot(last[0]-first[0],last[1]-first[1])/duration;if(measured>.25&&measured<3)stride=measured;}
+      for(let i=0;i<n;i++){
+       const t=(track.times[i]-track.times[0])/duration;
+       values[i*3]=rest.x+THREE.MathUtils.clamp(values[i*3]-(first[0]+(last[0]-first[0])*t),-.075,.075);
+       values[i*3+2]=rest.z+THREE.MathUtils.clamp(values[i*3+2]-(first[1]+(last[1]-first[1])*t),-.085,.085);
       }
+      rootAudit.push({clip:name,first,last,stride});
     });
-    return mixer.clipAction(clip).play();
+    const action=mixer.clipAction(clip).play();action.cfoStrideSpeed=stride;return action;
   };
+  holder.userData.rootMotionAudit=rootAudit;
+
   const idle=makeAction("Idle"),walk=makeAction("Walk")||idle;const gestures=[makeAction("Talk"),makeAction("Wave")];gestures.forEach(a=>a?.setEffectiveWeight(0));
   if(idle)idle.setEffectiveWeight(1);
   if(walk&&walk!==idle)walk.setEffectiveWeight(0);
@@ -1363,7 +1419,7 @@ function cfoCamera(name,id,top=false){
  CAMERAS[name]={pos,target};
 }
 function refreshCfoCameras(){if(!extendedMode)return;CAMERAS.axon={pos:new THREE.Vector3(26.1,22.0,33.4),target:new THREE.Vector3(10.27,.55,15.94)};for(const [name,id] of [["family","cfo-family"],["scope","cfo-scope"],["transform","cfo-transform"],["city","cfo-city"]]){cfoCamera(name,id);cfoCamera(name+"Top",id,true);}
- const e=editable.get("cfo-robots");if(e){const d=e.root.position.clone().sub(e.origin);CAMERAS.robots={pos:new THREE.Vector3(17.6,2.85,12.3).add(d),target:new THREE.Vector3(14,1.65,8.8).add(d)};}
+ const e=editable.get("cfo-robots");if(e){const d=e.root.position.clone().sub(e.origin);CAMERAS.robots={pos:new THREE.Vector3(14.9,2.48,13.05).add(d),target:new THREE.Vector3(14,1.85,8.8).add(d)};}
 }
 refreshCfoCameras();
 const initialCameraName=CAMERAS[hashName]?hashName:CAMERAS[sharedState?.camera]?sharedState.camera:CAMERAS[sharedState?.zone]?sharedState.zone:(cfoMode?"axon":"overview");
@@ -1718,7 +1774,7 @@ function validPlacement(e,x,z,ignoreVisitors=false){
  for(const other of editable.values())if(other!==e&&!other.removed&&!other.modeHidden&&polygonsOverlap(poly,footprintAt(other)))return "Место занято: "+other.name+".";
  if(!ignoreVisitors){
   const edges=edgesOf(poly);
-  if(visitors.some(v=>inPoly(v.x,v.z,poly)||nearEdges(v.x,v.z,.40,edges)))return "На этом месте посетитель. Выберите другое место.";
+  if(visitors.some(v=>inPoly(v.x,v.z,poly)||nearEdges(v.x,v.z,AVATAR_RADIUS+.03,edges)))return "На этом месте посетитель. Выберите другое место.";
  }
  return "";
 }
@@ -1760,7 +1816,7 @@ function restoreEdit(e){
  const baseline=Math.abs(x-e.origin.x)<1e-6&&Math.abs(z-e.origin.z)<1e-6;
  if(issue&&baseline){
   const original=footprintAt(e),movedConflict=[...editable.values()].some(o=>o!==e&&!o.removed&&!o.modeHidden&&(o.root.position.distanceTo(o.origin)>.001)&&polygonsOverlap(original,footprintAt(o)));
-  const personConflict=visitors.some(v=>inPoly(v.x,v.z,original)||nearEdges(v.x,v.z,.4,edgesOf(original)));
+  const personConflict=visitors.some(v=>inPoly(v.x,v.z,original)||nearEdges(v.x,v.z,AVATAR_RADIUS+.03,edgesOf(original)));
   if(!movedConflict&&!personConflict)issue="";
  }
  if(issue){editMessage("Нельзя вернуть на прежнее место: "+issue+" Освободите место.",true);return;}
@@ -1791,7 +1847,8 @@ function moveEditPointer(ev){
  let x=d.start.x+q.x-d.anchor.x,z=d.start.z+q.z-d.anchor.z;
  if(d.entry.wall){x=d.entry.origin.x;z=Math.max(14.98,Math.min(25.57,z));}
  d.issue=validPlacement(d.entry,x,z);d.valid=!d.issue;
- d.entry.root.position.x=x;d.entry.root.position.z=z;refreshEditBox(d.valid);editMessage(d.valid?"Отпустите кнопку, чтобы сохранить новое место.":d.issue,!d.valid);return true;
+ if(d.valid){d.entry.root.position.x=x;d.entry.root.position.z=z;}else{d.entry.root.position.copy(d.start);}
+ refreshEditBox(d.valid);editMessage(d.valid?"Отпустите кнопку, чтобы сохранить новое место.":d.issue,!d.valid);return true;
 }
 function endEditPointer(ev){
  if(!editDrag||editDrag.id!==ev.pointerId)return false;
@@ -1832,15 +1889,17 @@ let cityInteract=false;
 let cfoLastUi="";
 function syncCfoUi(){
  if(!cfo)return;
- const s=cfo.city.state,r=cfo.robot.state,summary=[s.blocked.size,s.initialServed,s.served,s.rerouted,Math.ceil(s.remaining),s.playing,s.finished,Math.floor(r.elapsed),r.mode,r.join,cityInteract].join("|");
+ const s=cfo.city.state,r=cfo.robot.state,summary=[s.blocked.size,s.initialServed,s.served,s.rerouted,Math.ceil(s.remaining),s.playing,s.finished,Math.floor(r.elapsed),r.mode,r.join,r.variant,r.phaseLabel,s.level,s.peakLoss,Math.round(s.disruptionTime),cityInteract].join("|");
  if(summary===cfoLastUi)return;cfoLastUi=summary;
- document.getElementById("cityBlocks").textContent=s.blocked.size+"/10";
+ document.getElementById("cityBlocks").textContent=s.blocked.size+"/"+s.budget;
  document.getElementById("cityBefore").textContent=s.initialServed+"/10";
  document.getElementById("cityAfter").textContent=s.served+"/10";
  document.getElementById("cityReroute").textContent=String(s.rerouted);
  document.getElementById("cityClock").textContent=Math.ceil(s.remaining)+" с";
- document.getElementById("cityResult").textContent=s.finished?(s.served===10?"Город сохранил все 10 услуг": "Команда нарушила "+(10-s.served)+" из 10 условных услуг"):s.blocked.size?"Система перестроила маршруты.":"Выберите сеть и поставьте препятствие.";
- document.getElementById("robotState").textContent=r.join?"Экраны соединены":r.running?"Шоу · "+Math.floor(r.elapsed)+" / 44 с":r.mode==="done"?"Шоу завершено":r.mode==="paused"?"Пауза":"Готово к запуску";
+ document.getElementById("cityResult").textContent=s.finished?("ФИНАЛ · "+(s.served===10?"город сохранил все 10 услуг":"команда нарушила "+(10-s.served)+" услуг")+". Пик потерь: "+s.peakLoss+"."):s.blocked.size?"Обходы подсвечены. Недоступно: "+(10-s.served)+" из 10.":"Выберите сеть и поставьте препятствие.";
+ document.getElementById("cityScore").textContent="Максимум недоступных: "+s.peakLoss+" · Потери: "+Math.round(s.disruptionTime)+" усл.·с";
+ document.getElementById("robotVariantInfo").textContent=cfo.robot.media.descriptions[r.variant];
+ document.getElementById("robotState").textContent=r.running?r.phaseLabel+" · "+Math.floor(r.elapsed)+" / "+r.duration+" с":r.mode==="done"?"Шоу завершено":r.mode==="paused"?"Пауза · "+r.phaseLabel:"Готово · "+r.phaseLabel;
  document.getElementById("cityInteract").setAttribute("aria-pressed",String(cityInteract));
  document.getElementById("cityInteract").textContent=cityInteract?"Блокировка включена · щёлкайте по улицам":"Включить блокировку на столе";
 }
@@ -1848,6 +1907,10 @@ if(cfo){
  const layers=document.getElementById("cityLayer");
  for(const l of cfo.city.layers){const opt=new Option(l.name,l.id);layers.add(opt);}
  layers.addEventListener("change",()=>cfo.city.setLayer(layers.value));
+ const lv=document.getElementById("cityLevel");for(const [id,p] of Object.entries(cfo.city.levels))lv.add(new Option(p.label+" · "+p.budget+" блоков / "+p.time+" с",id));lv.value=cfo.city.state.level;
+ lv.addEventListener("change",()=>{if(extendedMode)cfo.manual("cfo-city");cfo.city.setLevel(lv.value);syncCfoUi();});
+ const variants=document.getElementById("robotVariant");for(const [id,name] of Object.entries(cfo.robot.media.names))variants.add(new Option(name,id));variants.value=cfo.robot.state.variant;
+ variants.addEventListener("change",()=>{if(extendedMode)cfo.manual("cfo-robots");cityInteract=false;clearEditSelection();cfo.robot.setVariant(variants.value);moveCamera("robots");syncCfoUi();});
  function enableCity(){clearEditSelection();if(walk.active)setWalk(false,false);cityInteract=true;moveCamera("cityTop");syncCfoUi();}
  document.getElementById("cityInteract").addEventListener("click",()=>{if(cityInteract){cityInteract=false;syncCfoUi();}else enableCity();});
  document.getElementById("cityStart").addEventListener("click",()=>{cfo.city.start();enableCity();});
@@ -1878,13 +1941,14 @@ let activeStation=null,extLast="";
 function syncExtendedUi(){
  if(!extendedMode)return;
  const f=cfo.family.state,s=cfo.scope.state,t=cfo.transform.state;
- const key=[visitors.length,f.completed,f.done,s.access,s.distance,s.green,s.changes,t.active,t.changes,activeStation,cfo.getAuto(),...Object.values(cfo.interactionCounts)].join("|");
+ const key=[visitors.length,f.completed,f.done,s.access,s.distance,s.green,s.changes,s.baseline?.access,s.baseline?.distance,s.baseline?.green,t.active,t.changes,t.mode,activeStation,cfo.getAuto(),...Object.values(cfo.interactionCounts)].join("|");
  if(key===extLast)return;extLast=key;
  document.getElementById("familyCount").textContent=f.completed+"/10";
  document.getElementById("familyStatus").textContent=f.done?"Доставка получена":f.completed===10?"Ровер движется":"Все десять ролей доступны одновременно.";
  document.getElementById("scopeAccess").textContent=s.access+"%";
  document.getElementById("scopeDistance").textContent=s.distance.toFixed(1);
  document.getElementById("scopeGreen").textContent=s.green+"%";
+ const signed=n=>n>0?"+"+n:String(n);const b=s.baseline;document.getElementById("scopeCompare").textContent=b?"B − A: доступность "+signed(s.access-b.access)+" п.п. · путь "+signed(Math.round((s.distance-b.distance)*10)/10)+" · парки "+signed(s.green-b.green)+" п.п.":"Сохраните вариант А, затем измените кварталы.";
  document.getElementById("transformCount").textContent=t.active+"/10";
  document.getElementById("avatarCount").textContent=visitors.length+"/6";
  document.getElementById("avatarVisits").textContent=Object.values(cfo.interactionCounts).reduce((a,b)=>a+b,0);
@@ -1901,6 +1965,10 @@ if(extendedMode){
  cfo.family.roles.forEach((name,i)=>{const b=document.createElement("button");b.type="button";b.dataset.familyRole=i;b.textContent=(i+1)+". "+name;b.addEventListener("click",()=>{cfo.manual("cfo-family");cfo.family.act(i);syncExtendedUi();});roleButtons.append(b);});
  for(let i=0;i<10;i++){const b=document.createElement("button");b.type="button";b.dataset.transformRole=i;b.textContent=String(i+1);b.addEventListener("click",()=>{cfo.manual("cfo-transform");cfo.transform.act(i);syncExtendedUi();});$("transformRoles").append(b);}
  cfo.scope.types.forEach(t=>$("scopeType").add(new Option(t.name,t.id)));
+ $("scopeSave").addEventListener("click",()=>{cfo.manual("cfo-scope");cfo.scope.saveBaseline();syncExtendedUi();});
+ for(const [id,name] of Object.entries(cfo.transform.modes))$("transformMode").add(new Option(name,id));
+ $("transformMode").value=cfo.transform.state.mode;
+ $("transformMode").addEventListener("change",()=>{cfo.manual("cfo-transform");cfo.transform.setMode($("transformMode").value);syncExtendedUi();});
  $("scopeType").addEventListener("change",()=>{cfo.manual("cfo-scope");cfo.scope.state.selected=$("scopeType").value;});
  $("familyFocus").addEventListener("click",()=>engage("cfo-family","familyTop"));
  $("scopeFocus").addEventListener("click",()=>engage("cfo-scope","scopeTop"));

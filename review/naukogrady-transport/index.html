@@ -12,8 +12,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@400;500;600&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css?v=cfo-20261211-9">
-  <script defer src="./page.js?v=cfo-20261211-9"></script>
+  <link rel="stylesheet" href="./style.css?v=cfo-20261212-10">
+  <script defer src="./page.js?v=cfo-20261212-10"></script>
   <script type="importmap">
     {
       "imports": {
@@ -21,7 +21,7 @@
       }
     }
   </script>
-  <script type="module" src="./scene.js?v=cfo-20261211-9"></script>
+  <script type="module" src="./scene.js?v=cfo-20261212-10"></script>
 </head>
 <body>
 <script>const p=new URLSearchParams(location.search);const archive=p.get("archive")==="1"||p.get("cfo")==="0"||p.get("proposals")==="1";document.body.dataset.cfo=String(!archive);document.body.dataset.cfoExtended=String(!archive&&p.get("extended")!=="0");if(!archive)document.title="ЦФО · технологии для человека — ФАЗА";</script>
@@ -44,7 +44,7 @@
         <h1 id="page-title">ЦФО<span>.</span><br>Наукограды<br>и транспортная<br>инфраструктура<span>.</span></h1>
         <p class="hero-lead">Зал ЦФО галереи «Путешествие по России»: панорама «Золотое кольцо России», модуль «Транспортная инфраструктура» с экранными лентами и площадка «Наукограды» с макетами кампуса.</p>
       </div>
-      <div class="cfo-release-banner new-cfo-nav"><strong>ЦФО · обновлённая 3D-лаборатория</strong><span>Пять интерактивов · шесть посетителей</span><a href="#interactive">Открыть 3D-просмотр</a></div>
+      <div class="cfo-release-banner new-cfo-nav"><strong>ЦФО · обновлённая 3D-лаборатория</strong><span>Пять интерактивов · шесть посетителей · три медиа-скульптуры · v10</span><a href="#interactive">Открыть 3D-просмотр</a></div>
       <script>if(document.body.dataset.cfo==="true"){document.getElementById("page-title").innerHTML="ЦФО<span>.</span><br>Технологии<br>для человека<span>.</span>";document.querySelector(".hero-lead").textContent="Коллективные интерактивы, цифровые сервисы и кинетические шоу. Новый вариант наполнения.";}</script>
     </section>
 
@@ -98,24 +98,24 @@
               <p class="cfo-metrics"><span>Аватары: <b id="avatarCount">0/6</b></span><span>Посещения стендов: <b id="avatarVisits">0</b></span></p>
               <button type="button" id="autoVisitors" aria-pressed="true">Автодемо посетителей: вкл.</button>
               <div class="cfo-control"><strong>01 · Один день семьи</strong><p id="familyStatus">Десять ролей — один результат.</p><div class="cfo-buttons"><button id="familyFocus" data-station-mode="cfo-family" type="button" aria-pressed="false">Стол · жетоны</button><button id="familyReset" type="button">Сброс</button></div><p>Готовность: <b id="familyCount">0/10</b></p><div id="familyRoles" class="cfo-role-grid"></div></div>
-              <div class="cfo-control"><strong>02 · CityScope</strong><p>Выберите тип блока и щёлкните по кварталу.</p><select id="scopeType" aria-label="Тип квартала"></select><div class="cfo-buttons"><button id="scopeFocus" data-station-mode="cfo-scope" type="button" aria-pressed="false">План · блоки</button><button id="scopeReset" type="button">Сброс</button></div><button id="scopeDemo" type="button">Переставить демонстрационный блок</button><div class="cfo-metrics"><div><small>Доступность</small><b id="scopeAccess">0%</b></div><div><small>Путь, клетки</small><b id="scopeDistance">0</b></div><div><small>Парки</small><b id="scopeGreen">0%</b></div></div></div>
-              <div class="cfo-control"><strong>03 · Пульс команды / TRANSFORM</strong><p>1000 виртуальных элементов, 10 сигналов. <b id="transformCount">0/10</b></p><div id="transformRoles" class="cfo-role-grid cfo-ten"></div><div class="cfo-buttons"><button id="transformFocus" data-station-mode="cfo-transform" type="button" aria-pressed="false">Стол · импульсы</button><button id="transformReset" type="button">Сброс</button></div></div>
+              <div class="cfo-control"><strong>02 · CityScope</strong><p>Выберите тип блока и щёлкните по кварталу.</p><select id="scopeType" aria-label="Тип квартала"></select><div class="cfo-buttons"><button id="scopeFocus" data-station-mode="cfo-scope" type="button" aria-pressed="false">План · блоки</button><button id="scopeReset" type="button">Сброс</button></div><button id="scopeDemo" type="button">Переставить демонстрационный блок</button><button id="scopeSave" type="button">Сохранить вариант А</button><p id="scopeCompare" class="layout-help"></p><div class="cfo-metrics"><div><small>Доступность</small><b id="scopeAccess">0%</b></div><div><small>Путь, клетки</small><b id="scopeDistance">0</b></div><div><small>Парки</small><b id="scopeGreen">0%</b></div></div></div>
+              <div class="cfo-control"><strong>03 · Пульс команды / TRANSFORM</strong><p>1000 виртуальных элементов, 10 сигналов. <b id="transformCount">0/10</b></p><label for="transformMode">Форма поверхности</label><select id="transformMode"></select><div id="transformRoles" class="cfo-role-grid cfo-ten"></div><div class="cfo-buttons"><button id="transformFocus" data-station-mode="cfo-transform" type="button" aria-pressed="false">Стол · импульсы</button><button id="transformReset" type="button">Сброс</button></div></div>
               <p class="layout-help">Автодемо: посетитель подходит к стенду, показывает жест и вызывает условное действие. После ручного ввода стенд временно защищён от автоматических изменений.</p>
             </div>
             <div id="cfoRobotPanel" class="cfo-control" hidden>
-              <strong>Роборуки · экранный дуэт</strong>
-              <p id="robotState">Готово к запуску</p>
+              <strong>Роборуки · кинетические медиа-скульптуры</strong>
+              <label for="robotVariant">Медиа-скульптура</label><select id="robotVariant"></select><p id="robotVariantInfo" class="layout-help"></p><p id="robotState">Готово к запуску</p>
               <div class="cfo-buttons"><button id="robotStart" type="button">Запустить шоу</button><button id="robotPause" type="button">Пауза</button><button id="robotReset" type="button">Сброс</button></div>
-              <p class="layout-help">44-секундная виртуальная хореография двух манипуляторов. Не управление настоящими роботами.</p>
+              <p class="layout-help">Три виртуальные композиции на одной платформе. «Мозаика» — основной вариант по мотивам референса. 44 секунды движения и общий медиаконтент. Не управление настоящими роботами.</p>
             </div>
             <div id="cfoCityPanel" class="cfo-control" hidden>
-              <strong>Город против ИИ</strong><p class="layout-help">Учебные сети · 10 условных услуг · 60 секунд. Выберите сеть, щёлкните по дороге, чтобы добавить или убрать блок. Алгоритм ищет обход.</p>
-              <label for="cityLayer">Сеть для блока</label><select id="cityLayer"></select>
+              <strong>Город против ИИ</strong><p class="layout-help">Учебные сети · 10 условных услуг · 60–90 секунд. Выберите сеть, щёлкните по дороге, чтобы добавить или убрать блок. Алгоритм ищет обход.</p>
+              <label for="cityLevel">Сложность</label><select id="cityLevel"></select><label for="cityLayer">Сеть для блока</label><select id="cityLayer"></select>
               <div class="cfo-buttons"><button id="cityStart" type="button">Начать раунд</button><button id="cityReset" type="button">Сбросить</button></div>
               <button id="cityInteract" type="button" aria-pressed="false">Включить блокировку на столе</button>
               <button id="cityDemo" type="button">Поставить демонстрационный блок</button>
               <div class="cfo-metrics"><div><small>Блоки</small><b id="cityBlocks">0/10</b></div><div><small>До обхода</small><b id="cityBefore">10/10</b></div><div><small>После</small><b id="cityAfter">10/10</b></div><div><small>Восстановлено</small><b id="cityReroute">0</b></div><div><small>Осталось</small><b id="cityClock">60 с</b></div></div>
-              <p id="cityResult" role="status">Выберите сеть.</p>
+              <p id="cityResult" role="status">Выберите сеть.</p><p id="cityScore" class="layout-help"></p>
               <p class="layout-help">Браузер — один курсор, имитация физических блоков. Групповой стол на 8–10 человек требует датчиков и отдельного испытания. Это не цифровой двойник реальной инфраструктуры.</p>
             </div>
           </section>
