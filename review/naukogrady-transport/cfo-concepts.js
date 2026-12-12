@@ -1,3 +1,4 @@
+import { createMediaSystem } from "./cfo-kinetic.js?v=20261212-10";
 
 export function buildCfoConcepts(THREE,scene){
  const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
@@ -30,21 +31,8 @@ export function buildCfoConcepts(THREE,scene){
  const railmat=mat(0x85969a,.26,.7);
  for(const x of [-3.48,-1.74,0,1.74,3.48])cyl(robots,.025,.025,.82,railmat,x,.56,1.94,12);
  rod(robots,V(-3.48,.96,1.94),V(3.48,.96,1.94),.019,railmat);
- const screens=[],arms=[];
- const faceMaterials=[];
- function screenCube(parent,side){
-  const g=new THREE.Group();parent.add(g);
-  box(g,1.06,1.06,1.06,black);
-  const display=mat(0xffffff,.5,0);
-  const c=document.createElement("canvas");c.width=512;c.height=512;const ctx=c.getContext("2d");
-  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
-  const fm=new THREE.MeshBasicMaterial({map:t});
-  for(const [x,y,z,ry,rx] of [[0,0,.536,0,0],[.536,0,0,Math.PI/2,0],[-.536,0,0,-Math.PI/2,0],[0,.536,0,0,-Math.PI/2]]){
-   const face=add(g,new THREE.PlaneGeometry(1.02,1.02),fm,x,y,z);face.rotation.set(rx,ry,0);face.castShadow=false;
-  }
-  for(const a of [-.51,.51])for(const b of [-.51,.51])box(g,.018,.018,1.06,metal,a,b,0);
-  screens.push({g,c,ctx,t,side});return g;
- }
+ const arms=[],media=createMediaSystem(THREE);
+
  function makeArm(side){
   const x=side*2.52,z=-.36;
   const root=new THREE.Group();robots.add(root);
@@ -57,19 +45,20 @@ export function buildCfoConcepts(THREE,scene){
   const sleeveA=box(root,.365,.13,.365,cyan),sleeveB=box(root,.30,.12,.30,cyan);
   const motor1=cyl(root,.19,.19,.39,graphite),motor2=cyl(root,.155,.155,.34,metal);
   const cable=box(root,.055,1,.065,black);
-  const screen=screenCube(root,side);
+  const screen=media.make(root,side);
   arms.push({side,shoulder,upper,lower,a,b,elbow,wrist,sleeveA,sleeveB,motor1,motor2,cable,screen});
  }
- makeArm(-1);makeArm(1);
+ makeArm(-1);makeArm(1);media.finalize();
  function link(mesh,a,b){const d=b.clone().sub(a);mesh.position.copy(a).lerp(b,.5);mesh.scale.y=d.length();mesh.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());}
- const robot={running:false,elapsed:0,phase:0,join:false,progress:0,mode:"ready",arms,screens};
+ const robot={running:false,elapsed:0,phase:0,join:false,progress:0,mode:"ready",arms,screens:media.entries,variant:"modules",duration:44,phaseLabel:"Разнесённые модули"};
  const smooth=t=>t*t*(3-2*t);
- function solveArm(a,target,roll){
+ function solveArm(a,target,roll,yaw=0){
   // target is the center of the held screen; the wrist is located behind the media cube.
-  const wrist=target.clone().add(V(0,0,-.60));
+  const orientation=new THREE.Quaternion().setFromEuler(new THREE.Euler(0,yaw,roll));
+  const offset=V(0,0,-.55).applyQuaternion(orientation),wrist=target.clone().add(offset);
   const delta=wrist.clone().sub(a.shoulder);
   let d=delta.length();const min=Math.abs(a.upper-a.lower)+.03,max=a.upper+a.lower-.03;
-  if(d<min||d>max){delta.setLength(THREE.MathUtils.clamp(d,min,max));wrist.copy(a.shoulder).add(delta);target.copy(wrist).add(V(0,0,.60));d=delta.length();}
+  if(d<min||d>max){delta.setLength(THREE.MathUtils.clamp(d,min,max));wrist.copy(a.shoulder).add(delta);target.copy(wrist).sub(offset);d=delta.length();}
   const u=delta.clone().normalize(),perp=V(0,1,0).addScaledVector(u,-u.y);
   if(perp.length()<.001)perp.set(a.side,0,0);else perp.normalize();
   const projection=(a.upper*a.upper-a.lower*a.lower+d*d)/(2*d);
@@ -82,41 +71,30 @@ export function buildCfoConcepts(THREE,scene){
   a.sleeveA.position.copy(a.shoulder).lerp(elbow,.72);a.sleeveA.quaternion.copy(a.a.quaternion);
   a.sleeveB.position.copy(elbow).lerp(wrist,.72);a.sleeveB.quaternion.copy(a.b.quaternion);
   const ca=a.shoulder.clone().add(V(0,0,-.19)),cb=elbow.clone().add(V(0,0,-.19));link(a.cable,ca,cb);
-  a.screen.position.copy(target);a.screen.rotation.set(0,0,roll);
+  a.screen.position.copy(target);a.screen.quaternion.copy(orientation);
  }
  function robotTarget(side,t){
-  const k=[ [0,1.78,1.73,.46,side*.23],[5,1.53,2.17,.54,side*.42],[12,1.24,2.05,.72,-side*.36],[19,.545,1.97,.80,0],[28,.545,1.97,.80,0],[35,1.50,2.30,.53,side*.38],[44,1.78,1.73,.46,side*.23] ];
+  const k=[[0,1.05,1.78,.42,.20,.16],[6,.88,2.13,.48,.30,-.20],[13,.65,1.94,.76,-.22,.25],[21,0,1.96,.79,0,0],[29,0,1.96,.79,0,0],[37,.77,2.13,.50,.27,-.24],[44,1.05,1.78,.42,.20,.16]];
   let j=0;while(j<k.length-2&&t>k[j+1][0])j++;
-  const p=k[j],q=k[j+1],f=smooth(THREE.MathUtils.clamp((t-p[0])/(q[0]-p[0]),0,1));
-  const m=i=>p[i]+(q[i]-p[i])*f;
-  return {target:V(side*m(1),m(2),m(3)),roll:m(4)};
- }
- let lastRobotPaint=-1;
- function paintRobot(t,force=false){
-  if(!force&&Math.floor(t*12)===lastRobotPaint)return;lastRobotPaint=Math.floor(t*12);
-  const joined=t>=19&&t<=28;
-  for(const a of screens){
-   const g=a.ctx,w=512,h=512;
-   const grad=g.createLinearGradient(0,0,512,512);grad.addColorStop(0,"#0c182b");grad.addColorStop(.55,"#174d69");grad.addColorStop(1,"#122a39");g.fillStyle=grad;g.fillRect(0,0,w,h);
-   g.lineWidth=2;g.strokeStyle="#4a8f9b";
-   for(let i=0;i<12;i++){const y=35+i*42;g.beginPath();for(let x=0;x<=512;x+=8){const xx=x+(a.side===1?512:0),yy=y+13*Math.sin(xx*.015+t*1.7+i*.4);if(x===0)g.moveTo(x,yy);else g.lineTo(x,yy);}g.stroke();}
-   if(joined){
-    g.strokeStyle="#6ffff0";g.lineWidth=8;g.beginPath();g.arc(a.side===-1?512:0,256,178,-Math.PI,Math.PI);g.stroke();
-    g.font="bold 96px Arial";g.fillStyle="#f1ffff";g.textAlign="center";g.fillText(a.side===-1?"ЕДИ":"НЫЙ",256,285);
-    g.font="32px Arial";g.fillText(a.side===-1?"СВЯЗЬ":"РЕЗУЛЬТАТ",256,350);
-   }else{
-    g.strokeStyle="#63e8df";g.lineWidth=5;g.strokeRect(54,54,404,404);g.font="bold 94px Arial";g.fillStyle="#edfaff";g.textAlign="center";g.fillText(a.side===-1?"01":"02",256,287);g.font="32px Arial";g.fillText(a.side===-1?"ДВИЖЕНИЕ":"СИНХРОНИЗАЦИЯ",256,351);
-   }
-   a.t.needsUpdate=true;
-  }
+  const p=k[j],q=k[j+1],f=smooth(THREE.MathUtils.clamp((t-p[0])/(q[0]-p[0]),0,1)),v=i=>p[i]+(q[i]-p[i])*f;
+  const roll=side*v(4),yaw=side*v(5),b=media.bounds(side,robot.variant,roll,yaw);
+  const inward=side<0?b.max.x:-b.min.x;
+  const separation=inward+.035+v(1);
+  return {target:V(side*separation,v(2),v(3)),roll,yaw};
  }
  function updateRobot(dt){
-  if(robot.running){robot.elapsed=Math.min(44,robot.elapsed+dt);if(robot.elapsed>=44){robot.running=false;robot.mode="done";}}
-  for(const a of arms){const p=robotTarget(a.side,robot.elapsed);solveArm(a,p.target,p.roll);}
-  robot.join=robot.elapsed>=19&&robot.elapsed<=28;robot.progress=robot.elapsed/44;paintRobot(robot.elapsed);
+  if(robot.running){robot.elapsed=Math.min(robot.duration,robot.elapsed+dt);if(robot.elapsed>=robot.duration){robot.running=false;robot.mode="done";}}
+  for(const a of arms){const p=robotTarget(a.side,robot.elapsed);solveArm(a,p.target,p.roll,p.yaw);}
+  robot.join=robot.elapsed>=21&&robot.elapsed<=29;robot.progress=robot.elapsed/robot.duration;
+  robot.phaseLabel=robot.elapsed<6?"Разнесённые модули":robot.elapsed<13?"Разворот граней":robot.elapsed<21?"Сближение":robot.elapsed<=29?"Единая композиция":robot.elapsed<37?"Раскрытие":"Возврат";
+  media.paint(robot.elapsed,robot.variant,robot.join);
+ }
+ function setVariant(name){
+  if(!Object.hasOwn(media.names,name))return false;
+  robot.variant=name;robot.elapsed=0;robot.running=false;robot.mode="ready";media.switchTo(name);updateRobot(0);return true;
  }
  updateRobot(0);
- rootList.push({id:"cfo-robots",name:"Роборуки · экранный дуэт",root:robots,foot:[rw,rd]});
+ rootList.push({id:"cfo-robots",name:"Роборуки · кинетические медиа-скульптуры",root:robots,foot:[rw,rd]});
  // Smart city: tangible tokens simulated by clicks on the tabletop. Only synthetic educational networks.
  const city=new THREE.Group();city.position.set(8.7,0,20.0);scene.add(city);
  const cw=5.70,cd=3.45;
@@ -147,8 +125,9 @@ export function buildCfoConcepts(THREE,scene){
  {id:"water",name:"Вода",color:0x628bff,hex:"#628bff",source:24,targets:[4,17]},
  {id:"heat",name:"Тепло",color:0xff9b54,hex:"#ff9b54",source:29,targets:[2,12]},
  {id:"data",name:"Связь",color:0xc38bff,hex:"#c38bff",source:12,targets:[5,27]}];
- const state={layer:"road",blocked:new Map(),paths:[],served:10,initialServed:10,rerouted:0,round:0,remaining:60,playing:false,finished:false,changes:0};
- const blockedMat=mat(0xe5514f,.37,.12,0xda3333,.75),blockTop=mat(0xf2eee3,.58,.02);
+ const levels={easy:{label:"Знакомство",budget:4,time:60},normal:{label:"Команда",budget:7,time:75},hard:{label:"Вызов",budget:10,time:90}};
+ const state={layer:"road",blocked:new Map(),paths:[],served:10,initialServed:10,rerouted:0,round:0,remaining:75,playing:false,finished:false,changes:0,level:"normal",budget:7,duration:75,peakLoss:0,disruptionTime:0};
+ const blockedMat=mat(0xe5514f,.37,.12,0xda3333,1.25),blockTop=mat(0xf2eee3,.58,.02);
  const markers=[],edgeTargets=[],flowMeshes=[];
  for(const e of edges){
   const a=pos(e.a),b=pos(e.b),mid=a.clone().lerp(b,.5),d=b.clone().sub(a);
@@ -158,7 +137,9 @@ export function buildCfoConcepts(THREE,scene){
   const target=box(city,horizontal?d.length()*.78:.14,.016,horizontal?.14:d.length()*.78,road,mid.x,.924,mid.z);
   target.userData.cfoCityEdge=e.id;edgeTargets.push(target);
   const token=new THREE.Group();token.position.set(mid.x,.935,mid.z);
-  box(token,.15,.13,.15,blockedMat,0,.065,0);box(token,.10,.018,.10,blockTop,0,.14,0);
+  box(token,.16,.13,.16,blockedMat,0,.065,0);box(token,.13,.018,.13,blockTop,0,.14,0);
+  for(const dz of [-.045,0,.045]){const stripe=box(token,.14,.006,.018,black,0,.151,dz);stripe.rotation.y=.6;}
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.105,.012,8,24),new THREE.MeshBasicMaterial({color:0xff6759}));ring.rotation.x=-Math.PI/2;ring.position.y=.018;token.add(ring);
   token.visible=false;city.add(token);markers.push(token);
  }
  const routeGroup=new THREE.Group();city.add(routeGroup);
@@ -175,7 +156,11 @@ export function buildCfoConcepts(THREE,scene){
   const path=[];for(let n=end;;n=prev[n]){path.push(n);if(n===start)break;}return path.reverse();
  }
  const baseline=layers.flatMap(l=>l.targets.map(t=>shortest(l.source,t,new Set())));
- const routeMats=layers.map(l=>mat(l.color,.45,.05,l.color,.72));
+ const routeMats=layers.map(l=>mat(l.color,.38,.08,l.color,1.25));
+ const rerouteMats=layers.map(l=>mat(l.color,.31,.05,l.color,2.7));
+ const pulses=[];for(let i=0;i<30;i++){const l=layers[Math.floor(i/6)];const o=box(city,.055,.034,.055,new THREE.MeshBasicMaterial({color:l.color}));o.castShadow=false;o.visible=false;pulses.push(o);}
+ const outageMats=layers.map(l=>new THREE.MeshBasicMaterial({color:0xff654b}));
+ const endpointRings=[];for(const l of layers)for(const id of l.targets){const p=pos(id);const o=new THREE.Mesh(new THREE.TorusGeometry(.066,.010,6,20),new THREE.MeshBasicMaterial({color:l.color}));o.position.copy(p);o.position.y=.957;o.rotation.x=-Math.PI/2;city.add(o);endpointRings.push(o);}
  function recompute(){
   state.paths=[];state.served=0;state.rerouted=0;state.initialServed=0;
   let index=0;
@@ -193,10 +178,12 @@ export function buildCfoConcepts(THREE,scene){
    for(let i=1;i<p.path.length;i++){
     const a=pos(p.path[i-1]),b=pos(p.path[i]);const key=p.layer+":"+Math.min(p.path[i-1],p.path[i])+":"+Math.max(p.path[i-1],p.path[i]);if(rendered.has(key))continue;rendered.add(key);
     const mid=a.clone().lerp(b,.5),horizontal=Math.abs(a.x-b.x)>.1;
-    const r=box(routeGroup,horizontal?Math.abs(a.x-b.x):.016,.009,horizontal?.016:Math.abs(a.z-b.z),routeMats[li],mid.x+(horizontal?0:offset),.936,mid.z+(horizontal?offset:0));r.castShadow=false;
+    const r=box(routeGroup,horizontal?Math.abs(a.x-b.x):.025,.012,horizontal?.025:Math.abs(a.z-b.z),(p.broken?rerouteMats:routeMats)[li],mid.x+(horizontal?0:offset),.941,mid.z+(horizontal?offset:0));r.castShadow=false;
    }
   }
   for(let i=0;i<markers.length;i++)markers[i].visible=state.blocked.has(i);
+  state.peakLoss=Math.max(state.peakLoss,10-state.served);
+  state.paths.forEach((p,i)=>{endpointRings[i].material.color.setHex(p.path.length?layers[Math.floor(i/2)].color:0xff564e);});
   paintCity();return state;
  }
  function paintCity(){
@@ -204,29 +191,32 @@ export function buildCfoConcepts(THREE,scene){
   g.fillStyle="#eaf7f7";g.font="bold 54px Arial";g.fillText("ГОРОД ПРОТИВ ИИ",40,72);
   g.font="32px Arial";g.fillStyle="#c1d5de";g.fillText("Условная модель городских сетей",40,120);
   g.fillStyle="#95aeb9";g.font="29px Arial";g.fillText("БЛОКИ",40,208);g.fillText("ДО ПЕРЕСЧЁТА",285,208);g.fillText("ПОСЛЕ",685,208);
-  g.font="bold 76px Arial";g.fillStyle="#fff";g.fillText(state.blocked.size+"/10",40,299);g.fillStyle="#f3a59f";g.fillText(state.initialServed+"/10",285,299);g.fillStyle="#61ecd6";g.fillText(state.served+"/10",685,299);
-  g.font="30px Arial";g.fillStyle="#a7c7ce";g.fillText("Восстановлено маршрутов: "+state.rerouted,40,370);
-  g.font="27px Arial";g.fillText("Перестройка сети — учебный алгоритм",40,438);t.needsUpdate=true;
+  g.font="bold 76px Arial";g.fillStyle="#fff";g.fillText(state.blocked.size+"/"+state.budget,40,299);g.fillStyle="#f3a59f";g.fillText(state.initialServed+"/10",285,299);g.fillStyle="#61ecd6";g.fillText(state.served+"/10",685,299);
+  g.font="30px Arial";g.fillStyle="#a7c7ce";g.fillText("Обходов: "+state.rerouted+"  ·  "+levels[state.level].label,40,370);
+  g.font="27px Arial";g.fillText(state.finished?(state.served===10?"ФИНАЛ · все услуги доступны":"ФИНАЛ · нарушено услуг: "+(10-state.served)):"Перестройка сети — учебный алгоритм",40,438);t.needsUpdate=true;
  }
  function setLayer(id){if(layers.some(l=>l.id===id))state.layer=id;}
  function toggleBlock(id){
   if(!Number.isInteger(id)||!edges[id])return false;
   if(state.finished)return false;
   if(state.blocked.has(id)){state.blocked.delete(id);}
-  else {if(state.blocked.size>=10)return false;state.blocked.set(id,state.layer);}
+  else {if(state.blocked.size>=state.budget)return false;state.blocked.set(id,state.layer);}
   state.changes++;recompute();return true;
  }
- function startCity(){state.blocked.clear();state.remaining=60;state.playing=true;state.finished=false;state.round++;state.changes=0;recompute();}
- function resetCity(){state.blocked.clear();state.remaining=60;state.playing=false;state.finished=false;state.changes=0;recompute();}
+ function resetCity(){state.blocked.clear();state.remaining=state.duration;state.playing=false;state.finished=false;state.changes=0;state.peakLoss=0;state.disruptionTime=0;recompute();}
+ function setLevel(id){if(!Object.hasOwn(levels,id))return false;state.level=id;state.budget=levels[id].budget;state.duration=levels[id].time;resetCity();return true;}
+ function startCity(){resetCity();state.playing=true;state.round++;}
  let tick=0;
  function updateCity(dt){
   tick+=dt;
-  if(state.playing){state.remaining=Math.max(0,state.remaining-dt);if(state.remaining<=0){state.playing=false;state.finished=true;}}
+  if(state.playing){state.disruptionTime+=(10-state.served)*dt;state.remaining=Math.max(0,state.remaining-dt);if(state.remaining<=0){state.playing=false;state.finished=true;paintCity();}}
+  for(let i=0;i<markers.length;i++)if(markers[i].visible)markers[i].children.at(-1).scale.setScalar(1+.15*Math.sin(tick*5+i));
+  for(let i=0;i<pulses.length;i++){const path=state.paths[Math.floor(i/3)]?.path||[],o=pulses[i];o.visible=path.length>1;if(!o.visible)continue;const f=(tick*1.3+(i%3)*(path.length-1)/3)%(path.length-1),k=Math.floor(f);o.position.copy(pos(path[k])).lerp(pos(path[k+1]),f-k);o.position.y=.968;const scale=state.paths[Math.floor(i/3)].broken?1.35:1;o.scale.setScalar(scale);}
   for(let i=0;i<state.paths.length;i++){
    const p=state.paths[i].path,o=vehicles[i];o.visible=p.length>=2;if(!o.visible)continue;
    const f=(tick*.8+i*.27)%(p.length-1),k=Math.floor(f),a=pos(p[k]),b=pos(p[k+1]);o.position.copy(a).lerp(b,f-k);o.position.y=.964;o.rotation.y=Math.abs(a.x-b.x)>.1?0:Math.PI/2;
   }
  }
  recompute();rootList.push({id:"cfo-city",name:"Умный город · город против ИИ",root:city,foot:[cw,cd]});
- return {rootList,city:{root:city,state,layers,edges,edgeTargets,markers,shortest,toggleBlock,setLayer,start:startCity,reset:resetCity,update:updateCity},robot:{root:robots,state:robot,start:()=>{robot.elapsed=0;robot.running=true;robot.mode="show";},stop:()=>{robot.running=false;robot.mode="paused";},reset:()=>{robot.elapsed=0;robot.running=false;robot.mode="ready";updateRobot(0);},update:updateRobot},update:dt=>{updateRobot(dt);updateCity(dt);}};
+ return {rootList,city:{root:city,state,layers,edges,edgeTargets,markers,shortest,toggleBlock,setLayer,setLevel,levels,start:startCity,reset:resetCity,update:updateCity},robot:{root:robots,state:robot,media,setVariant,start:()=>{robot.elapsed=0;robot.running=true;robot.mode="show";},stop:()=>{robot.running=false;robot.mode="paused";},reset:()=>{robot.elapsed=0;robot.running=false;robot.mode="ready";updateRobot(0);},update:updateRobot},update:dt=>{updateRobot(dt);updateCity(dt);}};
 }
