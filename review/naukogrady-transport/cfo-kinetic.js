@@ -8,8 +8,8 @@ export function createMediaSystem(THREE){
  const canvas=document.createElement("canvas");canvas.width=1536;canvas.height=1024;
  const ctx=canvas.getContext("2d");const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;
  const panelMaterial=new THREE.MeshBasicMaterial({map:tex,side:THREE.FrontSide});
- const names={modules:"01 · Мозаика",portal:"02 · Портал",ribbon:"03 · Грань"};
- const descriptions={modules:"12 ступенчатых медиа-секций · мозаика и единый образ",portal:"Две полудуги · кольцо из 12 сегментов",ribbon:"Шесть граней · ломаная пространственная лента"};
+ const names={modules:"01 · Пространственный пазл",portal:"02 · Портал",ribbon:"03 · Грань"};
+ const descriptions={modules:"Два взаимодополняющих объёмных медиаблока · единый рельеф · экранные боковые грани",portal:"Две полудуги · кольцо из 12 сегментов",ribbon:"Шесть граней · ломаная пространственная лента"};
  const entries=[];
  function mesh(parent,g,m,x=0,y=0,z=0){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=m!==panelMaterial;o.receiveShadow=m!==panelMaterial;parent.add(o);return o;}
  function box(p,w,h,d,m,x=0,y=0,z=0){return mesh(p,new THREE.BoxGeometry(w,h,d),m,x,y,z);}
@@ -33,17 +33,69 @@ export function createMediaSystem(THREE){
   const p=[];for(let i=0;i<=12;i++){const a=a0+(a1-a0)*i/12;p.push([cx+r1*Math.cos(a),r1*Math.sin(a)]);}
   for(let i=12;i>=0;i--){const a=a0+(a1-a0)*i/12;p.push([cx+r0*Math.cos(a),r0*Math.sin(a)]);}return p;
  }
+ // Reconstructed visible silhouette, NOT original equipment dimensions.
+ const cell=.60,refOrigin=.60,refPattern=["AAAB","AABB","ABBB","AAAB"];
+ const refBodies=[];
+ function refVolume(g,side){
+  const key=side<0?"A":"B",own=(r,c)=>r>=0&&r<4&&c>=0&&c<4&&refPattern[r][c]===key;
+  const solids=[];
+  function solid(w,h,d,x,y,z,material=shell){
+   const o=box(g,w,h,d,material,x,y,z);o.userData.referenceCollider=true;
+   solids.push({center:V(x,y,z),half:V(w/2,h/2,d/2)});return o;
+  }
+  function display(w,h,x,y,z,rx,ry,rz,gx,gy,axis){
+   const geo=new THREE.PlaneGeometry(w,h);
+   const p=geo.attributes.position,uv=geo.attributes.uv;
+   // Front faces share one seamless square atlas; edge faces continue the abstract patterns.
+   for(let i=0;i<p.count;i++){
+    const u=p.getX(i),v=p.getY(i);
+    let tx=gx+u,ty=gy+v;
+    if(axis==="edge"){tx=gx+u*.88+v*.12;ty=gy+v;}
+    if(axis==="cap"){tx=gx+u;ty=gy+v*.85;}
+    uv.setXY(i,THREE.MathUtils.clamp((tx+1.2)/2.4,0,1),THREE.MathUtils.clamp((ty+1.2)/2.4,0,1));
+   }
+   uv.needsUpdate=true;
+   const o=mesh(g,geo,panelMaterial,x,y,z);o.rotation.set(rx,ry,rz);o.castShadow=false;o.receiveShadow=false;o.userData.mediaPanel=true;o.userData.refFace=axis;
+  }
+  for(let r=0;r<4;r++)for(let c=0;c<4;c++){
+   if(!own(r,c))continue;
+   const gx=(c-1.5)*cell,gy=(1.5-r)*cell,x=gx-side*refOrigin;
+   const seam=(rr,cc)=>own(rr,cc)?.0007:.007;
+   const left=cell/2-seam(r,c-1),right=cell/2-seam(r,c+1),top=cell/2-seam(r-1,c),bottom=cell/2-seam(r+1,c);
+   const ww=left+right,hh=top+bottom,wh=cell-.014,xx=x+(right-left)/2,yy=gy+(top-bottom)/2,gxx=gx+(right-left)/2;
+   const front=.35,depth=.68+(r%2)*.10,back=front-depth,zc=(front+back)/2;
+   solid(ww,hh,depth,xx,yy,zc);
+   // Include the screen skin and the rear service layer in the collision envelope.
+   solids[solids.length-1].half.z+=.0215;solids[solids.length-1].center.z-=.0205;
+   display(ww-.0012,hh-.0012,xx,yy,front+.001,0,0,0,gxx,yy,"front");
+   // Exposed concave and external sides are illuminated, including top and bottom faces.
+   if(!own(r,c-1))display(depth-.004,hh-.0015,x-left-.001,yy,zc,0,-Math.PI/2,0,gx,yy,"edge");
+   if(!own(r,c+1))display(depth-.004,hh-.0015,x+right+.001,yy,zc,0,Math.PI/2,0,gx,yy,"edge");
+   if(!own(r-1,c))display(ww-.0015,depth-.004,xx,gy+top+.001,zc,-Math.PI/2,0,0,gxx,gy,"cap");
+   if(!own(r+1,c))display(ww-.0015,depth-.004,xx,gy-bottom-.001,zc,Math.PI/2,0,0,gxx,gy,"cap");
+   // Rear service panel, fine black seams and a visible mechanical frame.
+   box(g,wh-.045,wh-.045,.018,trim,x,gy,back-.009);
+   box(g,wh-.075,wh-.075,.020,shell,x,gy,back-.025);
+   for(const yy of [-.15,0,.15])box(g,wh*.64,.014,.010,trim,x,gy+yy,back-.040);
+  }
+  // Common rear load-spreading bracket on each rigid body. Only a conceptual fixture.
+  solid(.46,1.10,.10,0,0,-.485,trim);
+  solid(.30,.34,.15,0,0,-.61,shell);
+  const flange=mesh(g,new THREE.CylinderGeometry(.17,.17,.06,32),trim,0,0,-.715);flange.rotation.x=Math.PI/2;
+  solids.push({center:V(0,0,-.715),half:V(.17,.17,.03)});
+  for(const a of [-1,1])for(const b of [-1,1]){
+    const bolt=mesh(g,new THREE.CylinderGeometry(.020,.020,.023,12),shell,a*.105,b*.105,-.756);bolt.rotation.x=Math.PI/2;
+  }
+  // SAT uses the body shells and bracket boxes, not an overall AABB that overlaps intentionally at docking.
+  refBodies.push({side,solids});
+ }
  function make(parent,side){
   const holder=new THREE.Group();parent.add(holder);holder.name="WristMedia_"+side;
   const groups={};
   for(const name of Object.keys(names)){
    const g=new THREE.Group();g.name=names[name]+" "+side;holder.add(g);groups[name]=g;
    if(name==="modules"){
-    // Six different rectangular sections per arm, stepped silhouette, no isolated flying modules.
-    const cells=[[-.70,-.06,.30,.78,.13,.20],[-.045,.72,.30,.78,.20,.27],[-.43,.19,-.25,.285,.23,.30],[.205,.72,-.25,.285,.09,.18],[-.72,.02,-.77,-.265,.10,.24],[.035,.72,-.77,-.265,.20,.28]];
-    for(const [x0,x1,y0,y1,z,d] of cells)plate(g,mirrored(rect(x0,x1,y0,y1),side),z,d,side,.76);
-    box(g,1.30,.105,.17,trim,0,.0,-.17);
-    box(g,.16,1.38,.14,shell,0,0,-.18);
+    refVolume(g,side);
    }else if(name==="portal"){
     const cx=-side*.555,a0=side<0?Math.PI/2:-Math.PI/2;
     mesh(g,new THREE.ExtrudeGeometry(shape(arc(.69,1.00,a0,a0+Math.PI,cx)),{depth:.08,bevelEnabled:false}),shell,0,0,-.20);
@@ -61,9 +113,11 @@ export function createMediaSystem(THREE){
     box(g,1.45,.12,.17,trim,0,0,-.19);
    }
    // A proper rear flange, fixed to the screen holder; the robot wrist is at local -0.52 m.
+   if(name!=="modules"){
    box(g,.26,.28,.28,shell,0,0,-.36);
    const mount=mesh(g,new THREE.CylinderGeometry(.145,.145,.05,28),trim,0,0,-.515);mount.rotation.x=Math.PI/2;
    for(const a of [-1,1])for(const b of [-1,1]){const bolt=mesh(g,new THREE.CylinderGeometry(.018,.018,.018,12),shell,a*.10,b*.10,-.546);bolt.rotation.x=Math.PI/2;}
+   }
    g.visible=name==="modules";
   }
   entries.push({holder,groups,side});
@@ -84,10 +138,67 @@ export function createMediaSystem(THREE){
   const b=e.bounds[variant].clone();const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(0,yaw,roll));
   return b.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(q));
  }
+ function referencePaint(t){
+  const w=canvas.width,h=canvas.height,phase=t/44;
+  const hue=0.5+0.5*Math.sin(t*.43),bright=.5+.5*Math.sin(t*.75);
+  const grd=ctx.createLinearGradient(0,0,w,h);
+  grd.addColorStop(0,bright>.87?"#f8f2f5":"#e6d6ef");grd.addColorStop(.54,"#bca9ce");grd.addColorStop(1,"#e9bdcf");
+  ctx.fillStyle=grd;ctx.fillRect(0,0,w,h);
+  // Large pale planar facets, checkerboard details and nested perspective frames.
+  const cells=4,cw=w/cells,ch=h/cells;
+  for(let j=0;j<cells;j++)for(let i=0;i<cells;i++){
+    const x=i*cw,y=j*ch,k=i+4*j,s=(k*7+Math.floor(t*.6))%5;
+    ctx.fillStyle=["rgba(255,255,255,.25)","rgba(127,101,151,.17)","rgba(250,193,210,.23)","rgba(187,218,221,.32)","rgba(240,232,248,.42)"][s];
+    ctx.fillRect(x,y,cw,ch);
+    if((k+Math.floor(t*.24))%4===0){
+      const size=Math.min(cw,ch)/5;
+      for(let v=0;v<5;v++)for(let u=0;u<5;u++){
+       ctx.fillStyle=(u+v)%2?"rgba(255,247,254,.35)":"rgba(126,97,145,.32)";
+       ctx.fillRect(x+u*size,y+v*size,size,size);
+      }
+    }
+  }
+  const motion=(Math.sin(t*.6)+1)*.5;
+  ctx.lineWidth=7;ctx.strokeStyle="rgba(255,247,254,.69)";
+  for(let i=0;i<10;i++){
+    const m=i*55+18+motion*28;
+    ctx.strokeRect(m,m,w-2*m,h-2*m);
+  }
+  ctx.fillStyle="rgba(221,246,242,.50)";
+  ctx.beginPath();ctx.moveTo(w*.44,0);ctx.lineTo(w*.58,0);ctx.lineTo(w*.34,h);ctx.lineTo(w*.25,h);ctx.closePath();ctx.fill();
+  if(Math.sin(t*.29)>.60){
+    ctx.fillStyle="rgba(35,28,44,.75)";
+    ctx.beginPath();ctx.moveTo(w*.64,0);ctx.lineTo(w,h*.32);ctx.lineTo(w*.78,h*.68);ctx.lineTo(w*.48,h*.36);ctx.closePath();ctx.fill();
+  }
+  tex.needsUpdate=true;
+ }
+ // Rigorous separating-axis test of two oriented cuboid shells in the show coordinate system.
+ function boxAxes(q){return [V(1,0,0).applyQuaternion(q),V(0,1,0).applyQuaternion(q),V(0,0,1).applyQuaternion(q)];}
+ function satGap(a,b,pa,pb,qa,qb){
+   const aa=boxAxes(qa),bb=boxAxes(qb);
+   const ca=a.center.clone().applyQuaternion(qa).add(pa),cb=b.center.clone().applyQuaternion(qb).add(pb),delta=cb.sub(ca);
+   const axes=[...aa,...bb];
+   for(const u of aa)for(const v of bb){const k=u.clone().cross(v);if(k.lengthSq()>1e-10)axes.push(k.normalize());}
+   const ah=a.half.toArray(),bh=b.half.toArray();
+   let separation=-Infinity;
+   for(const axis of axes){
+    const ar=aa.reduce((s,n,i)=>s+Math.abs(axis.dot(n))*ah[i],0),br=bb.reduce((s,n,i)=>s+Math.abs(axis.dot(n))*bh[i],0);
+    separation=Math.max(separation,Math.abs(delta.dot(axis))-ar-br);
+   }
+   return separation;
+ }
+ function referenceGap(){
+  const l=entries.find(e=>e.side<0).holder,r=entries.find(e=>e.side>0).holder;
+  let gap=Infinity;const A=refBodies.find(e=>e.side<0).solids,B=refBodies.find(e=>e.side>0).solids;
+  for(const a of A)for(const b of B)gap=Math.min(gap,satGap(a,b,l.position,r.position,l.quaternion,r.quaternion));
+  return gap;
+ }
+ function referenceColliders(side){return refBodies.find(e=>e.side===side).solids;}
  let lastPaint=-1;
  function paint(t,variant,joined,force=false){
   const key=variant+":"+Math.floor(t*12)+":"+joined;
   if(!force&&key===lastPaint)return;lastPaint=key;
+  if(variant==="modules"){referencePaint(t);return;}
   const w=canvas.width,h=canvas.height;
   const accent=variant==="modules"?"#ffc4df":variant==="portal"?"#88ebee":"#c5c6ff";
   const bg=ctx.createLinearGradient(0,h,w,0);bg.addColorStop(0,"#10192e");bg.addColorStop(.45,variant==="modules"?"#6b437d":"#14586c");bg.addColorStop(1,"#19344c");ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
@@ -111,5 +222,5 @@ export function createMediaSystem(THREE){
   ctx.font="40px Arial";ctx.fillStyle=accent;ctx.fillText(joined?"ЧЕЛОВЕК  /  ТЕХНОЛОГИЯ":"СИНХРОНИЗАЦИЯ",w/2,552);ctx.textAlign="left";
   tex.needsUpdate=true;
  }
- return {names,descriptions,entries,make,finalize,switchTo,bounds,paint};
+ return {names,descriptions,entries,make,finalize,switchTo,bounds,paint,referenceGap,referenceColliders,refOrigin};
 }

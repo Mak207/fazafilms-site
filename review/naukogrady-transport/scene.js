@@ -910,8 +910,8 @@ const obstacles=[];
 const cfoMode=!archiveRequested;
 const proposalMode=!cfoMode&&new URLSearchParams(location.search).get("proposals")==="1";
 const extendedMode=cfoMode&&extendedRequested;
-const cfo=cfoMode?(await import("./cfo-concepts.js?v=20261212-10")).buildCfoConcepts(THREE,scene):null;
-if(extendedMode)(await import("./cfo-experience.js?v=20261212-10")).extendCfo(THREE,scene,cfo);
+const cfo=cfoMode?(await import("./cfo-concepts.js?v=20261212-11")).buildCfoConcepts(THREE,scene):null;
+if(extendedMode)(await import("./cfo-experience.js?v=20261212-11")).extendCfo(THREE,scene,cfo);
 document.body.dataset.cfoExtended=String(extendedMode);
 document.body.dataset.cfo=String(cfoMode);
 if(cfoMode)document.querySelector(".geometry-audit[aria-label=\"Геометрическая привязка\"] > p").textContent="Габариты получены из векторной схемы 19.12.2024 с оценочной привязкой к DXF сборочного DWG. Медианное расхождение привязки около 0,68 м. Высота 4,2 м предварительная. Новые интерактивы и отделка — авторские концепты, а не утверждённые конструктивные решения. Аксонометрия показывает условный разрез стен.";
@@ -1419,7 +1419,7 @@ function cfoCamera(name,id,top=false){
  CAMERAS[name]={pos,target};
 }
 function refreshCfoCameras(){if(!extendedMode)return;CAMERAS.axon={pos:new THREE.Vector3(26.1,22.0,33.4),target:new THREE.Vector3(10.27,.55,15.94)};for(const [name,id] of [["family","cfo-family"],["scope","cfo-scope"],["transform","cfo-transform"],["city","cfo-city"]]){cfoCamera(name,id);cfoCamera(name+"Top",id,true);}
- const e=editable.get("cfo-robots");if(e){const d=e.root.position.clone().sub(e.origin);CAMERAS.robots={pos:new THREE.Vector3(14.9,2.48,13.05).add(d),target:new THREE.Vector3(14,1.85,8.8).add(d)};}
+ const e=editable.get("cfo-robots");if(e){const d=e.root.position.clone().sub(e.origin);CAMERAS.robots={pos:new THREE.Vector3(15.65,2.62,13.35).add(d),target:new THREE.Vector3(14,1.90,8.8).add(d)};}
 }
 refreshCfoCameras();
 const initialCameraName=CAMERAS[hashName]?hashName:CAMERAS[sharedState?.camera]?sharedState.camera:CAMERAS[sharedState?.zone]?sharedState.zone:(cfoMode?"axon":"overview");

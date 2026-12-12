@@ -1,4 +1,4 @@
-import { createMediaSystem } from "./cfo-kinetic.js?v=20261212-10";
+import { createMediaSystem } from "./cfo-kinetic.js?v=20261212-11";
 
 export function buildCfoConcepts(THREE,scene){
  const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
@@ -27,14 +27,14 @@ export function buildCfoConcepts(THREE,scene){
  for(const x of [-rw/2+.11,rw/2-.11])box(robots,.022,.013,rd-.22,outline,x,.166,0);
  // Backdrop, low front transparent barrier represented as slim posts and rails.
  box(robots,7.0,2.90,.12,black,0,1.64,-1.90);
- const back=textFace(robots,6.85,2.74,label("РОБОТЫ · ДИАЛОГ","Два манипулятора. Одна композиция."),0,1.64,-1.827);
+ const back=textFace(robots,6.85,2.74,(g,w,h)=>{g.fillStyle="#101319";g.fillRect(0,0,w,h);g.fillStyle="#30404c";g.fillRect(0,0,w,5);g.fillStyle="#a9b5c2";g.font="bold 31px Arial";g.fillText("РОБОТЫ / ДИАЛОГ",38,54);g.fillStyle="#657380";g.font="19px Arial";g.fillText("КИНЕТИЧЕСКАЯ МЕДИАСКУЛЬПТУРА",38,84);},0,1.64,-1.827);
  const railmat=mat(0x85969a,.26,.7);
  for(const x of [-3.48,-1.74,0,1.74,3.48])cyl(robots,.025,.025,.82,railmat,x,.56,1.94,12);
  rod(robots,V(-3.48,.96,1.94),V(3.48,.96,1.94),.019,railmat);
  const arms=[],media=createMediaSystem(THREE);
 
  function makeArm(side){
-  const x=side*2.52,z=-.36;
+  const x=side*2.52,z=side<0?-.12:-.61;
   const root=new THREE.Group();robots.add(root);
   cyl(root,.48,.56,.14,metal,x,.235,z);
   cyl(root,.37,.45,.28,graphite,x,.45,z);
@@ -45,17 +45,23 @@ export function buildCfoConcepts(THREE,scene){
   const sleeveA=box(root,.365,.13,.365,cyan),sleeveB=box(root,.30,.12,.30,cyan);
   const motor1=cyl(root,.19,.19,.39,graphite),motor2=cyl(root,.155,.155,.34,metal);
   const cable=box(root,.055,1,.065,black);
+  const hoses=[];for(let i=0;i<12;i++){const o=cyl(root,.026,.026,1,black,0,0,0,10);hoses.push(o);}
+  const shoulderRim=cyl(root,.255,.255,.09,metal),elbowRim=cyl(root,.215,.215,.075,metal);
+  const wristJoint=cyl(root,.125,.125,.22,graphite);
+  const flangeRing=cyl(root,.16,.16,.055,metal);
   const screen=media.make(root,side);
-  arms.push({side,shoulder,upper,lower,a,b,elbow,wrist,sleeveA,sleeveB,motor1,motor2,cable,screen});
+  arms.push({side,shoulder,upper,lower,a,b,elbow,wrist,sleeveA,sleeveB,motor1,motor2,cable,hoses,shoulderRim,elbowRim,wristJoint,flangeRing,screen});
  }
  makeArm(-1);makeArm(1);media.finalize();
  function link(mesh,a,b){const d=b.clone().sub(a);mesh.position.copy(a).lerp(b,.5);mesh.scale.y=d.length();mesh.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());}
- const robot={running:false,elapsed:0,phase:0,join:false,progress:0,mode:"ready",arms,screens:media.entries,variant:"modules",duration:44,phaseLabel:"Разнесённые модули"};
+ const robot={running:false,elapsed:0,phase:0,join:false,progress:0,mode:"ready",arms,screens:media.entries,variant:"modules",duration:44,phaseLabel:"Единый объём"};
  const smooth=t=>t*t*(3-2*t);
- function solveArm(a,target,roll,yaw=0){
+ function solveArm(a,target,roll,yaw=0,pitch=0,q=null){
   // target is the center of the held screen; the wrist is located behind the media cube.
-  const orientation=new THREE.Quaternion().setFromEuler(new THREE.Euler(0,yaw,roll));
-  const offset=V(0,0,-.55).applyQuaternion(orientation),wrist=target.clone().add(offset);
+  const orientation=q||new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch,yaw,roll));
+  const rear=robot.variant==="modules"?-.758:-.55;
+  const offset=V(0,0,rear).applyQuaternion(orientation),wrist=target.clone().add(offset);
+  a.requestedTarget=target.clone();
   const delta=wrist.clone().sub(a.shoulder);
   let d=delta.length();const min=Math.abs(a.upper-a.lower)+.03,max=a.upper+a.lower-.03;
   if(d<min||d>max){delta.setLength(THREE.MathUtils.clamp(d,min,max));wrist.copy(a.shoulder).add(delta);target.copy(wrist).sub(offset);d=delta.length();}
@@ -72,6 +78,51 @@ export function buildCfoConcepts(THREE,scene){
   a.sleeveB.position.copy(elbow).lerp(wrist,.72);a.sleeveB.quaternion.copy(a.b.quaternion);
   const ca=a.shoulder.clone().add(V(0,0,-.19)),cb=elbow.clone().add(V(0,0,-.19));link(a.cable,ca,cb);
   a.screen.position.copy(target);a.screen.quaternion.copy(orientation);
+  a.shoulderRim.position.copy(a.shoulder);a.shoulderRim.rotation.x=Math.PI/2;
+  a.elbowRim.position.copy(elbow);a.elbowRim.rotation.x=Math.PI/2;
+  const wristAxis=V(0,0,1).applyQuaternion(orientation);
+  a.wristJoint.position.copy(wrist).addScaledVector(wristAxis,-.10);
+  a.wristJoint.quaternion.setFromUnitVectors(V(0,1,0),wristAxis);
+  a.flangeRing.position.copy(wrist).addScaledVector(wristAxis,.015);
+  a.flangeRing.quaternion.copy(a.wristJoint.quaternion);
+  // A flexible hanging service cable follows the upper/forearm joints.
+  const curve=new THREE.CatmullRomCurve3([a.shoulder.clone().add(V(0,0,-.18)),a.shoulder.clone().lerp(elbow,.45).add(V(0,-.10,-.18)),elbow.clone().add(V(0,-.18,-.21)),elbow.clone().lerp(wrist,.60).add(V(0,-.14,-.17)),wrist.clone().add(V(0,0,-.11))]);
+  let prev=curve.getPoint(0);for(let i=0;i<a.hoses.length;i++){const next=curve.getPoint((i+1)/a.hoses.length);link(a.hoses[i],prev,next);prev=next;}
+  a.cable.visible=false;
+ }
+ // Values are reconstructed artistic keyframes, not original robot motion-capture data.
+ // Docking is a square with stepped complementary profiles. Open poses reveal thickness and lit sides.
+ function refTarget(side,t){
+  const keys=[
+   // t, extra split, shared y,z,pitch,yaw,roll, relative pitch,yaw,roll, dy,dz
+   [0,.006,2.02,.52,.06,-.12,-.12,0,0,0,0,0],
+   [3,.006,2.02,.52,.04,.05,-.05,0,0,0,0,0],
+   [8,.70,2.03,.49,.06,.12,.08,0,0,0,0,0],
+   [14,.90,2.02,.48,.12,.05,-.13,.32,.50,.23,.12,.16],
+   [20,.84,2.02,.54,-.20,.04,.15,-.30,-.43,.30,.15,-.20],
+   [26,.88,2.00,.50,.10,-.09,-.20,.26,.39,-.25,-.10,.22],
+   [32,.70,2.03,.50,-.07,-.12,.10,0,0,0,0,0],
+   [37,.006,2.02,.54,.04,-.10,.12,0,0,0,0,0],
+   [41,.006,2.02,.52,.10,.08,-.09,0,0,0,0,0],
+   [44,.006,2.02,.52,.06,-.12,-.12,0,0,0,0,0]
+  ];
+  let j=0;while(j<keys.length-2&&t>keys[j+1][0])j++;
+  const a=keys[j],b=keys[j+1],f=smooth(THREE.MathUtils.clamp((t-a[0])/(b[0]-a[0]),0,1)),v=i=>a[i]+(b[i]-a[i])*f;
+  const common=new THREE.Quaternion().setFromEuler(new THREE.Euler(v(4),v(5),v(6)));
+  const rel=new THREE.Quaternion().setFromEuler(new THREE.Euler(side*v(7),side*v(8),side*v(9)));
+  const q=common.clone().multiply(rel);
+  // After separation, keep a conservative bounding margin along the shared x axis.
+  let split=v(1);
+  if(Math.abs(v(7))+Math.abs(v(8))+Math.abs(v(9))>1e-6){
+   const inner=(s)=>{
+     const qrel=new THREE.Quaternion().setFromEuler(new THREE.Euler(s*v(7),s*v(8),s*v(9)));
+     const b=media.entries.find(e=>e.side===s).bounds.modules.clone().applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(qrel));
+     return s<0?b.max.x:-b.min.x;
+   };
+   split=Math.max(split,(inner(-1)+inner(1)-2*media.refOrigin+.055)/2);
+  }
+  const target=V(side*(media.refOrigin+split),side*v(10),side*v(11)).applyQuaternion(common).add(V(0,v(2),v(3)));
+  return {target,q};
  }
  function robotTarget(side,t){
   const k=[[0,1.05,1.78,.42,.20,.16],[6,.88,2.13,.48,.30,-.20],[13,.65,1.94,.76,-.22,.25],[21,0,1.96,.79,0,0],[29,0,1.96,.79,0,0],[37,.77,2.13,.50,.27,-.24],[44,1.05,1.78,.42,.20,.16]];
@@ -84,9 +135,12 @@ export function buildCfoConcepts(THREE,scene){
  }
  function updateRobot(dt){
   if(robot.running){robot.elapsed=Math.min(robot.duration,robot.elapsed+dt);if(robot.elapsed>=robot.duration){robot.running=false;robot.mode="done";}}
-  for(const a of arms){const p=robotTarget(a.side,robot.elapsed);solveArm(a,p.target,p.roll,p.yaw);}
-  robot.join=robot.elapsed>=21&&robot.elapsed<=29;robot.progress=robot.elapsed/robot.duration;
-  robot.phaseLabel=robot.elapsed<6?"Разнесённые модули":robot.elapsed<13?"Разворот граней":robot.elapsed<21?"Сближение":robot.elapsed<=29?"Единая композиция":robot.elapsed<37?"Раскрытие":"Возврат";
+  for(const a of arms){
+   if(robot.variant==="modules"){const p=refTarget(a.side,robot.elapsed);solveArm(a,p.target,0,0,0,p.q);}
+   else{const p=robotTarget(a.side,robot.elapsed);solveArm(a,p.target,p.roll,p.yaw);}
+  }
+  robot.join=robot.variant==="modules"?(robot.elapsed<=3||robot.elapsed>=37):robot.elapsed>=21&&robot.elapsed<=29;robot.progress=robot.elapsed/robot.duration;
+  robot.phaseLabel=robot.variant==="modules"?(robot.elapsed<=3?"Единый объём":robot.elapsed<8?"Размыкание пазла":robot.elapsed<32?"Пространственный танец":robot.elapsed<37?"Сборка": "Единый объём"):robot.elapsed<6?"Разнесённые модули":robot.elapsed<13?"Разворот граней":robot.elapsed<21?"Сближение":robot.elapsed<=29?"Единая композиция":robot.elapsed<37?"Раскрытие":"Возврат";
   media.paint(robot.elapsed,robot.variant,robot.join);
  }
  function setVariant(name){
