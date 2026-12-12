@@ -910,11 +910,11 @@ const obstacles=[];
 const cfoMode=!archiveRequested;
 const proposalMode=!cfoMode&&new URLSearchParams(location.search).get("proposals")==="1";
 const extendedMode=cfoMode&&extendedRequested;
-const cfo=cfoMode?(await import("./cfo-concepts.js?v=20261212-14")).buildCfoConcepts(THREE,scene):null;
-if(extendedMode)(await import("./cfo-experience.js?v=20261212-14")).extendCfo(THREE,scene,cfo);
+const cfo=cfoMode?(await import("./cfo-concepts.js?v=20261212-15")).buildCfoConcepts(THREE,scene):null;
+if(extendedMode)(await import("./cfo-experience.js?v=20261212-15")).extendCfo(THREE,scene,cfo);
 let cinema=null;
 if(extendedMode){
- const film=await import("./cfo-cinema.js?v=20261212-14");
+ const film=await import("./cfo-cinema.js?v=20261212-15");
  film.finishExhibits(THREE,cfo);
  renderer.toneMappingExposure=.97;
  scene.background.setHex(0x11151a);scene.fog.color.copy(scene.background);
@@ -1282,6 +1282,7 @@ function pickCityEdge(){
  return cfo.city.edges.find(e=>(e.a===a&&e.b===b)||(e.a===b&&e.b===a))?.id??0;
 }
 function startCityActor(){
+ if(scopeShow.active)cancelScopeShow("Остановлен: выбран показ города.");
  if(!extendedMode||cityActor||!cfo?.city.traffic||!isActuallyVisible(cfo.city.root))return false;
  const root=cfo.city.root,x=root.position.x,z=root.position.z,others=visitors;
  const bounds=navPolygons.find(b=>inPoly(x,z,b.poly));
@@ -1318,7 +1319,7 @@ function aimBone(bone,child,goal,w){
  const local=bone.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(world);
  bone.quaternion.copy(orig).slerp(local,w);bone.updateMatrixWorld(true);
 }
-function cityReach(v,goal,weight){
+function cityReach(v,goal,weight,preferredSide=null){
  v.holder.updateMatrixWorld(true);
  // The visitor leans slightly toward the high, near-edge reader.
  const spine=v.rig?.getObjectByName("mixamorigSpine1")||v.rig?.getObjectByName("mixamorigSpine");
@@ -1332,7 +1333,7 @@ function cityReach(v,goal,weight){
  const arms=["Left","Right"].map(side=>{
   const b=v.rig?.getObjectByName("mixamorig"+side+"Arm"),el=v.rig?.getObjectByName("mixamorig"+side+"ForeArm"),hand=v.rig?.getObjectByName("mixamorig"+side+"Hand");
   return {side,b,el,hand,dist:b?b.getWorldPosition(new THREE.Vector3()).distanceTo(goal):Infinity};
- }).filter(o=>o.b&&o.el&&o.hand).sort((a,b)=>a.dist-b.dist);
+ }).filter(o=>o.b&&o.el&&o.hand&&(!preferredSide||o.side===preferredSide)).sort((a,b)=>a.dist-b.dist);
  if(!arms.length)return null;
  const {side,b,el,hand}=arms[0];
  const a=b.getWorldPosition(new THREE.Vector3()),e=el.getWorldPosition(new THREE.Vector3()),h=hand.getWorldPosition(new THREE.Vector3());
@@ -1396,9 +1397,108 @@ function cityActorTick(v,dt,animateRig){
  }
 }
 let cityActorLast=null;
+// Four-role CityScope presentation. All commits require a reachable console gesture.
+const scopePlan=[{tile:10,type:"school",label:"Образование"},{tile:4,type:"clinic",label:"Здравоохранение"},{tile:17,type:"park",label:"Экология"},{tile:5,type:"home",label:"Жильё"}];
+const scopeShow={active:false,phase:"idle",status:"Готов к коллективному показу",cursor:0,log:[],used:[],total:0,wait:0,attempts:0,actor:null};
+function scopeLabel(phase,status){scopeShow.phase=phase;scopeShow.status=status;}
+function releaseScopeActor(retry=false){
+ const a=scopeShow.actor;if(!a)return;
+ const v=a.v;v.scopeDemo=null;v.poi=null;v.goal=null;v.path=[];v.state="idle";v.velocity=0;v.wait=.12;v.stuck=0;
+ cfo.scope.planning.token.visible=false;scopeShow.actor=null;
+ if(retry){scopeShow.attempts++;scopeShow.wait=.65;scopeLabel("waiting","Освобождаем подход к консоли…");}
+}
+function cancelScopeShow(reason="Показ остановлен"){
+ if(!scopeShow.active)return;releaseScopeActor();scopeShow.active=false;scopeLabel("cancelled",reason);
+}
+function startScopeShow(){
+ if(!extendedMode||scopeShow.active||!isActuallyVisible(cfo.scope.root))return false;
+ if(cityActor)cancelCityActor();
+ cfo.manual("cfo-scope");cfo.scope.reset();cfo.scope.saveBaseline();
+ Object.assign(scopeShow,{active:true,cursor:0,log:[],used:[],total:0,wait:0,attempts:0,actor:null});scopeLabel("waiting","Вариант А сохранён. Приглашаем первого участника.");
+ return true;
+}
+function chooseScopeActor(){
+ const r=cfo.scope.root,b=navPolygons.find(o=>inPoly(r.position.x,r.position.z,o.poly)),plan=scopePlan[scopeShow.cursor];
+ const z=(b?.z1??r.position.z+1.4)+AVATAR_RADIUS+.008,candidates=[];
+ for(const v of visitors){
+  if(!v.rig||v.cityDemo||scopeShow.used.includes(v.index))continue;
+  const avoid=peers(v);
+  for(const [di,dock] of cfo.scope.planning.docks.entries()){
+   const goal={x:r.position.x+dock.x,z};
+   if(!navigable(goal.x,goal.z)||Math.hypot(goal.x-v.x,goal.z-v.z)<.18||avoid.some(o=>Math.hypot(goal.x-o.x,goal.z-o.z)<PEER_CLEARANCE+.10))continue;
+   const node=nearest(goal.x,goal.z,avoid);
+   if(!node||Math.hypot(node.x-goal.x,node.z-goal.z)>.65||!clearSegment(node,goal,avoid))continue;
+   candidates.push({v,node,goal,dock,di,score:Math.hypot(v.x-goal.x,v.z-goal.z)+(di===scopeShow.cursor%2?0:.35)});
+  }
+ }
+ candidates.sort((a,b)=>a.score-b.score);
+ for(const o of candidates){
+  const path=planPath(o.v,o.node,peers(o.v));if(!path||!path.length)continue;
+  const v=o.v;Object.assign(v,{path:[...path,o.goal],goal:o.goal,poi:null,state:"walk",wait:0,stuck:0,didInteract:false,velocity:0,gesture:null});
+  const a={v,plan,dock:o.dock,goal:o.goal,stage:"approach",t:0,total:0,distance:0,contact:null,committed:false,origin:r.position.clone()};
+  v.scopeDemo=a;scopeShow.actor=a;
+  scopeLabel("approach",cityNames[v.index]+" · "+plan.label+": подходит с модулем");
+  cfo.scope.planning.tokenType(plan.type);
+  return true;
+ }
+ return false;
+}
+function advanceScopeShow(dt){
+ if(!scopeShow.active)return;
+ scopeShow.total+=dt;
+ if(scopeShow.total>165||!isActuallyVisible(cfo.scope.root)||scopeShow.attempts>12){cancelScopeShow("Не удалось освободить подход. Запустите показ повторно.");return;}
+ if(scopeShow.actor)return;
+ scopeShow.wait-=dt;if(scopeShow.wait>0)return;
+ if(scopeShow.cursor>=scopePlan.length){scopeShow.active=false;cfo.scope.planning.setView("all");scopeLabel("done","Четыре решения приняты. Сравните A и B.");return;}
+ if(!chooseScopeActor()){scopeShow.wait=.6;scopeShow.attempts++;scopeLabel("waiting","Ожидаем свободный подход к столу");}
+}
+function scopeActorTick(v,dt,animateRig,moved){
+ const a=v.scopeDemo;if(!a||scopeShow.actor!==a)return;
+ const s=cfo.scope,r=s.root,token=s.planning.token;
+ a.total+=dt;a.distance+=moved;
+ if(a.total>55||!isActuallyVisible(r)||r.position.distanceTo(a.origin)>.001||!navigable(v.x,v.z)){releaseScopeActor(true);return;}
+ const wrist=new THREE.Vector3(r.position.x+a.dock.x,1.168,r.position.z+1.52);
+ if(a.stage==="approach"){
+  if(v.state==="idle"){a.stage="turn";a.t=0;scopeLabel("turn",cityNames[v.index]+": поворачивается к модульной консоли");}
+  return;
+ }
+ if(a.stage==="turn"){
+  const angle=Math.atan2(r.position.x+a.dock.x-v.x,r.position.z+a.dock.z-v.z)-v.yaw;
+  if(Math.abs(Math.atan2(Math.sin(angle),Math.cos(angle)))<.10){a.stage="present";a.t=0;scopeLabel("present",cityNames[v.index]+": устанавливает модуль «"+s.planning.names[a.plan.type]+"»");}
+  return;
+ }
+ a.t+=dt;
+ if(a.stage==="present"){
+  const weight=THREE.MathUtils.smoothstep(a.t,0,.68)*(1-THREE.MathUtils.smoothstep(a.t,1.8,2.4));
+  const reach=animateRig?cityReach(v,wrist,weight,a.side??null):null;
+  if(reach){
+   if(a.t>=.25&&!a.side)a.side=reach.side;
+   if(a.t<1.10){
+    token.visible=true;const local=r.worldToLocal(reach.point.clone().add(new THREE.Vector3(0,-.045,-.065)));
+    if(a.t>.85)local.lerp(new THREE.Vector3(a.dock.x,1.119,a.dock.z),THREE.MathUtils.smoothstep(a.t,.85,1.10));token.position.copy(local);
+   }
+  }
+  if(a.t>=1.10&&!a.committed){
+   if(!reach||reach.error>.14){releaseScopeActor(true);return;}
+   const before=s.state.tiles[a.plan.tile];
+   if(!s.act(a.plan.tile,a.plan.type)){cancelScopeShow("Квартал уже изменён. Запустите новый показ.");return;}
+   a.committed=true;a.contact=reach.error;token.visible=true;token.position.set(a.dock.x,1.119,a.dock.z);
+   s.planning.setView(a.plan.type==="home"?"access":a.plan.type);
+   scopeShow.used.push(v.index);scopeShow.log.push({actor:cityNames[v.index],index:v.index,tile:a.plan.tile,from:before,to:a.plan.type,contact:reach.error,distance:a.distance,access:s.state.access,green:s.state.green,jobs:s.state.jobs,minutes:{...s.state.minutes}});
+   scopeShow.cursor++;scopeLabel("swap","Квартал "+(a.plan.tile+1)+" заменён: "+s.planning.names[before]+" → "+s.planning.names[a.plan.type]);
+  }
+  if(a.t>=2.4){a.stage="watch";a.t=0;scopeLabel("watch",cityNames[v.index]+": оценивает новые маршруты");}
+ }else if(a.stage==="watch"&&a.t>=3.0){
+  releaseScopeActor();scopeShow.wait=.7;scopeShow.attempts=0;
+  scopeLabel("waiting","Решение "+scopeShow.cursor+"/4 принято. Следующий участник.");
+ }
+}
+
 function updateVisitor(v,dt,animateRig=true) {
  let moved=0;const oldYaw=v.yaw;
- if(v.state==="idle"&&v.cityDemo){
+ if(v.state==="idle"&&v.scopeDemo){
+  v.velocity=0;v.wait=1;const a=v.scopeDemo;turnVisitor(v,cfo.scope.root.position.x+a.dock.x,cfo.scope.root.position.z+a.dock.z,dt);
+ }else if(v.state==="idle"&&v.cityDemo){
   v.velocity=0;v.wait=1;
   turnVisitor(v,cfo.city.root.position.x,cfo.city.root.position.z,dt);
  }else if(v.state==="idle"){
@@ -1438,9 +1538,9 @@ function updateVisitor(v,dt,animateRig=true) {
      const close=others.filter(o=>Math.hypot(o.x-v.x,o.z-v.z)<PEER_CLEARANCE+.32);
      if(close.length){
       const retreat=walkable.filter(q=>{const d=Math.hypot(q.x-v.x,q.z-v.z);return d>.28&&d<2.1&&others.every(o=>Math.hypot(q.x-o.x,q.z-o.z)>PEER_CLEARANCE+.16)&&peerClear(v,q)&&clearSegment(v,q);}).sort((a,b)=>Math.hypot(a.x-v.x,a.z-v.z)-Math.hypot(b.x-v.x,b.z-v.z))[0];
-      if(retreat){if(v.cityDemo)cancelCityActor();v.state="walk";v.path=[retreat];v.goal=retreat;v.poi=null;v.stuck=0;}
-      else {if(v.cityDemo)cancelCityActor();chooseDestination(v,others);}
-     }else {if(v.cityDemo)cancelCityActor();chooseDestination(v,others.filter(o=>Math.hypot(o.x-v.x,o.z-v.z)<3.2));}
+      if(retreat){if(v.cityDemo)cancelCityActor();if(v.scopeDemo)releaseScopeActor(true);v.state="walk";v.path=[retreat];v.goal=retreat;v.poi=null;v.stuck=0;}
+      else {if(v.cityDemo)cancelCityActor();if(v.scopeDemo)releaseScopeActor(true);chooseDestination(v,others);}
+     }else {if(v.cityDemo)cancelCityActor();if(v.scopeDemo)releaseScopeActor(true);chooseDestination(v,others.filter(o=>Math.hypot(o.x-v.x,o.z-v.z)<3.2));}
     }
    }
   }
@@ -1448,6 +1548,7 @@ function updateVisitor(v,dt,animateRig=true) {
  v.holder.position.set(v.x,0,v.z);v.holder.rotation.y=v.yaw;
  if(animateRig)applyGait(v,dt,moved,v.yaw-oldYaw);
  if(v.cityDemo)cityActorTick(v,dt,animateRig);
+ if(v.scopeDemo)scopeActorTick(v,dt,animateRig,moved);
 }
 
 function turnVisitor(v,x,z,dt) {
@@ -1591,6 +1692,7 @@ function cfoCamera(name,id,top=false){
  CAMERAS[name]={pos,target};
 }
 function refreshCfoCameras(){if(!extendedMode)return;CAMERAS.axon={pos:new THREE.Vector3(26.1,22.0,33.4),target:new THREE.Vector3(10.27,.55,15.94)};for(const [name,id] of [["family","cfo-family"],["scope","cfo-scope"],["transform","cfo-transform"],["city","cfo-city"]]){cfoCamera(name,id);cfoCamera(name+"Top",id,true);}
+ const se=editable.get("cfo-scope");if(se){const x=se.root.position.x,z=se.root.position.z;CAMERAS.scopeActor={pos:new THREE.Vector3(x-3.1,3.55,z+4.9),target:new THREE.Vector3(x,.96,z+.45)};}
  const ce=editable.get("cfo-city");if(ce){const x=ce.root.position.x,z=ce.root.position.z;CAMERAS.cityActor={pos:new THREE.Vector3(x+4.9,3.55,z+5.0),target:new THREE.Vector3(x,.96,z+.38)};}
  const e=editable.get("cfo-robots");if(e){const d=e.root.position.clone().sub(e.origin);CAMERAS.robots={pos:new THREE.Vector3(15.65,2.62,13.35).add(d),target:new THREE.Vector3(14,1.95,8.8).add(d)};}
 }
@@ -1617,6 +1719,7 @@ function moveCamera(name) {
   window.dispatchEvent(new CustomEvent("camera:change",{detail:{camera:currentCamera}}));
   applyArchitectureMode(currentCamera);
   if(currentCamera==="plan")preset.pos.y=Math.max(37,22/Math.max(.35,camera.aspect));
+  if(currentCamera==="scopeTop")preset.pos.y=Math.max(5.45,.90+5.25/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov*.5))*Math.max(.35,camera.aspect)));
   view.anim = {
     fromPos: camera.position.clone(),
     toPos: preset.pos.clone(),
@@ -1916,7 +2019,7 @@ function updateProposalDetails(e){
 function selectEdit(e){
  if(!e||e.removed||e.modeHidden)return;
  if(walk.active)setWalk(false,false);
- selectedEdit=e;placeMode=false;editDrag=null;canvas.style.cursor="grab";if(cfoMode){cityInteract=false;if(extendedMode){activeStation=null;syncExtendedUi();}syncCfoUi();}
+ selectedEdit=e;placeMode=false;editDrag=null;canvas.style.cursor="grab";if(cfoMode){cityInteract=false;if(extendedMode){activeStation=null;showStationPanel(e.id,true);syncExtendedUi();}syncCfoUi();}
  refreshEditBox();refreshEditPanel();highlight(e.card);updateProposalDetails(e);
  editMessage(e.wall?"Экран: перетащите вдоль стены или нажмите «Переместить».":"Перетащите экспонат левой кнопкой или нажмите «Переместить» и укажите место.");
 }
@@ -1952,6 +2055,8 @@ function validPlacement(e,x,z,ignoreVisitors=false){
  return "";
 }
 function recalcAfterEdit(){
+ if(extendedMode&&scopeShow.active)cancelScopeShow("Расстановка изменена.");
+ if(cityActor)cancelCityActor();
  buildNavigation();updatePOIS();refreshCfoCameras();
  for(const v of visitors){
   v.path=[];v.goal=null;v.poi=null;v.state="idle";v.wait=.15;v.velocity=0;v.stuck=0;v.recent=[];
@@ -2141,18 +2246,43 @@ const extPanel=document.getElementById("cfoExtendedPanel"),catalog=document.getE
 extPanel.hidden=catalog.hidden=!extendedMode;
 document.querySelectorAll("[data-extended-camera]").forEach(b=>b.hidden=!extendedMode);
 const qualityBar=document.getElementById("cinemaControls");if(qualityBar)qualityBar.hidden=!extendedMode;
-let activeStation=null,extLast="";
+let activeStation=null,extLast="",panelStation=null;
+const panelCameras={"cfo-family":"family","cfo-scope":"scope","cfo-transform":"transform","cfo-robots":"robots","cfo-city":"city"};
+function stationForCamera(name){return Object.keys(panelCameras).find(id=>name.startsWith(panelCameras[id]))||null;}
+function showStationPanel(id,scroll=false){
+ if(!extendedMode||!Object.hasOwn(panelCameras,id))return;
+ const changed=panelStation!==id;panelStation=id;
+ document.querySelectorAll("[data-station-panel]").forEach(el=>{el.hidden=el.dataset.stationPanel!==id;});
+ const select=document.getElementById("stationPanelSelect");if(select)select.value=id;
+ if(scroll&&changed){const panel=document.querySelector(".viewer-panel");if(panel&&panel.scrollHeight>panel.clientHeight+10)panel.scrollTop=0;}
+}
+
 function syncExtendedUi(){
  if(!extendedMode)return;
  const f=cfo.family.state,s=cfo.scope.state,t=cfo.transform.state;
- const key=[visitors.length,f.completed,f.done,s.access,s.distance,s.green,s.changes,s.baseline?.access,s.baseline?.distance,s.baseline?.green,t.active,t.changes,t.mode,t.auto,activeStation,cfo.getAuto(),...Object.values(cfo.interactionCounts)].join("|");
+ const key=[visitors.length,f.completed,f.done,s.access,s.distance,s.green,s.changes,s.baseline?.access,s.baseline?.distance,s.baseline?.green,s.homes,s.jobs,JSON.stringify(s.minutes),scopeShow.phase,scopeShow.status,scopeShow.cursor,cfo.scope.planning.view,t.active,t.changes,t.mode,t.auto,activeStation,cfo.getAuto(),...Object.values(cfo.interactionCounts)].join("|");
  if(key===extLast)return;extLast=key;
  document.getElementById("familyCount").textContent=f.completed+"/10";
  document.getElementById("familyStatus").textContent=f.done?"Доставка получена":f.completed===10?"Ровер движется":"Все десять ролей доступны одновременно.";
  document.getElementById("scopeAccess").textContent=s.access+"%";
- document.getElementById("scopeDistance").textContent=s.distance.toFixed(1);
+ document.getElementById("scopeDistance").textContent=s.homes?s.distance.toFixed(1):"—";
+ document.getElementById("scopeHomes").textContent=s.homes+" / 24";
+ document.getElementById("scopeJobs").textContent=s.jobs+" / 24";
+ const mins=n=>n===null||n===undefined?"—":n.toFixed(1)+" мин";
+ for(const type of ["school","clinic","park","work"]){
+  const el=document.querySelector('[data-scope-time="'+type+'"]');el.textContent=mins(s.minutes[type]);
+  document.querySelector('[data-scope-cover="'+type+'"]').textContent=s.coverage[type]+"%";
+  document.querySelector('[data-scope-before="'+type+'"]').textContent=s.baseline?mins(s.baseline.minutes[type]):"—";
+ }
+ document.getElementById("scopeOverlay").value=cfo.scope.planning.view;
+ document.getElementById("scopeShowStatus").textContent=scopeShow.status;
+ document.getElementById("scopeActorDemo").disabled=scopeShow.active;
+ document.getElementById("scopeActorCancel").disabled=!scopeShow.active;
+ document.getElementById("scopeProgress").textContent=scopeShow.cursor+"/4";
+ document.querySelectorAll("[data-scope-role]").forEach((el,i)=>{const a=scopeShow.log[i];el.textContent=a?(a.actor+" · "+cfo.scope.planning.names[a.to]+" ✓"):(i+1)+". "+scopePlan[i].label;el.dataset.done=String(!!a);});
+
  document.getElementById("scopeGreen").textContent=s.green+"%";
- const signed=n=>n>0?"+"+n:String(n);const b=s.baseline;document.getElementById("scopeCompare").textContent=b?"B − A: доступность "+signed(s.access-b.access)+" п.п. · путь "+signed(Math.round((s.distance-b.distance)*10)/10)+" · парки "+signed(s.green-b.green)+" п.п.":"Сохраните вариант А, затем измените кварталы.";
+ const signed=n=>n>0?"+"+n:String(n);const b=s.baseline;document.getElementById("scopeCompare").textContent=b?"B − A: доступность "+signed(s.access-b.access)+" п.п. · парки "+signed(s.green-b.green)+" п.п. · рабочие кварталы "+signed(s.jobs-b.jobs)+" · жильё "+signed(s.homes-b.homes):"Сохраните вариант А, затем измените кварталы.";
  document.getElementById("transformCount").textContent=t.active+"/10";
  document.getElementById("transformMode").value=t.mode;
  document.getElementById("transformAuto").setAttribute("aria-pressed",String(t.auto));
@@ -2168,40 +2298,57 @@ function syncExtendedUi(){
 }
 if(extendedMode){
  const $=id=>document.getElementById(id);
+ for(const [id,title] of Object.entries({"cfo-family":"Один день семьи","cfo-scope":"CityScope · планировка","cfo-transform":"Кинетическая стена","cfo-robots":"Роборуки","cfo-city":"Город против ИИ"}))$("stationPanelSelect").add(new Option(title,id));
+ $("stationPanelSelect").addEventListener("change",()=>{const id=$("stationPanelSelect").value;clearEditSelection();moveCamera(panelCameras[id]);});
+ window.addEventListener("camera:change",e=>{
+  const id=stationForCamera(e.detail.camera);
+  if(id){if(selectedEdit)clearEditSelection();showStationPanel(id,true);activeStation=["cfo-family","cfo-scope","cfo-transform"].includes(id)?id:null;if(id!=="cfo-city")cityInteract=false;syncExtendedUi();}
+ });
+ showStationPanel(stationForCamera(currentCamera)||"cfo-family");
  function engage(id,cam){clearEditSelection();if(walk.active)setWalk(false,false);cityInteract=false;activeStation=id;cfo.manual(id);moveCamera(cam);syncCfoUi();syncExtendedUi();}
  const roleButtons=$("familyRoles");
  cfo.family.roles.forEach((name,i)=>{const b=document.createElement("button");b.type="button";b.dataset.familyRole=i;b.textContent=(i+1)+". "+name;b.addEventListener("click",()=>{cfo.manual("cfo-family");cfo.family.act(i);syncExtendedUi();});roleButtons.append(b);});
  for(let i=0;i<10;i++){const b=document.createElement("button");b.type="button";b.dataset.transformRole=i;b.textContent=String(i+1);b.addEventListener("click",()=>{cfo.manual("cfo-transform");cfo.transform.act(i);syncExtendedUi();});$("transformRoles").append(b);}
  cfo.scope.types.forEach(t=>$("scopeType").add(new Option(t.name,t.id)));
- $("scopeSave").addEventListener("click",()=>{cfo.manual("cfo-scope");cfo.scope.saveBaseline();syncExtendedUi();});
+ $("scopeSave").addEventListener("click",()=>{cancelScopeShow();cfo.manual("cfo-scope");cfo.scope.saveBaseline();syncExtendedUi();});
+ $("scopeOverlay").addEventListener("change",()=>{cfo.scope.planning.setView($("scopeOverlay").value);syncExtendedUi();});
+ $("scopeActorDemo").addEventListener("click",()=>{clearEditSelection();if(walk.active)setWalk(false,false);cityInteract=false;activeStation=null;if(startScopeShow()){moveCamera("scopeActor");activeStation=null;}syncExtendedUi();});
+ $("scopeActorCancel").addEventListener("click",()=>{cancelScopeShow();syncExtendedUi();});
+
  for(const [id,name] of Object.entries(cfo.transform.modes))$("transformMode").add(new Option(name,id));
  $("transformMode").value=cfo.transform.state.mode;
  $("transformMode").addEventListener("change",()=>{cfo.manual("cfo-transform");cfo.transform.setMode($("transformMode").value);syncExtendedUi();});
  $("transformAuto").addEventListener("click",()=>{cfo.manual("cfo-transform");cfo.transform.setAuto(!cfo.transform.state.auto);syncExtendedUi();});
  $("transformNext").addEventListener("click",()=>{cfo.manual("cfo-transform");const r=cfo.transform,ids=r.sequence,i=ids.indexOf(r.state.mode);r.setMode(ids[(i+1)%ids.length]);syncExtendedUi();});
- $("scopeType").addEventListener("change",()=>{cfo.manual("cfo-scope");cfo.scope.state.selected=$("scopeType").value;});
+ $("scopeType").addEventListener("change",()=>{cancelScopeShow();cfo.manual("cfo-scope");cfo.scope.state.selected=$("scopeType").value;});
  $("familyFocus").addEventListener("click",()=>engage("cfo-family","familyTop"));
  $("scopeFocus").addEventListener("click",()=>engage("cfo-scope","scopeTop"));
  $("transformFocus").addEventListener("click",()=>engage("cfo-transform","transform"));
  $("familyReset").addEventListener("click",()=>{cfo.manual("cfo-family");cfo.family.reset();syncExtendedUi();});
- $("scopeReset").addEventListener("click",()=>{cfo.manual("cfo-scope");cfo.scope.reset();syncExtendedUi();});
+ $("scopeReset").addEventListener("click",()=>{cancelScopeShow();Object.assign(scopeShow,{cursor:0,log:[],used:[],phase:"idle",status:"Готов к коллективному показу"});cfo.manual("cfo-scope");cfo.scope.reset();syncExtendedUi();});
  $("transformReset").addEventListener("click",()=>{cfo.manual("cfo-transform");cfo.transform.reset();syncExtendedUi();});
- $("scopeDemo").addEventListener("click",()=>{cfo.manual("cfo-scope");const i=cfo.scope.state.tiles.findIndex(t=>t!==cfo.scope.state.selected);if(i>=0)cfo.scope.act(i);syncExtendedUi();});
+ $("scopeDemo").addEventListener("click",()=>{cancelScopeShow();cfo.manual("cfo-scope");const i=cfo.scope.state.tiles.findIndex(t=>t!==cfo.scope.state.selected);if(i>=0)cfo.scope.act(i);syncExtendedUi();});
  $("autoVisitors").addEventListener("click",()=>{cfo.setAuto(!cfo.getAuto());syncExtendedUi();});
  for(const id of ["cityStart","cityReset","cityDemo","cityInteract","robotStart","robotPause","robotReset"]){
-  $(id).addEventListener("click",()=>{cfo.manual(id.startsWith("city")?"cfo-city":"cfo-robots");activeStation=null;syncExtendedUi();},true);
+  $(id).addEventListener("click",()=>{const station=id.startsWith("city")?"cfo-city":"cfo-robots";showStationPanel(station);cfo.manual(station);activeStation=null;syncExtendedUi();},true);
  }
  canvas.addEventListener("click",ev=>{
   if(!activeStation||selectedEdit||walk.active||suppressClick)return;
   const st=activeStation,entry=editable.get(st);if(!entry||entry.removed)return;
   rayAt(ev);let targets=[],type="",action=null;
   if(st==="cfo-family"){targets=cfo.family.pads;type="cfoRole";action=i=>cfo.family.act(i);}
-  else if(st==="cfo-scope"){targets=cfo.scope.targets;type="cfoScopeTile";action=i=>cfo.scope.act(i);}
+  else if(st==="cfo-scope"){if(scopeShow.active)return;targets=cfo.scope.targets;type="cfoScopeTile";action=i=>cfo.scope.act(i);}
   else if(st==="cfo-transform"){targets=cfo.transform.pads;type="cfoTransformRole";action=i=>cfo.transform.act(i);}
   const hits=raycaster.intersectObjects(targets,true);if(!hits.length)return;
   let o=hits[0].object;while(o&&o.userData[type]===undefined)o=o.parent;if(!o)return;
   ev.stopImmediatePropagation();ev.preventDefault();cfo.manual(st);action(o.userData[type]);syncExtendedUi();
  },true);
+ canvas.addEventListener("click",ev=>{
+  if(selectedEdit||walk.active||suppressClick)return;
+  const hit=pickEditable(ev);if(hit&&Object.hasOwn(panelCameras,hit.entry.id)){
+   showStationPanel(hit.entry.id,true);syncExtendedUi();
+  }
+ });
  for(const [id,p] of Object.entries(cfo.specs)){
   const art=document.createElement("article");art.className="cfo-spec";
   const tag=document.createElement("p");tag.className="eyebrow";tag.textContent=p.theme;
@@ -2303,6 +2450,7 @@ function animate(now) {
   if(cfo&&!editDrag){cfo.update(dt);syncCfoUi();if(extendedMode)syncExtendedUi();}
   if(!motionPaused&&!editDrag) {
   visitors.forEach(v => updateVisitor(v, dt));
+ if(extendedMode)advanceScopeShow(dt);
 
   if (now - lastScreen > 2200) {
     lastScreen = now;
