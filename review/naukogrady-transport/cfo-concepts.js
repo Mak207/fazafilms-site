@@ -1,10 +1,10 @@
-import { createMediaSystem } from "./cfo-kinetic.js?v=20261212-11";
+import { createMediaSystem } from "./cfo-kinetic.js?v=20261212-12";
 
 export function buildCfoConcepts(THREE,scene){
  const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
  const mat=(color,roughness=.45,metalness=.1,emissive=0,emissiveIntensity=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness,emissive,emissiveIntensity});
  const graphite=mat(0x202830,.42,.36), shell=mat(0xc8d1d1,.31,.22), black=mat(0x11151c,.52,.25), metal=mat(0x69767e,.27,.68), cyan=mat(0x53e8d4,.32,.1,0x33b8ae,1.25);
- const white=mat(0xe6e5dd,.7,.04), pale=mat(0x9caab0,.64,.06), glass=mat(0x365966,.24,.45);
+ const white=mat(0xc3cbc7,.62,.06), pale=mat(0x9caab0,.64,.06), glass=mat(0x365966,.24,.45);
  function add(parent,geo,m,x=0,y=0,z=0){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
  function box(p,w,h,d,m,x=0,y=0,z=0){return add(p,new THREE.BoxGeometry(w,h,d),m,x,y,z);}
  function cyl(p,r1,r2,h,m,x=0,y=0,z=0,n=32){return add(p,new THREE.CylinderGeometry(r1,r2,h,n),m,x,y,z);}
@@ -162,7 +162,7 @@ export function buildCfoConcepts(THREE,scene){
  const edges=[],adj=Array.from({length:30},()=>[]);
  function edge(a,b){const id=edges.length;edges.push({id,a,b});adj[a].push({id,to:b});adj[b].push({id,to:a});}
  for(let j=0;j<5;j++)for(let i=0;i<6;i++){if(i<5)edge(node(i,j),node(i+1,j));if(j<4)edge(node(i,j),node(i,j+1));}
- const road=mat(0x121b23,.8,.04), pavement=mat(0x3f5158,.72,.05), park=mat(0x4c7467,.8,.02), tree=mat(0x5c9680,.8,.02);
+ const road=mat(0x202830,.89,.02), pavement=mat(0x666c70,.79,.05), park=mat(0x496044,.87,.02), tree=mat(0x557852,.82,.02);
  const lightLine=mat(0xc5cbd1,.5,.1,0xa0b0b0,.3);
  for(let j=0;j<4;j++)for(let i=0;i<5;i++){
   const x=-2.28+(i+.5)*.912,z=-1.27+(j+.5)*.635;

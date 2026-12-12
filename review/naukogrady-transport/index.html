@@ -12,8 +12,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@400;500;600&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css?v=cfo-20261212-11">
-  <script defer src="./page.js?v=cfo-20261212-11"></script>
+  <link rel="stylesheet" href="./style.css?v=cfo-20261212-12">
+  <script defer src="./page.js?v=cfo-20261212-12"></script>
   <script type="importmap">
     {
       "imports": {
@@ -21,7 +21,7 @@
       }
     }
   </script>
-  <script type="module" src="./scene.js?v=cfo-20261212-11"></script>
+  <script type="module" src="./scene.js?v=cfo-20261212-12"></script>
 </head>
 <body>
 <script>const p=new URLSearchParams(location.search);const archive=p.get("archive")==="1"||p.get("cfo")==="0"||p.get("proposals")==="1";document.body.dataset.cfo=String(!archive);document.body.dataset.cfoExtended=String(!archive&&p.get("extended")!=="0");if(!archive)document.title="ЦФО · технологии для человека — ФАЗА";</script>
@@ -44,7 +44,7 @@
         <h1 id="page-title">ЦФО<span>.</span><br>Наукограды<br>и транспортная<br>инфраструктура<span>.</span></h1>
         <p class="hero-lead">Зал ЦФО галереи «Путешествие по России»: панорама «Золотое кольцо России», модуль «Транспортная инфраструктура» с экранными лентами и площадка «Наукограды» с макетами кампуса.</p>
       </div>
-      <div class="cfo-release-banner new-cfo-nav"><strong>ЦФО · обновлённая 3D-лаборатория</strong><span>Пять интерактивов · шесть посетителей · три медиа-скульптуры · v11</span><a href="#interactive">Открыть 3D-просмотр</a></div>
+      <div class="cfo-release-banner new-cfo-nav"><strong>ЦФО · обновлённая 3D-лаборатория</strong><span>Пять интерактивов · шесть посетителей · три медиа-скульптуры · кино · v12</span><a href="#interactive">Открыть 3D-просмотр</a></div>
       <script>if(document.body.dataset.cfo==="true"){document.getElementById("page-title").innerHTML="ЦФО<span>.</span><br>Технологии<br>для человека<span>.</span>";document.querySelector(".hero-lead").textContent="Коллективные интерактивы, цифровые сервисы и кинетические шоу. Новый вариант наполнения.";}</script>
     </section>
 
@@ -68,6 +68,7 @@
             <div class="edit-actions"><button type="button" id="editMove" aria-pressed="false">Переместить</button><button type="button" id="editDelete">Удалить</button><button type="button" id="editCancel" aria-label="Снять выбор">×</button></div>
             <p id="editHint" role="status">Перетащите экспонат.</p>
           </div>
+          <div class="cinema-controls" id="cinemaControls" hidden><label for="cinemaQuality">Качество 3D</label><select id="cinemaQuality" aria-label="Качество 3D"></select><span id="cinemaVersion" hidden>v12 · КИНОСВЕТ</span></div>
           <div class="viewer-cameras" role="group" aria-label="Точки обзора">
             <button type="button" data-camera="overview" class="is-active">Общий вид</button>
             <button type="button" data-camera="plan">План сверху</button>

@@ -847,12 +847,12 @@ const contactMaterial = new THREE.MeshBasicMaterial({ map: shadowTexture, transp
 const mirrorCamera=new THREE.PerspectiveCamera();
 const reflectionMatrix=new THREE.Matrix4();
 const reflectionTarget=mobileGPU?null:new THREE.WebGLRenderTarget(640,360,{type:THREE.HalfFloatType,depthBuffer:true,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter});
-const reflectUniforms={mirrorMap:{value:reflectionTarget?.texture||null},mirrorVP:{value:reflectionMatrix},mirrorStrength:{value:0},mirrorPixel:{value:new THREE.Vector2(1/640,1/360)}};
+const reflectUniforms={mirrorMap:{value:reflectionTarget?.texture||null},mirrorVP:{value:reflectionMatrix},mirrorStrength:{value:0},mirrorPixel:{value:new THREE.Vector2(1/640,1/360)},mirrorGain:{value:1}};
 if(reflectionTarget){
  floorFinish.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,reflectUniforms);
   shader.vertexShader="varying vec3 vMirrorWorld;\n"+shader.vertexShader.replace("#include <worldpos_vertex>","#include <worldpos_vertex>\nvMirrorWorld=(modelMatrix*vec4(transformed,1.0)).xyz;");
-  shader.fragmentShader="varying vec3 vMirrorWorld;uniform sampler2D mirrorMap;uniform mat4 mirrorVP;uniform float mirrorStrength;uniform vec2 mirrorPixel;\n"+shader.fragmentShader.replace("#include <opaque_fragment>",`
+  shader.fragmentShader="varying vec3 vMirrorWorld;uniform sampler2D mirrorMap;uniform mat4 mirrorVP;uniform float mirrorStrength;uniform vec2 mirrorPixel;uniform float mirrorGain;\n"+shader.fragmentShader.replace("#include <opaque_fragment>",`
    vec4 mirrorClip=mirrorVP*vec4(vMirrorWorld,1.0);
    vec2 mirrorUV=mirrorClip.xy/max(mirrorClip.w,0.001)*0.5+0.5;
    if(mirrorClip.w>0.0 && all(greaterThan(mirrorUV,vec2(0.01))) && all(lessThan(mirrorUV,vec2(0.99)))){
@@ -863,7 +863,7 @@ if(reflectionTarget){
     reflection+=texture2D(mirrorMap,mirrorUV+vec2(0.,blur.y)).rgb*.15;
     reflection+=texture2D(mirrorMap,mirrorUV-vec2(0.,blur.y)).rgb*.15;
     float grazing=pow(1.-clamp(abs(dot(normalize(cameraPosition-vMirrorWorld),vec3(0.,1.,0.))),0.,1.),4.);
-    outgoingLight=mix(outgoingLight,reflection,mirrorStrength*(.045+.25*grazing));
+    outgoingLight=mix(outgoingLight,reflection,mirrorStrength*mirrorGain*(.045+.25*grazing));
    }
    #include <opaque_fragment>`);
  };
@@ -910,8 +910,37 @@ const obstacles=[];
 const cfoMode=!archiveRequested;
 const proposalMode=!cfoMode&&new URLSearchParams(location.search).get("proposals")==="1";
 const extendedMode=cfoMode&&extendedRequested;
-const cfo=cfoMode?(await import("./cfo-concepts.js?v=20261212-11")).buildCfoConcepts(THREE,scene):null;
-if(extendedMode)(await import("./cfo-experience.js?v=20261212-11")).extendCfo(THREE,scene,cfo);
+const cfo=cfoMode?(await import("./cfo-concepts.js?v=20261212-12")).buildCfoConcepts(THREE,scene):null;
+if(extendedMode)(await import("./cfo-experience.js?v=20261212-12")).extendCfo(THREE,scene,cfo);
+let cinema=null;
+if(extendedMode){
+ const film=await import("./cfo-cinema.js?v=20261212-12");
+ film.finishExhibits(THREE,cfo);
+ renderer.toneMappingExposure=.97;
+ scene.background.setHex(0x11151a);scene.fog.color.copy(scene.background);
+ scene.environmentIntensity=.49;
+ floorFinish.color.setHex(0x626d77);floorFinish.roughness=.53;floorFinish.clearcoat=.34;floorFinish.clearcoatRoughness=.28;
+ floorFinish.normalScale.set(.27,.27);reflectUniforms.mirrorGain.value=1.32;
+ wallMaterial.color.setHex(0x666d77);wallMaterial.roughness=.66;
+ keyLight.color.setHex(0xffe6ca);keyLight.intensity=.34;
+ fillLight.color.setHex(0xc0ddff);fillLight.intensity=.24;
+ scene.traverse(o=>{if(o.isHemisphereLight)o.intensity=.34;});
+ const layout=[
+ [0xffd4ba,49,14,1.3,8.8],[0xb6d8ff,76,13,1.8,8.8],[0xffecd4,95,14,1.9,8.8],
+ [0xe8f5ff,83,8.7,.88,20],[0xffe4c2,84,16.9,.95,19.5],[0xc1f2eb,92,3,.99,22],
+ [0x9bd5ff,45,8.7,.90,20],[0xc2e6ff,40,16.9,.95,19.5],[0xffdfac,76,5.2,1.0,27.9]
+ ];
+ spots.forEach((l,i)=>{const [col,power,x,y,z]=layout[i];l.color.setHex(col);l.intensity=power*.86;l.target.position.set(x,y,z);l.angle=Math.PI*.235;l.penumbra=.82;l.distance=10;});
+ cinema=film.createCinema(THREE,renderer,scene,canvas,mobileGPU);
+ const quality=document.getElementById("cinemaQuality");
+ if(quality){
+   for(const [id,title] of Object.entries(cinema.modes))quality.add(new Option(title,id));
+   quality.value=cinema.quality;quality.addEventListener("change",()=>{cinema.setQuality(quality.value);document.body.dataset.cfoQuality=cinema.quality;});
+   document.body.dataset.cfoQuality=cinema.quality;
+ }
+ const status=document.getElementById("cinemaVersion");if(status)status.hidden=false;
+}
+
 document.body.dataset.cfoExtended=String(extendedMode);
 document.body.dataset.cfo=String(cfoMode);
 if(cfoMode)document.querySelector(".geometry-audit[aria-label=\"Геометрическая привязка\"] > p").textContent="Габариты получены из векторной схемы 19.12.2024 с оценочной привязкой к DXF сборочного DWG. Медианное расхождение привязки около 0,68 м. Высота 4,2 м предварительная. Новые интерактивы и отделка — авторские концепты, а не утверждённые конструктивные решения. Аксонометрия показывает условный разрез стен.";
@@ -1414,12 +1443,12 @@ function cfoCamera(name,id,top=false){
  if(!extendedMode)return;
  const e=editable.get(id);if(!e)return;const x=e.root.position.x,z=e.root.position.z;
  const target=new THREE.Vector3(x,top?.84:1.07,z);
- let pos=top?new THREE.Vector3(x,7.65,z+.001):new THREE.Vector3(x+(id==="cfo-transform"?4.4:id==="cfo-family"?1.8:2.9),id==="cfo-family"?3.25:2.85,z+(id==="cfo-family"?2.9:3.65));
+ let pos=top?new THREE.Vector3(x,7.65,z+.001):new THREE.Vector3(x+(id==="cfo-transform"?4.55:id==="cfo-family"?2.7:id==="cfo-city"?3.45:3.0),id==="cfo-family"?3.35:id==="cfo-city"?3.35:3.10,z+(id==="cfo-family"?3.1:id==="cfo-city"?4.40:3.75));
  if(!top){const q=nearest(pos.x,pos.z);if(q){pos.x=q.x;pos.z=q.z;}}
  CAMERAS[name]={pos,target};
 }
 function refreshCfoCameras(){if(!extendedMode)return;CAMERAS.axon={pos:new THREE.Vector3(26.1,22.0,33.4),target:new THREE.Vector3(10.27,.55,15.94)};for(const [name,id] of [["family","cfo-family"],["scope","cfo-scope"],["transform","cfo-transform"],["city","cfo-city"]]){cfoCamera(name,id);cfoCamera(name+"Top",id,true);}
- const e=editable.get("cfo-robots");if(e){const d=e.root.position.clone().sub(e.origin);CAMERAS.robots={pos:new THREE.Vector3(15.65,2.62,13.35).add(d),target:new THREE.Vector3(14,1.90,8.8).add(d)};}
+ const e=editable.get("cfo-robots");if(e){const d=e.root.position.clone().sub(e.origin);CAMERAS.robots={pos:new THREE.Vector3(15.65,2.62,13.35).add(d),target:new THREE.Vector3(14,1.95,8.8).add(d)};}
 }
 refreshCfoCameras();
 const initialCameraName=CAMERAS[hashName]?hashName:CAMERAS[sharedState?.camera]?sharedState.camera:CAMERAS[sharedState?.zone]?sharedState.zone:(cfoMode?"axon":"overview");
@@ -1937,6 +1966,7 @@ extButton.addEventListener("click",()=>{const u=new URL(location.href);u.searchP
 const extPanel=document.getElementById("cfoExtendedPanel"),catalog=document.getElementById("cfoCatalog");
 extPanel.hidden=catalog.hidden=!extendedMode;
 document.querySelectorAll("[data-extended-camera]").forEach(b=>b.hidden=!extendedMode);
+const qualityBar=document.getElementById("cinemaControls");if(qualityBar)qualityBar.hidden=!extendedMode;
 let activeStation=null,extLast="";
 function syncExtendedUi(){
  if(!extendedMode)return;
@@ -2039,7 +2069,7 @@ function resize() {
   const w = canvas.clientWidth || (shell ? shell.clientWidth : 0);
   const h = canvas.clientHeight || (shell ? shell.clientHeight : 0);
   if (!w || !h) return;
-  renderer.setSize(w, h, false);
+  if(cinema)cinema.resize(w,h);else renderer.setSize(w, h, false);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
 }
@@ -2052,6 +2082,8 @@ let motionPaused=matchMedia("(prefers-reduced-motion: reduce)").matches;
 function syncPause(){if(pauseButton){pauseButton.setAttribute("aria-pressed",String(motionPaused));pauseButton.textContent=motionPaused?"Продолжить движение":"Пауза движения";}}
 pauseButton?.addEventListener("click",()=>{motionPaused=!motionPaused;syncPause();});
 syncPause();
+
+function renderFrame(){if(cinema)cinema.render(camera,currentCamera==="plan"||currentCamera==="axon"||currentCamera.endsWith("Top"));else renderer.render(scene,camera);}
 
 function animate(now) {
   const dt = Math.max(0,Math.min(0.05,(now-last)/1000));
@@ -2105,7 +2137,7 @@ function animate(now) {
   }
 
   renderFloorReflection(now);
-  renderer.render(scene, camera);
+  renderFrame();
   requestAnimationFrame(animate);
 }
 
