@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="./fonts/fonts.css">
   <link rel="preload" as="image" href="./media/hero.webp?v=5" fetchpriority="high">
   <link rel="stylesheet" href="./site.css?v=5">
-  <script src="./site.js?v=5" defer></script>
+  <script src="./site.js?v=5-film2" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#model">Перейти к модели</a>
@@ -99,13 +99,14 @@
         <div class="section-heading">
           <div>
             <p class="eyebrow"><span class="section-number">02</span> Фильм</p>
-          <h2 id="film-title">Первый фрагмент</h2>
+          <h2 id="film-title">Как связаны производства</h2>
           </div>
-          <p class="section-description">24 секунды: от общего плана к отдельным установкам. Движение камеры внутри модели площадки.</p>
+          <p class="section-description">Последовательный рассказ о пути сырья: виды площадки, превращения, продуктовые ветви и вспомогательные производства.</p>
         </div>
         <div class="film-frame" id="filmFrame">
-          <video id="projectFilm" controls playsinline preload="none" poster="./media/film-poster.webp" data-src="./media/taif-nk-film-v1.mp4" aria-label="ТАИФ-НК — первый 24-секундный обзор оборудования">
-            Ваш браузер не поддерживает встроенное видео. <a href="./media/taif-nk-film-v1.mp4">Откройте видеофайл</a>.
+          <video id="projectFilm" controls playsinline preload="none" poster="./media/film-poster-v2.webp" data-src="./media/taif-nk-process-v2.mp4" aria-label="ТАИФ-НК — путь нефти внутри предприятия">
+            <track kind="subtitles" srclang="ru" label="Русские субтитры" src="./media/taif-nk-process-v2.ru.vtt">
+            Ваш браузер не поддерживает встроенное видео. <a href="./media/taif-nk-process-v2.mp4">Откройте видеофайл</a>.
           </video>
           <button type="button" class="film-launch" id="filmLaunch" aria-label="Воспроизвести фильм">
             <span class="film-play-icon"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m12 7 14 9-14 9z"/></svg></span>
@@ -120,8 +121,8 @@
             </div>
           </div>
         </div>
-        <p class="film-caption" id="filmStatus" aria-live="polite">Первый обзор оборудования · 24 секунды. Путь сырья и продуктов уже доступен в интерактивной схеме выше.</p>
-        <noscript><p class="notice"><a href="./media/taif-nk-film-v1.mp4">Открыть видеофайл</a>.</p></noscript>
+        <p class="film-caption" id="filmStatus" aria-live="polite">Исследовательская реконструкция по открытым материалам. Даты и источники технологической схемы доступны в интерактиве.</p>
+        <noscript><p class="notice"><a href="./media/taif-nk-process-v2.mp4">Открыть видеофайл</a>.</p></noscript>
       </div>
     </section>
 
@@ -144,12 +145,14 @@
             <p>Реконструкция подготовлена по открытым презентациям, фотографиям и материалам предприятия и поставщиков. Для групп производства водорода и азота с воздухом КИП доступны переходы от процесса к площадке.</p>
             <p>Объёмная схема показывает производственные связи. Её линии условны: физические трассы трубопроводов не восстановлены. Высоты и часть внешних размеров оборудования остаются оценочными.</p>
             <p>Основа поточной схемы опубликована в 2023 году. Позднейшие сведения о продуктах и проектах указаны отдельно, с датами. Эта версия не подтверждает текущий режим работы каждой установки.</p>
+            <p>Муниципальный экологический обзор с итогами 2025 года отдельно сообщает о действующей установке КОГГ. Точная дата ввода и выход на проектную мощность этим сообщением не устанавливаются.</p>
           </div>
           <ul class="source-links">
             <li><a href="https://makston-engineering.ru/f/421_taif-nk_glubokaya_pererabotka_nefti.pdf" target="_blank" rel="noopener">Презентация о глубокой переработке нефти <span aria-hidden="true">↗</span><span class="sr-only">, PDF в новой вкладке</span></a></li>
             <li><a href="https://www.kbr.com/sites/default/files/documents/2023-09/refining_vcc_2022apr.pdf" target="_blank" rel="noopener">KBR: принцип технологии VCC <span aria-hidden="true">↗</span><span class="sr-only">, PDF в новой вкладке</span></a></li>
             <li><a href="https://taifnk.ru/prod/list/" target="_blank" rel="noopener">Официальный перечень продукции ТАИФ-НК <span aria-hidden="true">↗</span><span class="sr-only"> в новой вкладке</span></a></li>
             <li><a href="https://realnoevremya.ru/galleries/2207" target="_blank" rel="noopener">Фотографии предприятия <span aria-hidden="true">↗</span><span class="sr-only"> в новой вкладке</span></a></li>
+            <li><a href="https://e-nkama.ru/gorozhanam/sfery-zhizni/zhkkh-transport-i-svyaz/ekologiya/" target="_blank" rel="noopener">Муниципальный экологический обзор: КОГГ и итоги 2025 года <span aria-hidden="true">↗</span><span class="sr-only"> в новой вкладке</span></a></li>
           </ul>
         </div>
       </details>

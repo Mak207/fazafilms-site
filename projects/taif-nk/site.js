@@ -159,7 +159,7 @@
   video.addEventListener('playing', () => {
     const seconds = Number.isFinite(video.duration) ? Math.round(video.duration) : 0;
     const duration = seconds ? `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')} · ` : '';
-    filmStatus.textContent = `${duration}Первый обзор оборудования. Технологические связи доступны в интерактиве.`;
+    filmStatus.textContent = `${duration}Путь нефти внутри предприятия. Русские субтитры можно включить в плеере.`;
   });
   video.addEventListener('waiting', () => {
     if (playRequested && !filmFailed) filmStatus.textContent = 'Видео загружается…';
