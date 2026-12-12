@@ -1,5 +1,5 @@
 import { createTraffic } from "./cfo-traffic.js?v=20261212-14";
-import { createMediaSystem } from "./cfo-kinetic.js?v=20261212-14";
+import { createMediaSystem } from "./cfo-kinetic.js?v=20261212-16";
 
 export function buildCfoConcepts(THREE,scene){
  const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
@@ -60,7 +60,7 @@ export function buildCfoConcepts(THREE,scene){
  function solveArm(a,target,roll,yaw=0,pitch=0,q=null){
   // target is the center of the held screen; the wrist is located behind the media cube.
   const orientation=q||new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch,yaw,roll));
-  const rear=robot.variant==="modules"?-.758:-.55;
+  const rear=robot.variant==="modules"?-.859:-.55;
   const offset=V(0,0,rear).applyQuaternion(orientation),wrist=target.clone().add(offset);
   a.requestedTarget=target.clone();
   const delta=wrist.clone().sub(a.shoulder);
@@ -96,16 +96,16 @@ export function buildCfoConcepts(THREE,scene){
  function refTarget(side,t){
   const keys=[
    // t, extra split, shared y,z,pitch,yaw,roll, relative pitch,yaw,roll, dy,dz
-   [0,.006,2.02,.52,.06,-.12,-.12,0,0,0,0,0],
-   [3,.006,2.02,.52,.04,.05,-.05,0,0,0,0,0],
-   [8,.70,2.03,.49,.06,.12,.08,0,0,0,0,0],
-   [14,.90,2.02,.48,.12,.05,-.13,.32,.50,.23,.12,.16],
-   [20,.84,2.02,.54,-.20,.04,.15,-.30,-.43,.30,.15,-.20],
-   [26,.88,2.00,.50,.10,-.09,-.20,.26,.39,-.25,-.10,.22],
-   [32,.70,2.03,.50,-.07,-.12,.10,0,0,0,0,0],
-   [37,.006,2.02,.54,.04,-.10,.12,0,0,0,0,0],
-   [41,.006,2.02,.52,.10,.08,-.09,0,0,0,0,0],
-   [44,.006,2.02,.52,.06,-.12,-.12,0,0,0,0,0]
+   [0,.006,2.00,.60,.04,-.10,-.08,0,0,0,0,0],
+   [3,.006,2.00,.60,.04,.05,-.05,0,0,0,0,0],
+   [8,.73,2.02,.58,.06,.12,.08,0,0,0,0,0],
+   [14,.90,2.03,.54,.11,.08,-.13,.28,.46,.21,.08,.23],
+   [20,.84,2.03,.56,-.15,.04,.15,-.26,-.40,.26,.10,-.21],
+   [26,.86,2.02,.54,.10,-.08,-.17,.23,.38,-.24,-.08,.22],
+   [32,.73,2.03,.58,-.06,-.10,.08,0,0,0,0,0],
+   [37,.006,2.00,.60,.04,-.10,.08,0,0,0,0,0],
+   [41,.006,2.00,.60,.07,.07,-.07,0,0,0,0,0],
+   [44,.006,2.00,.60,.04,-.10,-.08,0,0,0,0,0]
   ];
   let j=0;while(j<keys.length-2&&t>keys[j+1][0])j++;
   const a=keys[j],b=keys[j+1],f=smooth(THREE.MathUtils.clamp((t-a[0])/(b[0]-a[0]),0,1)),v=i=>a[i]+(b[i]-a[i])*f;
@@ -141,7 +141,7 @@ export function buildCfoConcepts(THREE,scene){
    else{const p=robotTarget(a.side,robot.elapsed);solveArm(a,p.target,p.roll,p.yaw);}
   }
   robot.join=robot.variant==="modules"?(robot.elapsed<=3||robot.elapsed>=37):robot.elapsed>=21&&robot.elapsed<=29;robot.progress=robot.elapsed/robot.duration;
-  robot.phaseLabel=robot.variant==="modules"?(robot.elapsed<=3?"Единый объём":robot.elapsed<8?"Размыкание пазла":robot.elapsed<32?"Пространственный танец":robot.elapsed<37?"Сборка": "Единый объём"):robot.elapsed<6?"Разнесённые модули":robot.elapsed<13?"Разворот граней":robot.elapsed<21?"Сближение":robot.elapsed<=29?"Единая композиция":robot.elapsed<37?"Раскрытие":"Возврат";
+  robot.phaseLabel=robot.variant==="modules"?(robot.elapsed<=3?"Единый объём":robot.elapsed<8?"Размыкание пазла":robot.elapsed<32?"Поворот двухуровневых кластеров":robot.elapsed<37?"Сборка": "Единый объём"):robot.elapsed<6?"Разнесённые модули":robot.elapsed<13?"Разворот граней":robot.elapsed<21?"Сближение":robot.elapsed<=29?"Единая композиция":robot.elapsed<37?"Раскрытие":"Возврат";
   media.paint(robot.elapsed,robot.variant,robot.join);
  }
  function setVariant(name){
