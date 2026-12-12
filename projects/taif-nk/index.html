@@ -18,12 +18,9 @@
   <meta property="og:image:alt" content="Трёхмерная реконструкция оборудования ТАИФ-НК">
   <link rel="stylesheet" href="./fonts/fonts.css">
   <link rel="preload" as="image" href="./media/hero.webp?v=10" fetchpriority="high">
-  <link rel="stylesheet" href="./site.css?v=10">
-  <script src="./site.js?v=10-film2" defer></script>
-<style>
-.cues7{display:flex;flex-wrap:wrap;gap:7px;margin:18px 0}.cues7 button{font:500 14px/1.3 system-ui;background:#1a3033;color:white;padding:10px 13px;border:1px solid #416063;border-radius:8px;cursor:pointer}.cues7 span{color:#90dfcf;font-variant-numeric:tabular-nums;margin-right:4px}.cues7 button:hover,.cues7 [aria-current=true]{background:#adecd9;color:#162c30}.cues7 button:hover span,.cues7 [aria-current=true] span{color:#154242}
-@media(max-width:650px){.cues7{flex-wrap:nowrap;overflow-x:auto;padding-bottom:8px}.cues7 button{white-space:nowrap}}
-</style></head>
+  <link rel="stylesheet" href="./site.css?v=11">
+  <script src="./site.js?v=11" defer></script>
+</head>
 <body>
   <a class="skip-link" href="#model">Перейти к модели</a>
   <header class="site-header">
@@ -77,6 +74,10 @@
         <button type="button" class="viewer-mode" data-model-mode="site" aria-pressed="true">Площадка</button>
         <span>От первичного разделения до готовых продуктов</span>
       </div>
+      <div class="scene-return" id="sceneReturn" hidden>
+        <div><p class="eyebrow">Из фильма в модель</p><p id="returnScene"></p></div>
+        <button type="button" class="button button-outline" id="resumeFilm"></button>
+      </div>
       <div class="viewer-shell" id="viewerShell" data-state="idle">
         <div class="viewer-placeholder" id="viewerPlaceholder">
           <img src="./media/hero.webp?v=10" width="1920" height="1080" alt="Общий вид группы оборудования в трёхмерной модели" loading="lazy">
@@ -92,7 +93,7 @@
       </div>
       <div class="viewer-caption" id="modelHelp">
         <p id="modelStatus" role="status" aria-live="polite">Перетаскивайте для вращения. Приближайте колесом или двумя пальцами.</p>
-        <a class="text-link" href="./interactive/index.html?v=10" target="_blank" rel="noopener">Открыть отдельно <span aria-hidden="true">↗</span><span class="sr-only"> в новой вкладке</span></a>
+        <a class="text-link" id="openModelSeparate" href="./interactive/index.html?v=10" target="_blank" rel="noopener">Открыть отдельно <span aria-hidden="true">↗</span><span class="sr-only"> в новой вкладке</span></a>
       </div>
       <noscript><p class="notice">Для просмотра на странице включите JavaScript или <a href="./interactive/index.html">откройте модель отдельно</a>.</p></noscript>
     </section>
@@ -124,7 +125,36 @@
             </div>
           </div>
         </div>
-        <nav class="cues7" aria-label="Перейти к эпизоду"><button data-cue="0"><span>00:00</span> Завод</button><button data-cue="14"><span>00:14</span> Погружение</button><button data-cue="28"><span>00:28</span> Гидроочистка</button><button data-cue="40"><span>00:40</span> Гидрокрекинг</button><button data-cue="56"><span>00:56</span> Фракции</button><button data-cue="72"><span>01:12</span> Крекинг</button><button data-cue="76"><span>01:16</span> Бензин</button><button data-cue="86"><span>01:26</span> КОГГ</button><button data-cue="105"><span>01:45</span> Вспомогательные процессы</button><button data-cue="122"><span>02:02</span> Продукты</button></nav><p class="film-caption" id="filmStatus" aria-live="polite">Исследовательская реконструкция по открытым материалам. Даты и источники технологической схемы доступны в интерактиве.</p>
+        <div class="film-scene" aria-label="Связь фильма с интерактивом">
+          <div>
+            <p class="eyebrow" id="filmSceneNumber">Эпизод 01 из 16</p>
+            <p class="film-scene-title" id="filmSceneTitle">Площадка</p>
+            <p class="film-scene-copy" id="filmSceneCopy">Посмотрите, как производства расположены на общей модели.</p>
+          </div>
+          <a class="button button-outline" id="filmSceneLink" href="./interactive/index.html?v=10">Открыть площадку <span aria-hidden="true">↗</span></a>
+        </div>
+        <details class="film-chapters">
+          <summary>Эпизоды фильма <span>16</span></summary>
+          <nav class="film-cues" aria-label="Перейти к эпизоду">
+            <button type="button" data-frame="0" data-stage="site" data-summary="Посмотрите, как производства расположены на общей модели."><span>00:00</span><strong>Площадка</strong></button>
+            <button type="button" data-frame="421" data-stage="primary_distillation" data-summary="Рассмотрите уровни колонны и сравните испарение при разном давлении."><span>00:17</span><strong>Первичное разделение</strong></button>
+            <button type="button" data-frame="663" data-stage="distillate_hydrotreating" data-summary="Переключитесь с аппарата на молекулу, чтобы увидеть, как удаляется сера."><span>00:27</span><strong>Гидроочистка</strong></button>
+            <button type="button" data-frame="885" data-stage="liquid_hydrocracking" data-summary="Рассмотрите, какую роль играют водород и добавка при переработке тяжёлого сырья."><span>00:36</span><strong>Гидрокрекинг</strong></button>
+            <button type="button" data-frame="1097" data-stage="hydrocracking_separation" data-summary="Проследите, где разделяются продукты реакции и тяжёлый остаток."><span>00:45</span><strong>Разделение после гидрокрекинга</strong></button>
+            <button type="button" data-frame="1241" data-stage="gas_phase_hydrocracking" data-summary="Рассмотрите работу аппарата с неподвижным слоем катализатора."><span>00:51</span><strong>Вторая ступень гидропереработки</strong></button>
+            <button type="button" data-frame="1348" data-stage="product_fractionation" data-summary="Проследите, куда уходят разные фракции после разделения."><span>00:56</span><strong>Разделение продуктов</strong></button>
+            <button type="button" data-frame="1632" data-stage="catalytic_cracking" data-summary="Проследите, как катализатор возвращается из регенератора в реактор."><span>01:08</span><strong>Каталитический крекинг</strong></button>
+            <button type="button" data-frame="1817" data-stage="gasoline_blending" data-summary="Измените доли компонентов и посмотрите, как меняются струи и смесь."><span>01:15</span><strong>Смешение бензина</strong></button>
+            <button type="button" data-frame="1901" data-stage="gas_fractionation" data-summary="Рассмотрите, как лёгкие углеводороды разделяются на отдельные продукты."><span>01:19</span><strong>Пропан и бутан</strong></button>
+            <button type="button" data-frame="2004" data-stage="residue_treatment" data-summary="Проследите отдельный путь остатка после удаления добавки."><span>01:23</span><strong>Промывка остатка</strong></button>
+            <button type="button" data-frame="2070" data-stage="kogg_production" data-summary="Посмотрите, что отделяется от остатка при концентрировании."><span>01:26</span><strong>Концентрирование остатка</strong></button>
+            <button type="button" data-frame="2520" data-stage="hydrogen_production" data-summary="Рассмотрите получение водорода, его очистку и связь с гидропроцессами."><span>01:45</span><strong>Получение водорода</strong></button>
+            <button type="button" data-frame="2683" data-stage="air_separation" data-summary="Сравните, как получают азот и подготавливают приборный воздух."><span>01:51</span><strong>Азот и воздух КИП</strong></button>
+            <button type="button" data-frame="2763" data-stage="sulfur_recovery" data-summary="Проследите, как получают серу из сероводородсодержащих газов."><span>01:55</span><strong>Получение серы</strong></button>
+            <button type="button" data-frame="2916" data-stage="finished_products" data-summary="Посмотрите, какие продукты получаются на разных ветвях схемы."><span>02:01</span><strong>Продукты</strong></button>
+          </nav>
+        </details>
+        <p class="film-caption" id="filmStatus" aria-live="polite">Исследовательская реконструкция по открытым материалам. Даты и источники технологической схемы доступны в интерактиве.</p>
         <noscript><p class="notice"><a href="./media/taif-nk-process-v7.mp4">Открыть видеофайл</a>.</p></noscript>
       </div>
     </section>
@@ -169,8 +199,5 @@
       <a class="text-link" href="mailto:project@fazafilms.ru">project@fazafilms.ru <span aria-hidden="true">↗</span></a>
     </div>
   </footer>
-<script>
-(()=>{let v=document.querySelector('#projectFilm'),items=[...document.querySelectorAll('[data-cue]')];for(let b of items)b.onclick=()=>{if(!v.hasAttribute('src'))document.querySelector('#filmLaunch').click();v.currentTime=+b.dataset.cue;v.play().catch(()=>{});v.scrollIntoView({block:'center'})}
-v.addEventListener('timeupdate',()=>{let target=items.filter(b=>+b.dataset.cue<=v.currentTime).pop();for(let b of items)b.setAttribute('aria-current',String(b===target))})})()
-</script></body>
+</body>
 </html>
