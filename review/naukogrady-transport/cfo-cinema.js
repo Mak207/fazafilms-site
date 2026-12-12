@@ -97,6 +97,7 @@ export function finishExhibits(THREE,cfo){
  const palette={"cfo-family":{name:"01  /  СЕРВИСЫ",sub:"ОДИН ДЕНЬ СЕМЬИ",color:"#e5c28a",w:5.4,d:2.4},"cfo-city":{name:"02  /  СЕТИ",sub:"ГОРОД ПРОТИВ ИИ",color:"#9ce8f1",w:5.7,d:3.45},"cfo-scope":{name:"03  /  ПЛАНИРОВКА",sub:"CITYSCOPE",color:"#a7d6a5",w:4.4,d:2.8},"cfo-transform":{name:"04  /  ФОРМА",sub:"ПУЛЬС КОМАНДЫ",color:"#99d8d1",w:4.2,d:2.1},"cfo-robots":{name:"05  /  КИНЕТИКА",sub:"РОБОТЫ · ДИАЛОГ",color:"#e8c1dd",w:7.4,d:4.2}};
  const seenMaterials=new Set();
  for(const entry of cfo.rootList){
+  if(entry.id==="cfo-transform")continue; // Vertical relief has its own designed frame and console.
   const p=entry.root,info=palette[entry.id];if(!info)continue;
   const {w,d}=info,robots=entry.id==="cfo-robots",city=entry.id==="cfo-city",top=robots?.138:city?.68:.72;
   // Fine brushed metal fascia and luminous reveal. Stay inside the original footprint.
