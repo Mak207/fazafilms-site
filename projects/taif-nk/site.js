@@ -34,7 +34,7 @@
     if(!video.paused)video.pause();
     const command = mode==='map'?'map.show':stageId ? 'process.step' : mode === 'process' ? 'process.open' : 'process.close';
     const extra = stageId ? { stageId } : {};
-    const separate = new URL('./interactive/index.html?v=16', location.href);
+    const separate = new URL('./interactive/index.html?v=17', location.href);
     if (mode === 'process') separate.searchParams.set('mode', 'process');
     if (stageId) separate.searchParams.set(mode==='map'?'map':'stage',stageId);
     document.getElementById('openModelSeparate').href = separate.href;
@@ -118,6 +118,65 @@
   });
 
   const video = document.getElementById('projectFilm');
+  const qualitySelect=document.getElementById('filmQuality');
+  const qualityHint=document.getElementById('filmQualityHint');
+  const qualitySources={
+    '720':video.getAttribute('data-src-720'),
+    '1080':video.getAttribute('data-src-1080'),
+    '1440':video.getAttribute('data-src-1440')
+  };
+  const qualityConnection=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+  function autoQuality(){
+    if(qualityConnection?.saveData||['slow-2g','2g','3g'].includes(qualityConnection?.effectiveType))return '720';
+    if(Number.isFinite(qualityConnection?.downlink)&&qualityConnection.downlink<9)return '720';
+    if(navigator.deviceMemory && navigator.deviceMemory<=3)return '720';
+    return '1080';
+  }
+  let qualityMode='auto';
+  let activeQuality=autoQuality();
+  let stallTimes=[];
+  video.dataset.src=qualitySources[activeQuality];
+  function qualityHintUpdate(){
+    qualityHint.textContent=(qualityMode==='auto'?'Авто: ':'')+activeQuality+'p · '+(activeQuality==='720'?'для медленной сети':activeQuality==='1080'?'стандартное качество':'максимальное качество');
+  }
+  qualityHintUpdate();
+  function setVideoQuality(q){
+    if(q===activeQuality || !qualitySources[q])return;
+    const wasPlaying=!video.paused;
+    const oldTime=Number.isFinite(video.currentTime)?video.currentTime:0;
+    const loaded=video.hasAttribute('src');
+    activeQuality=q;
+    video.dataset.src=qualitySources[q];
+    qualityHintUpdate();
+    if(!loaded)return;
+    video.pause();
+    video.src=qualitySources[q];
+    video.load();
+    video.addEventListener('loadedmetadata',()=>{
+      video.currentTime=Math.max(0,oldTime);
+      if(wasPlaying)video.play().catch(()=>{});
+    },{once:true});
+  }
+  qualitySelect.addEventListener('change',()=>{
+    qualityMode=qualitySelect.value;
+    stallTimes=[];
+    setVideoQuality(qualityMode==='auto'?autoQuality():qualityMode);
+    qualityHintUpdate();
+  });
+  video.addEventListener('waiting',()=>{
+    if(qualityMode!=='auto'||activeQuality==='720'||video.currentTime<2)return;
+    const now=performance.now();
+    stallTimes=stallTimes.filter(t=>now-t<45000);
+    stallTimes.push(now);
+    if(stallTimes.length>=2){stallTimes=[];setVideoQuality('720');}
+  });
+  video.addEventListener('playing',()=>{
+    // Keep the 3D iframe's WebGL compositor idle while playing a demanding 1080/1440p film.
+    if(modelReady)frame.style.display='none';
+  });
+  for(const eventName of ['pause','ended','error']){
+    video.addEventListener(eventName,()=>{frame.style.display='';});
+  }
   const transcript16=document.getElementById('filmTranscript16');
   const track16=video.textTracks[0];
   if(track16){
@@ -208,7 +267,7 @@
       `Эпизод ${String(next + 1).padStart(2, '0')} из ${scenes.length}`;
     sceneTitle.textContent = scene.title;
     document.getElementById('filmSceneCopy').textContent = scene.copy;
-    const url = new URL('./interactive/index.html?v=16', location.href);
+    const url = new URL('./interactive/index.html?v=17', location.href);
     if (scene.stage !== 'site') {
       url.searchParams.set('mode', 'process');
       url.searchParams.set('stage', scene.stage);
