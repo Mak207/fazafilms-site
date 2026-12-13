@@ -1,0 +1,1912 @@
+[
+  {
+    "stage": "site",
+    "a": 0,
+    "z": 575,
+    "k": "site",
+    "lines": [
+      {
+        "start": 2.0,
+        "end": 4.85475,
+        "text": "Как из нефти получают топливо?",
+        "file": "voice/clip-00-00-speaker.wav",
+        "duration": 2.85475,
+        "sha256": "1c8e94a2d43b971809d3025abfbe52c7c5da469feb7d53c83c642b76551ef15a",
+        "alignment_status": "aligned",
+        "text_status": "matched_after_normalization",
+        "auditory_review": "not_performed",
+        "speech_start": 2.0,
+        "speech_end": 4.44
+      },
+      {
+        "start": 4.85475,
+        "end": 12.402042,
+        "text": "Проследим путь сырья на заводе ТАИФ-НК в Нижнекамске.",
+        "file": "voice/clip-00-01-speaker.wav",
+        "duration": 7.547291666666666,
+        "sha256": "75562678db60a10d03027dcc2226216abbc82fa6e7f77347891fa61619103cfd",
+        "alignment_status": "aligned",
+        "text_status": "matched_after_normalization",
+        "auditory_review": "not_performed",
+        "speech_start": 7.58,
+        "speech_end": 12.28
+      },
+      {
+        "start": 13.202042,
+        "end": 21.36,
+        "text": "Здесь работают три связанные площадки: НПЗ, комплекс глубокой переработки и завод бензинов.",
+        "file": "voice/clip-00-02-speaker.wav",
+        "duration": 8.157958333333333,
+        "sha256": "8fa8fff0691fafc25702b5a775b566522cfa9a5c22a604c3d872267292927a1a",
+        "alignment_status": "aligned",
+        "text_status": "matched_after_normalization",
+        "auditory_review": "not_performed",
+        "speech_start": 13.38,
+        "speech_end": 21.2
+      }
+    ],
+    "rhythm": {
+      "provisional": false,
+      "orientation_seconds": 2.0,
+      "result_start": 21.45,
+      "result_hold_seconds": 2.508333,
+      "phase_keys": [
+        [
+          0.0,
+          0
+        ],
+        [
+          2.0,
+          0
+        ],
+        [
+          2.0,
+          0
+        ],
+        [
+          4.6899999999999995,
+          0.32
+        ],
+        [
+          7.580000000000002,
+          0.32
+        ],
+        [
+          12.53,
+          0.66
+        ],
+        [
+          13.379999999999999,
+          0.66
+        ],
+        [
+          21.449999999999996,
+          1
+        ],
+        [
+          23.958333333333332,
+          1
+        ]
+      ],
+      "meaning_keys": [
+        [
+          1.88,
+          0
+        ],
+        [
+          7.46,
+          1
+        ],
+        [
+          13.26,
+          2
+        ]
+      ]
+    }
+  },
+  {
+    "stage": "crude_feed",
+    "a": 575,
+    "z": 863,
+    "k": "prep",
+    "lines": [
+      {
+        "start": 25.308333,
+        "end": 28.81125,
+        "text": "Сначала из нефти удаляют воду и соли.",
+        "file": "voice/clip-01-00-speaker.wav",
+        "duration": 3.5029166666666667,
+        "sha256": "df36b8204927f96d90fbb09c0e3306cbf9a1c1a50be73f7f0fa874e1e69bb768",
+        "alignment_status": "aligned",
+        "text_status": "matched_after_normalization",
+        "auditory_review": "not_performed",
+        "speech_start": 25.308333,
+        "speech_end": 28.648333
+      },
+      {
+        "start": 29.59125,
+        "end": 31.688333,
+        "text": "Затем нефть нагревают.",
+        "file": "voice/clip-01-01-speaker.wav",
+        "duration": 2.0970833333333334,
+        "sha256": "b20d475996af3c8f5be4cf04a42b5fef90f8964636b804b2ac6938d8cf2331ad",
+        "alignment_status": "aligned",
+        "text_status": "matched_after_normalization",
+        "auditory_review": "not_performed",
+        "speech_start": 29.748333,
+        "speech_end": 31.608333
+      }
+    ],
+    "rhythm": {
+      "provisional": false,
+      "orientation_seconds": 1.35,
+      "result_start": 31.858333,
+      "result_hold_seconds": 4.1,
+      "phase_keys": [
+        [
+          23.958333333333332,
+          0.06
+        ],
+        [
+          25.308333333333334,
+          0.06
+        ],
+        [
+          25.308333333333334,
+          0.06
+        ],
+        [
+          28.898333333333333,
+          0.5
+        ],
+        [
+          29.748333333333335,
+          0.5
+        ],
+        [
+          31.858333333333334,
+          0.94
+        ],
+        [
+          35.958333333333336,
+          0.94
+        ]
+      ],
+      "meaning_keys": [
+        [
+          25.188333,
+          0
+        ],
+        [
+          29.628333,
+          1
+        ]
+      ]
+    }
+  },
+  {
+    "stage": "primary_distillation",
+    "a": 863,
+    "z": 1391,
+    "k": "column",
+    "lines": [
+      {
+        "start": 40.358333,
+        "end": 44.038333,
+        "text": "Внизу колонны температура выше, чем наверху.",
+        "file": "voice/fixes-natural/fix-02-00.wav",
+        "duration": 3.68,
+        "sha256": "dc47bd1f3f47488501bb03d84f9b8e4ac5b5cd666bd9f88732937d135840cc00",
+        "alignment_status": "aligned",
+        "text_status": "matched_after_normalization",
+        "auditory_review": "not_performed",
+        "speech_start": 40.358333,
+        "speech_end": 44.018333
+      },
+      {
+        "start": 45.371292,
+        "end": 49.150917,
+        "text": "Пар поднимается, а жидкость стекает вниз.",
+        "file": "voice/clip-02-01-speaker.wav",
+        "duration": 3.779625,
+        "sha256": "e49354ae3409aadfd61b2cf8f4bbe12fbee3fcdc41022c090203d064f4841bee",
+        "alignment_status": "aligned",
+        "text_status": "matched_after_normalization",
+        "auditory_review": "not_performed",
+        "speech_start": 45.468333,
+        "speech_end": 48.708333
+      },
+      {
+        "start": 50.000917,
+        "end": 54.398333,
+        "text": "Лёгкие компоненты дольше остаются в паре и поднимаются выше.",
+        "file": "voice/clip-02-02-speaker.wav",
+        "duration": 4.3974166666666665,
+        "sha256": "53e713632882f95c41e6fde1d24c93856aa9bd38837121ea2e1f9631602fef1b",
+        "alignment_status": "aligned",
+        "text_status": "matched_after_normalization",
+        "auditory_review": "not_performed",
+        "speech_start": 50.158333,
+        "speech_end": 54.238333
+      }
+    ],
+    "rhythm": {
+      "provisional": false,
+      "orientation_seconds": 2.2,
+      "result_start": 54.688333,
+      "result_hold_seconds": 3.27,
+      "phase_keys": [
+        [
+          38.15833333333334,
+          0.025
+        ],
+        [
+          40.35833333333334,
+          0.29
+        ],
+        [
+          40.35833333333334,
+          0.29
+        ],
+        [
+          44.46833333333335,
+          0.39
+        ],
+        [
+          45.46833333333335,
+          0.39
+        ],
+        [
+          49.158333333333346,
+          0.69
+        ],
+        [
+          50.158333333333346,
+          0.69
+        ],
+        [
+          54.688333333333354,
+          0.96
+        ],
+        [
+          57.958333333333336,
+          0.96
+        ]
+      ],
+      "meaning_keys": [
+        [
+          40.238333,
+          0
+        ],
+        [
+          45.348333,
+          1
+        ],
+        [
+          50.038333,
+          2
+        ]
+      ],
+      "bridge": {
+        "id": 0,
+        "duration": 2.2,
+        "previous_scene": 1
+      }
+    }
+  },
+  {
+    "stage": "primary_distillation",
+    "a": 1391,
+    "z": 1805,
+    "k": "vacuum",
+    "lines": [
+      {
+        "start": 61.508333,
+        "end": 63.620708,
+        "text": "Внизу остаётся мазут.",
+        "file": "voice/clip-03-00-speaker.wav",
+        "duration": 2.112375,
+        "sha256": "adb70405009d513bffef63a26f634b8203505b60d10d8a76bb69c7605f0f62cb",
+        "alignment_status": "aligned",
+        "text_status": "matched_after_normalization",
+        "auditory_review": "not_performed",
+        "speech_start": 61.508333,
+        "speech_end": 63.448333
+      },
+      {
+        "start": 64.400708,
+        "end": 68.045292,
+        "text": "Под вакуумом он кипит при меньшей температуре.",
+        "file": "voice/clip-03-01-speaker.wav",
+        "duration": 3.6445833333333333,
+        "sha256": "7fc7d2d7a4e1233d554ce97bd7fa0985eb53a81a42ba20f4b3599761a1c8b61c",
+        "alignment_status": "aligned",
+        "text_status": "matched_after_normalization",
+        "auditory_review": "not_performed",
+        "speech_start": 64.548333,
+        "speech_end": 67.968333
+      },
+      {
+        "start": 69.068333,
+        "end": 72.508333,
+        "text": "Так поток газойля отделяют от гудрона.",
+        "file": "voice/fixes-natural/fix-03-02.wav",
+        "duration": 3.44,
+        "sha256": "bcf8d823365f4c31ad246e3cba4ebc1c203f9871a9bda3fe31a0e8e9df489fb8",
+        "alignment_status": "aligned",
+        "text_status": "matched_after_normalization",
+        "auditory_review": "not_performed",
+        "speech_start": 69.068333,
+        "speech_end": 72.448333
+      }
+    ],
+    "rhythm": {
+      "provisional": false,
+      "orientation_seconds": 1.35,
+      "result_start": 72.698333,
+      "result_hold_seconds": 2.51,
+      "phase_keys": [
+        [
+          60.15833333333334,
+          0.06
+        ],
+        [
+          61.50833333333334,
+          0.06
+        ],
+        [
+          61.50833333333334,
+          0.06
+        ],
+        [
+          63.69833333333334,
+          0.32
+        ],
+        [
+          64.54833333333333,
+          0.32
+        ],
+        [
+          68.21833333333333,
+          0.68
+        ],
+        [
+          69.06833333333333,
+          0.68
+        ],
+        [
+          72.69833333333332,
+          0.96
+        ],
+        [
+          75.20833333333333,
+          0.96
+        ]
+      ],
+      "meaning_keys": [
+        [
+          61.388333,
+          0
+        ],
+        [
+          64.428333,
+          1
+        ],
+        [
+          68.948333,
+          2
+        ]
+      ],
+      "bridge": {
+        "id": 1,
+        "duration": 2.2,
+        "previous_scene": 2
+      }
+    }
+  },
+  {
+    "stage": "distillate_hydrotreating",
+    "a": 1805,
+    "z": 2205,
+    "k": "hydroclean",
+    "lines": [
+      {
+        "start": 76.808333,
+        "end": 79.9835,
+        "text": "Средние фракции очищают с помощью водорода.",
+        "file": "voice/clip-04-00-speaker.wav",
+        "duration": 3.1751666666666667,
+        "sha256": "0d165849a59fee34f310748e7346e306085519dc58834655569b94cd8d98f35b",
+        "alignment_status": "aligned",
+        "text_status": "matched_after_normalization",
+        "auditory_review": "not_performed",
+        "speech_start": 76.808333,
+        "speech_end": 79.768333
+      },
+      {
+        "start": 80.9935,
+        "end": 83.837333,
+        "text": "Жёлтым на модели показан атом серы.",
+        "file": "voice/clip-04-01-speaker.wav",
+        "duration": 2.8438333333333334,
+        "sha256": "2be3aa92ce35a120d918cb833caed2a12eeefffc9a1a18fdf846c56f6a5e4399",
+        "alignment_status": "aligned",
+        "text_status": "matched_after_normalization",
+        "auditory_review": "not_performed",
+        "speech_start": 81.218333,
+        "speech_end": 83.738333
+      },
+      {
+        "start": 85.067333,
+        "end": 88.488333,
+        "text": "Он уходит из углеводорода в состав сероводорода.",
+        "file": "voice/clip-04-02-speaker.wav",
+        "duration": 3.421,
+        "sha256": "2a4fcfabe3c834a2ce295a55981ff1b1d3297bcc3a03b568b17584f7fc16f223",
+        "alignment_status": "aligned",
+        "text_status": "matched_after_normalization",
+        "auditory_review": "not_performed",
+        "speech_start": 85.188333,
+        "speech_end": 88.408333
+      }
+    ],
+    "rhythm": {
+      "provisional": false,
+      "orientation_seconds": 1.6,
+      "result_start": 88.858333,
+      "result_hold_seconds": 3.016667,
+      "phase_keys": [
+        [
+          75.20833333333333,
+          0.035
+        ],
+        [
+          76.80833333333332,
+          0.035
+        ],
+        [
+          76.80833333333332,
+          0.035
+        ],
+        [
+          80.21833333333332,
+          0.28
+        ],
+        [
+          81.21833333333332,
+          0.28
+        ],
+        [
+          84.18833333333332,
+          0.4
+        ],
+        [
+          85.18833333333332,
+          0.4
+        ],
+        [
+          88.85833333333332,
+          0.96
+        ],
+        [
+          91.875,
+          0.96
+        ]
+      ],
+      "meaning_keys": [
+        [
+          76.688333,
+          0
+        ],
+        [
+          81.098333,
+          1
+        ],
+        [
+          85.068333,
+          2
+        ]
+      ]
+    }
+  },
+  {
+    "stage": "liquid_hydrocracking",
+    "a": 2205,
+    "z": 2793,
+    "k": "slurry",
+    "lines": [
+      {
+        "start": 95.675,
+        "end": 99.119583,
+        "text": "А что происходит с тяжёлым гудроном?",
+        "file": "voice/clip-05-00-speaker.wav",
+        "duration": 3.4445833333333336,
+        "sha256": "1b8b29519698551f905d71f66741824810b3bdfcfe79620fb74a9f5bb74319e7",
+        "alignment_status": "aligned",
+        "text_status": "matched_after_normalization",
+        "auditory_review": "not_performed",
+        "speech_start": 95.675,
+        "speech_end": 98.095
+      },
+      {
+        "start": 99.509583,
+        "end": 105.397583,
+        "text": "В комплексе глубокой переработки к нему добавляют водород и угольную добавку.",
+        "file": "voice/clip-05-01-speaker.wav",
+        "duration": 5.888,
+        "sha256": "981fb22b0b0069b3c8f92873920277c816916170e32784c615c1db71022c696a",
+        "alignment_status": "aligned",
+        "text_status": "matched_after_normalization",
+        "auditory_review": "not_performed",
+        "speech_start": 99.745,
+        "speech_end": 104.965
+      },
+      {
+        "start": 106.087583,
+        "end": 109.753917,
+        "text": "Длинные молекулы распадаются на более короткие.",
+        "file": "voice/clip-05-02-speaker.wav",
+        "duration": 3.666333333333333,
+        "sha256": "207caf71d19a70b60a46bc29bfac89bdb4a92c871e4948bb9ce2d4bd097030df",
+        "alignment_status": "aligned",
+        "text_status": "matched_after_normalization",
+        "auditory_review": "not_performed",
+        "speech_start": 106.415,
+        "speech_end": 109.595
+      },
+      {
+        "start": 110.783917,
+        "end": 112.985,
+        "text": "К ним присоединяется водород.",
+        "file": "voice/clip-05-03-speaker.wav",
+        "duration": 2.2010833333333335,
+        "sha256": "f23366324f5f46f307fa4fadcaa9e3ca097c1d41b019d0ff3d7e93a4db2efd25",
+        "alignment_status": "aligned",
+        "text_status": "matched_after_normalization",
+        "auditory_review": "not_performed",
+        "speech_start": 111.045,
+        "speech_end": 112.905
+      }
+    ],
+    "rhythm": {
+      "provisional": false,
+      "orientation_seconds": 1.6,
+      "result_start": 113.355,
+      "result_hold_seconds": 3.02,
+      "phase_keys": [
+        [
+          94.075,
+          0.035
+        ],
+        [
+          95.675,
+          0.035
+        ],
+        [
+          95.675,
+          0.035
+        ],
+        [
+          98.545,
+          0.11
+        ],
+        [
+          99.745,
+          0.11
+        ],
+        [
+          105.415,
+          0.34
+        ],
+        [
+          106.415,
+          0.34
+        ],
+        [
+          110.04500000000002,
+          0.69
+        ],
+        [
+          111.04500000000002,
+          0.69
+        ],
+        [
+          113.35500000000002,
+          0.96
+        ],
+        [
+          116.375,
+          0.96
+        ]
+      ],
+      "meaning_keys": [
+        [
+          95.555,
+          0
+        ],
+        [
+          99.625,
+          0
+        ],
+        [
+          106.295,
+          1
+        ],
+        [
+          110.925,
+          2
+        ]
+      ],
+      "bridge": {
+        "id": 2,
+        "duration": 2.2,
+        "previous_scene": 4
+      }
+    }
+  },
+  {
+    "stage": "hydrocracking_separation",
+    "a": 2793,
+    "z": 3105,
+    "k": "separation",
+    "lines": [
+      {
+        "start": 119.925,
+        "end": 123.07625,
+        "text": "Теперь смесь разделяют на два потока.",
+        "file": "voice/clip-06-00-speaker.wav",
+        "duration": 3.15125,
+        "sha256": "8552267f91de997a7a50bf183dbf5dd9bab72447b37f12b2d9775c5b6fc4141b",
+        "alignment_status": "aligned",
+        "text_status": "matched_after_normalization",
+        "auditory_review": "not_performed",
+        "speech_start": 119.925,
+        "speech_end": 122.725
+      },
+      {
+        "start": 123.825,
+        "end": 126.19375,
+        "text": "Сначала проследим за лёгкой частью.",
+        "file": "voice/clip-06-01-speaker.wav",
+        "duration": 2.36875,
+        "sha256": "eb1c4314207ba666805a36f70c29a9579be7826974de28732c9de393357f3565",
+        "alignment_status": "aligned",
+        "text_status": "matched_after_normalization",
+        "auditory_review": "not_performed",
+        "speech_start": 123.825,
+        "speech_end": 126.17375
+      }
+    ],
+    "rhythm": {
+      "provisional": false,
+      "orientation_seconds": 1.35,
+      "result_start": 126.42375,
+      "result_hold_seconds": 2.95125,
+      "phase_keys": [
+        [
+          118.575,
+          0.08
+        ],
+        [
+          119.925,
+          0.08
+        ],
+        [
+          119.925,
+          0.08
+        ],
+        [
+          122.975,
+          0.56
+        ],
+        [
+          123.82499999999999,
+          0.56
+        ],
+        [
+          126.42374999999998,
+          0.94
+        ],
+        [
+          129.375,
+          0.94
+        ]
+      ],
+      "meaning_keys": [
+        [
+          119.805,
+          0
+        ],
+        [
+          123.705,
+          1
+        ]
+      ],
+      "bridge": {
+        "id": 3,
+        "duration": 2.2,
+        "previous_scene": 5
+      }
+    }
+  },
+  {
+    "stage": "gas_phase_hydrocracking",
+    "a": 3105,
+    "z": 3479,
+    "k": "fixedhydro",
+    "lines": [
+      {
+        "start": 132.925,
+        "end": 137.085,
+        "text": "К этому потоку добавляют фракцию вакуумного газойля.",
+        "file": "voice/fixes-natural/fix-07-00.wav",
+        "duration": 4.16,
+        "sha256": "61ca903e9a7e3b00c1b4252fbd7e8b9636c9980dc5b626560e191402f28c8382",
+        "alignment_status": "aligned",
+        "text_status": "matched_after_normalization",
+        "auditory_review": "not_performed",
+        "speech_start": 132.925,
+        "speech_end": 137.005
+      },
+      {
+        "start": 138.105,
+        "end": 142.265,
+        "text": "На второй ступени смесь проходит через слой катализатора.",
+        "file": "voice/fixes-natural/fix-07-01.wav",
+        "duration": 4.16,
+        "sha256": "4965c7130dfd8c1558560d67aad2b5250497d4fbd9dd7543cb67f1df2d6785e9",
+        "alignment_status": "aligned",
+        "text_status": "matched_after_normalization",
+        "auditory_review": "not_performed",
+        "speech_start": 138.105,
+        "speech_end": 142.205
+      }
+    ],
+    "rhythm": {
+      "provisional": false,
+      "orientation_seconds": 1.35,
+      "result_start": 142.455,
+      "result_hold_seconds": 2.503333,
+      "phase_keys": [
+        [
+          131.575,
+          0.03
+        ],
+        [
+          132.92499999999998,
+          0.03
+        ],
+        [
+          132.92499999999998,
+          0.03
+        ],
+        [
+          137.255,
+          0.12
+        ],
+        [
+          138.105,
+          0.12
+        ],
+        [
+          142.45499999999998,
+          0.23
+        ],
+        [
+          144.95833333333334,
+          0.23
+        ]
+      ],
+      "meaning_keys": [
+        [
+          132.805,
+          0
+        ],
+        [
+          137.985,
+          1
+        ]
+      ],
+      "bridge": {
+        "id": 4,
+        "duration": 2.2,
+        "previous_scene": 6
+      }
+    }
+  },
+  {
+    "stage": "product_fractionation",
+    "a": 3479,
+    "z": 3911,
+    "k": "fraction",
+    "lines": [
+      {
+        "start": 148.508333,
+        "end": 151.294833,
+        "text": "Продукты реакции снова разделяют.",
+        "file": "voice/clip-08-00-speaker.wav",
+        "duration": 2.7865,
+        "sha256": "72929aafeead90ce794ee752a8a5a85144e06b6599acc388d30015e44708a943",
+        "alignment_status": "aligned",
+        "text_status": "matched_after_normalization",
+        "auditory_review": "not_performed",
+        "speech_start": 148.508333,
+        "speech_end": 151.028333
+      },
+      {
+        "start": 152.128333,
+        "end": 155.204917,
+        "text": "Здесь отбирают нафту и дизельную фракцию.",
+        "file": "voice/clip-08-01-speaker.wav",
+        "duration": 3.0765833333333332,
+        "sha256": "bbb1781d3a65f82aa40ac4eb7c2bcea912f3e105dfc1b5a8db738e89e18fc5e2",
+        "alignment_status": "aligned",
+        "text_status": "matched_after_normalization",
+        "auditory_review": "not_performed",
+        "speech_start": 152.128333,
+        "speech_end": 154.901833
+      },
+      {
+        "start": 156.001833,
+        "end": 159.681833,
+        "text": "Фракцию газойля направляют на завод бензинов.",
+        "file": "voice/fixes-natural/fix-08-02-r2.wav",
+        "duration": 3.68,
+        "sha256": "790723b67d8c5b639b749fa9a23102b8712dd3b27983dd06ff8454c496b48e5d",
+        "alignment_status": "aligned",
+        "text_status": "matched_after_normalization",
+        "auditory_review": "not_performed",
+        "speech_start": 156.001833,
+        "speech_end": 159.561833
+      }
+    ],
+    "rhythm": {
+      "provisional": false,
+      "orientation_seconds": 1.35,
+      "result_start": 159.811833,
+      "result_hold_seconds": 3.1465,
+      "phase_keys": [
+        [
+          147.15833333333333,
+          0.07
+        ],
+        [
+          148.50833333333333,
+          0.07
+        ],
+        [
+          148.50833333333333,
+          0.07
+        ],
+        [
+          151.27833333333334,
+          0.29
+        ],
+        [
+          152.12833333333333,
+          0.29
+        ],
+        [
+          155.15183333333334,
+          0.66
+        ],
+        [
+          156.00183333333334,
+          0.66
+        ],
+        [
+          159.81183333333334,
+          0.96
+        ],
+        [
+          162.95833333333334,
+          0.96
+        ]
+      ],
+      "meaning_keys": [
+        [
+          148.388333,
+          0
+        ],
+        [
+          152.008333,
+          1
+        ],
+        [
+          155.881833,
+          2
+        ]
+      ],
+      "bridge": {
+        "id": 5,
+        "duration": 2.2,
+        "previous_scene": 7
+      }
+    }
+  },
+  {
+    "stage": "catalytic_cracking",
+    "a": 3911,
+    "z": 4372,
+    "k": "fcc",
+    "lines": [
+      {
+        "start": 166.508333,
+        "end": 170.734542,
+        "text": "При крекинге из газойля получают компоненты бензина.",
+        "file": "voice/clip-09-00-speaker.wav",
+        "duration": 4.226208333333333,
+        "sha256": "afe338cbfdf024c1e4848f99e40dcac71333ec7299cf64d30c81d921b044051d",
+        "alignment_status": "aligned",
+        "text_status": "matched_after_normalization",
+        "auditory_review": "not_performed",
+        "speech_start": 166.508333,
+        "speech_end": 170.148333
+      },
+      {
+        "start": 171.464542,
+        "end": 174.453458,
+        "text": "Затем с катализатора удаляют кокс.",
+        "file": "voice/clip-09-01-speaker.wav",
+        "duration": 2.988916666666667,
+        "sha256": "641154e0d6d99bd9352fa0ef25171ad658d6ee2820c0bb1b417df12692e6cdae",
+        "alignment_status": "aligned",
+        "text_status": "matched_after_normalization",
+        "auditory_review": "not_performed",
+        "speech_start": 171.598333,
+        "speech_end": 174.218333
+      },
+      {
+        "start": 175.443458,
+        "end": 178.708333,
+        "text": "Очищенный катализатор возвращают в реактор.",
+        "file": "voice/clip-09-02-speaker.wav",
+        "duration": 3.264875,
+        "sha256": "3acf7810acd214388e4d815df8621f47a815b30ad2b908673805e317b7495ad3",
+        "alignment_status": "aligned",
+        "text_status": "matched_after_normalization",
+        "auditory_review": "not_performed",
+        "speech_start": 175.668333,
+        "speech_end": 178.688333
+      }
+    ],
+    "rhythm": {
+      "provisional": false,
+      "orientation_seconds": 1.35,
+      "result_start": 179.138333,
+      "result_hold_seconds": 3.028333,
+      "phase_keys": [
+        [
+          165.15833333333333,
+          0.08
+        ],
+        [
+          166.50833333333333,
+          0.08
+        ],
+        [
+          166.50833333333333,
+          0.08
+        ],
+        [
+          170.5983333333333,
+          0.44
+        ],
+        [
+          171.5983333333333,
+          0.44
+        ],
+        [
+          174.6683333333333,
+          0.69
+        ],
+        [
+          175.6683333333333,
+          0.69
+        ],
+        [
+          179.1383333333333,
+          0.96
+        ],
+        [
+          182.16666666666666,
+          0.96
+        ]
+      ],
+      "meaning_keys": [
+        [
+          166.388333,
+          0
+        ],
+        [
+          171.478333,
+          1
+        ],
+        [
+          175.548333,
+          2
+        ]
+      ],
+      "bridge": {
+        "id": 6,
+        "duration": 2.2,
+        "previous_scene": 8
+      }
+    }
+  },
+  {
+    "stage": "gasoline_blending",
+    "a": 4372,
+    "z": 4660,
+    "k": "mix",
+    "lines": [
+      {
+        "start": 185.716667,
+        "end": 191.636667,
+        "text": "Чтобы получить бензин, компоненты смешивают в нужных пропорциях.",
+        "file": "voice/clip-10-00-speaker.wav",
+        "duration": 5.92,
+        "sha256": "7cfe3314bc3b2364812b340fd32ddc986ce11acb141b3f57636ea74988e8f2ba",
+        "alignment_status": "aligned",
+        "text_status": "matched_after_normalization",
+        "auditory_review": "not_performed",
+        "speech_start": 185.716667,
+        "speech_end": 191.356667
+      }
+    ],
+    "rhythm": {
+      "provisional": false,
+      "orientation_seconds": 1.35,
+      "result_start": 191.636667,
+      "result_hold_seconds": 2.53,
+      "phase_keys": [
+        [
+          184.36666666666665,
+          0.06
+        ],
+        [
+          185.71666666666664,
+          0.06
+        ],
+        [
+          185.71666666666664,
+          0.06
+        ],
+        [
+          191.60666666666663,
+          0.94
+        ],
+        [
+          194.16666666666666,
+          0.94
+        ]
+      ],
+      "meaning_keys": [
+        [
+          185.596667,
+          0
+        ]
+      ],
+      "bridge": {
+        "id": 7,
+        "duration": 2.2,
+        "previous_scene": 9
+      }
+    }
+  },
+  {
+    "stage": "gas_fractionation",
+    "a": 4660,
+    "z": 4900,
+    "k": "gas",
+    "lines": [
+      {
+        "start": 195.516667,
+        "end": 199.836667,
+        "text": "Из смеси лёгких углеводородов выделяют пропан и бутан.",
+        "file": "voice/clip-11-00-speaker.wav",
+        "duration": 4.32,
+        "sha256": "ce3de609c46afd78d07e5efdcc12b1fdbfbd89a45b2c8dde7664d03b785ec00f",
+        "alignment_status": "aligned",
+        "text_status": "matched_after_normalization",
+        "auditory_review": "not_performed",
+        "speech_start": 195.516667,
+        "speech_end": 199.716667
+      }
+    ],
+    "rhythm": {
+      "provisional": false,
+      "orientation_seconds": 1.35,
+      "result_start": 199.966667,
+      "result_hold_seconds": 4.2,
+      "phase_keys": [
+        [
+          194.16666666666666,
+          0.08
+        ],
+        [
+          195.51666666666665,
+          0.08
+        ],
+        [
+          195.51666666666665,
+          0.08
+        ],
+        [
+          199.96666666666664,
+          0.94
+        ],
+        [
+          204.16666666666666,
+          0.94
+        ]
+      ],
+      "meaning_keys": [
+        [
+          195.396667,
+          0
+        ]
+      ]
+    }
+  },
+  {
+    "stage": "residue_treatment",
+    "a": 4900,
+    "z": 5188,
+    "k": "wash",
+    "lines": [
+      {
+        "start": 205.516667,
+        "end": 208.541083,
+        "text": "Вернёмся к тяжёлому остатку.",
+        "file": "voice/clip-12-00-speaker.wav",
+        "duration": 3.0244166666666668,
+        "sha256": "ac65646ea218aef6b306ababc964b2647c8b981d09d338aa6b20ba6f16711a4f",
+        "alignment_status": "aligned",
+        "text_status": "matched_after_normalization",
+        "auditory_review": "not_performed",
+        "speech_start": 205.516667,
+        "speech_end": 208.176667
+      },
+      {
+        "start": 209.276667,
+        "end": 212.25225,
+        "text": "Его промывают и отделяют добавку.",
+        "file": "voice/clip-12-01-speaker.wav",
+        "duration": 2.9755833333333332,
+        "sha256": "55f1fa4e7f447ec1d754153355833c2af97920f970ee9ba6746ac1ca0b540c2c",
+        "alignment_status": "aligned",
+        "text_status": "matched_after_normalization",
+        "auditory_review": "not_performed",
+        "speech_start": 209.276667,
+        "speech_end": 212.17225
+      }
+    ],
+    "rhythm": {
+      "provisional": false,
+      "orientation_seconds": 1.35,
+      "result_start": 212.42225,
+      "result_hold_seconds": 3.744417,
+      "phase_keys": [
+        [
+          204.16666666666666,
+          0.08
+        ],
+        [
+          205.51666666666665,
+          0.08
+        ],
+        [
+          205.51666666666665,
+          0.08
+        ],
+        [
+          208.42666666666665,
+          0.47
+        ],
+        [
+          209.27666666666664,
+          0.47
+        ],
+        [
+          212.42224999999996,
+          0.94
+        ],
+        [
+          216.16666666666666,
+          0.94
+        ]
+      ],
+      "meaning_keys": [
+        [
+          205.396667,
+          0
+        ],
+        [
+          209.156667,
+          1
+        ]
+      ]
+    }
+  },
+  {
+    "stage": "kogg_production",
+    "a": 5188,
+    "z": 5623,
+    "k": "concentrate",
+    "lines": [
+      {
+        "start": 219.716667,
+        "end": 223.396667,
+        "text": "Затем из остатка выделяют фракцию газойля.",
+        "file": "voice/fixes-natural/fix-13-00.wav",
+        "duration": 3.68,
+        "sha256": "8b62a87710a8ec144004c2fa4db6ae5d6952e6f551c1c22c40595ea008ead6de",
+        "alignment_status": "aligned",
+        "text_status": "matched_after_normalization",
+        "auditory_review": "not_performed",
+        "speech_start": 219.716667,
+        "speech_end": 223.376667
+      },
+      {
+        "start": 224.28075,
+        "end": 228.563667,
+        "text": "Остаётся концентрированный остаток гидрокрекинга гудрона.",
+        "file": "voice/clip-13-01-speaker.wav",
+        "duration": 4.282916666666667,
+        "sha256": "d75a36762b00e2dee3ecb5f6bf0bcd9dde6c595aab2ac51d1547dbe940987c64",
+        "alignment_status": "aligned",
+        "text_status": "matched_after_normalization",
+        "auditory_review": "not_performed",
+        "speech_start": 224.476667,
+        "speech_end": 228.436667
+      },
+      {
+        "start": 229.463667,
+        "end": 231.576667,
+        "text": "Его используют в металлургии.",
+        "file": "voice/clip-13-02-speaker.wav",
+        "duration": 2.113,
+        "sha256": "5b412bcc389ea321e0f937ab34bd5da984c519ba99aeeab2a26ec468ad05f847",
+        "alignment_status": "aligned",
+        "text_status": "matched_after_normalization",
+        "auditory_review": "not_performed",
+        "speech_start": 229.536667,
+        "speech_end": 231.536667
+      }
+    ],
+    "rhythm": {
+      "provisional": false,
+      "orientation_seconds": 1.35,
+      "result_start": 231.786667,
+      "result_hold_seconds": 2.505,
+      "phase_keys": [
+        [
+          218.36666666666665,
+          0.08
+        ],
+        [
+          219.71666666666664,
+          0.08
+        ],
+        [
+          219.71666666666664,
+          0.08
+        ],
+        [
+          223.62666666666664,
+          0.36
+        ],
+        [
+          224.47666666666663,
+          0.36
+        ],
+        [
+          228.6866666666666,
+          0.71
+        ],
+        [
+          229.5366666666666,
+          0.71
+        ],
+        [
+          231.7866666666666,
+          0.96
+        ],
+        [
+          234.29166666666666,
+          0.96
+        ]
+      ],
+      "meaning_keys": [
+        [
+          219.596667,
+          0
+        ],
+        [
+          224.356667,
+          1
+        ],
+        [
+          229.416667,
+          2
+        ]
+      ],
+      "bridge": {
+        "id": 8,
+        "duration": 2.2,
+        "previous_scene": 12
+      }
+    }
+  },
+  {
+    "stage": "hydrogen_production",
+    "a": 5623,
+    "z": 5911,
+    "k": "hydrogen",
+    "lines": [
+      {
+        "start": 235.641667,
+        "end": 239.783,
+        "text": "Для очистки и расщепления молекул нужен водород.",
+        "file": "voice/clip-14-00-speaker.wav",
+        "duration": 4.141333333333334,
+        "sha256": "69cb9c671297c18ee5c7905019248453f17602a6ab7824f619dcd5f556c857f0",
+        "alignment_status": "aligned",
+        "text_status": "matched_after_normalization",
+        "auditory_review": "not_performed",
+        "speech_start": 235.641667,
+        "speech_end": 239.241667
+      },
+      {
+        "start": 240.341667,
+        "end": 243.000333,
+        "text": "Его получают и очищают на заводе.",
+        "file": "voice/clip-14-01-speaker.wav",
+        "duration": 2.6586666666666665,
+        "sha256": "b0d5a2b6fff37eec57bec6fd0e364ec47424abe0e4dde28b6c2ec0f7731c54eb",
+        "alignment_status": "aligned",
+        "text_status": "matched_after_normalization",
+        "auditory_review": "not_performed",
+        "speech_start": 240.341667,
+        "speech_end": 242.880333
+      }
+    ],
+    "rhythm": {
+      "provisional": false,
+      "orientation_seconds": 1.35,
+      "result_start": 243.130333,
+      "result_hold_seconds": 3.161333,
+      "phase_keys": [
+        [
+          234.29166666666666,
+          0.07
+        ],
+        [
+          235.64166666666665,
+          0.07
+        ],
+        [
+          235.64166666666665,
+          0.07
+        ],
+        [
+          239.49166666666665,
+          0.48
+        ],
+        [
+          240.34166666666664,
+          0.48
+        ],
+        [
+          243.1303333333333,
+          0.94
+        ],
+        [
+          246.29166666666666,
+          0.94
+        ]
+      ],
+      "meaning_keys": [
+        [
+          235.521667,
+          0
+        ],
+        [
+          240.221667,
+          1
+        ]
+      ]
+    }
+  },
+  {
+    "stage": "air_separation",
+    "a": 5911,
+    "z": 6175,
+    "k": "air",
+    "lines": [
+      {
+        "start": 247.641667,
+        "end": 250.020917,
+        "text": "Азот создаёт инертную среду.",
+        "file": "voice/clip-15-00-speaker.wav",
+        "duration": 2.37925,
+        "sha256": "ffc81d80b076e426735963ea2be5951d2b595cf8abf6f63409d0fe8846ab9e99",
+        "alignment_status": "aligned",
+        "text_status": "matched_after_normalization",
+        "auditory_review": "not_performed",
+        "speech_start": 247.641667,
+        "speech_end": 249.961667
+      },
+      {
+        "start": 251.000917,
+        "end": 254.541667,
+        "text": "А сжатый воздух приводит в движение клапаны.",
+        "file": "voice/clip-15-01-speaker.wav",
+        "duration": 3.54075,
+        "sha256": "3dd552c01e7e43da2b520ac1a73a339f392ea981e30edcdac9350c0b895d3204",
+        "alignment_status": "aligned",
+        "text_status": "matched_after_normalization",
+        "auditory_review": "not_performed",
+        "speech_start": 251.061667,
+        "speech_end": 254.381667
+      }
+    ],
+    "rhythm": {
+      "provisional": false,
+      "orientation_seconds": 1.35,
+      "result_start": 254.631667,
+      "result_hold_seconds": 2.66,
+      "phase_keys": [
+        [
+          246.29166666666666,
+          0.07
+        ],
+        [
+          247.64166666666665,
+          0.07
+        ],
+        [
+          247.64166666666665,
+          0.07
+        ],
+        [
+          250.21166666666664,
+          0.48
+        ],
+        [
+          251.06166666666664,
+          0.48
+        ],
+        [
+          254.63166666666663,
+          0.94
+        ],
+        [
+          257.2916666666667,
+          0.94
+        ]
+      ],
+      "meaning_keys": [
+        [
+          247.521667,
+          0
+        ],
+        [
+          250.941667,
+          1
+        ]
+      ]
+    }
+  },
+  {
+    "stage": "sulfur_recovery",
+    "a": 6175,
+    "z": 6511,
+    "k": "sulfur",
+    "lines": [
+      {
+        "start": 258.641667,
+        "end": 262.493125,
+        "text": "Помните сероводород, который образовался при очистке?",
+        "file": "voice/clip-16-00-speaker.wav",
+        "duration": 3.8514583333333334,
+        "sha256": "d1f0395e3dc6c0aae795a81372a04bdb56271d09f08e5e25c2c987fd0695e221",
+        "alignment_status": "aligned",
+        "text_status": "matched_after_normalization",
+        "auditory_review": "not_performed",
+        "speech_start": 258.641667,
+        "speech_end": 262.321667
+      },
+      {
+        "start": 263.643125,
+        "end": 266.511667,
+        "text": "Из него получают техническую серу.",
+        "file": "voice/clip-16-01-speaker.wav",
+        "duration": 2.8685416666666668,
+        "sha256": "fb2182fe94838c912ae29b5d4076fcbfcbfe3e6c7eeac1e8d5aae18d1aa832dd",
+        "alignment_status": "aligned",
+        "text_status": "matched_after_normalization",
+        "auditory_review": "not_performed",
+        "speech_start": 263.771667,
+        "speech_end": 266.411667
+      }
+    ],
+    "rhythm": {
+      "provisional": false,
+      "orientation_seconds": 1.35,
+      "result_start": 266.661667,
+      "result_hold_seconds": 4.63,
+      "phase_keys": [
+        [
+          257.2916666666667,
+          0.08
+        ],
+        [
+          258.6416666666667,
+          0.08
+        ],
+        [
+          258.6416666666667,
+          0.08
+        ],
+        [
+          262.5716666666667,
+          0.48
+        ],
+        [
+          263.7716666666667,
+          0.48
+        ],
+        [
+          266.66166666666675,
+          0.96
+        ],
+        [
+          271.2916666666667,
+          0.96
+        ]
+      ],
+      "meaning_keys": [
+        [
+          258.521667,
+          0
+        ],
+        [
+          263.651667,
+          1
+        ]
+      ]
+    }
+  },
+  {
+    "stage": "finished_products",
+    "a": 6511,
+    "z": 6799,
+    "k": "products",
+    "lines": [
+      {
+        "start": 272.641667,
+        "end": 277.921667,
+        "text": "Среди готовых продуктов — моторное топливо, сырьё для нефтехимии и битумы.",
+        "file": "voice/clip-17-00-speaker.wav",
+        "duration": 5.28,
+        "sha256": "189c748d6599ac31e489a24766a802bde0ab7b327fcac5d13e9d449da8a6ea87",
+        "alignment_status": "aligned",
+        "text_status": "matched_after_normalization",
+        "auditory_review": "not_performed",
+        "speech_start": 272.641667,
+        "speech_end": 277.841667
+      }
+    ],
+    "rhythm": {
+      "provisional": false,
+      "orientation_seconds": 1.35,
+      "result_start": 278.091667,
+      "result_hold_seconds": 5.2,
+      "phase_keys": [
+        [
+          271.2916666666667,
+          0.06
+        ],
+        [
+          272.6416666666667,
+          0.06
+        ],
+        [
+          272.6416666666667,
+          0.06
+        ],
+        [
+          278.0916666666667,
+          0.94
+        ],
+        [
+          283.2916666666667,
+          0.94
+        ]
+      ],
+      "meaning_keys": [
+        [
+          272.521667,
+          0
+        ]
+      ]
+    }
+  },
+  {
+    "stage": "finished_products",
+    "a": 6799,
+    "z": 7094,
+    "k": "outro",
+    "lines": [
+      {
+        "start": 284.641667,
+        "end": 292.401667,
+        "text": "Так на трёх связанных площадках нефть разделяют на фракции, меняют строение молекул и смешивают компоненты.",
+        "file": "voice/clip-18-00-speaker.wav",
+        "duration": 7.76,
+        "sha256": "c15fefd945835d3fb687c91f0a6e7c6d078aec9723d8083e04104ac50bf72005",
+        "alignment_status": "aligned",
+        "text_status": "matched_after_normalization",
+        "auditory_review": "not_performed",
+        "speech_start": 284.641667,
+        "speech_end": 292.321667
+      }
+    ],
+    "rhythm": {
+      "provisional": false,
+      "orientation_seconds": 1.35,
+      "result_start": 292.571667,
+      "result_hold_seconds": 3.011667,
+      "phase_keys": [
+        [
+          283.2916666666667,
+          0
+        ],
+        [
+          284.6416666666667,
+          0
+        ],
+        [
+          284.6416666666667,
+          0
+        ],
+        [
+          292.5716666666667,
+          1
+        ],
+        [
+          295.5833333333333,
+          1
+        ]
+      ],
+      "meaning_keys": [
+        [
+          284.521667,
+          0
+        ]
+      ]
+    }
+  },
+  {
+    "stage": "bitumen_production",
+    "a": 7094,
+    "z": 7334,
+    "k": "bitumen",
+    "lines": [
+      {
+        "start": 296.933333,
+        "end": 300.373333,
+        "text": "Дорожный битум получают из тяжёлых компонентов.",
+        "file": "voice/fixes-natural/fix-19-00.wav",
+        "duration": 3.44,
+        "sha256": "2fa0cd2ca8d831e3bbd5c73da6b4a578e0dfc63636f05ad1a86aadd64f29edcf",
+        "alignment_status": "aligned",
+        "text_status": "matched_after_normalization",
+        "auditory_review": "not_performed",
+        "speech_start": 296.933333,
+        "speech_end": 300.113333
+      }
+    ],
+    "rhythm": {
+      "provisional": false,
+      "orientation_seconds": 1.35,
+      "result_start": 300.373333,
+      "result_hold_seconds": 5.21,
+      "phase_keys": [
+        [
+          295.5833333333333,
+          0.06
+        ],
+        [
+          296.93333333333334,
+          0.06
+        ],
+        [
+          296.93333333333334,
+          0.06
+        ],
+        [
+          300.36333333333334,
+          0.94
+        ],
+        [
+          305.5833333333333,
+          0.94
+        ]
+      ],
+      "meaning_keys": [
+        [
+          296.813333,
+          0
+        ]
+      ]
+    }
+  },
+  {
+    "stage": "process_utilities",
+    "a": 7334,
+    "z": 7598,
+    "k": "utility",
+    "lines": [
+      {
+        "start": 306.933333,
+        "end": 312.853333,
+        "text": "Азот заполняет пространство над жидкостью. Сжатый воздух двигает привод клапана.",
+        "file": "voice/clip-20-00-speaker.wav",
+        "duration": 5.92,
+        "sha256": "b07c4601233662efeaf4b55992f48423ccb7757822aa72cf4554f751d9efeddc",
+        "alignment_status": "aligned",
+        "text_status": "matched_after_normalization",
+        "auditory_review": "not_performed",
+        "speech_start": 306.933333,
+        "speech_end": 312.733333
+      }
+    ],
+    "rhythm": {
+      "provisional": false,
+      "orientation_seconds": 1.35,
+      "result_start": 312.983333,
+      "result_hold_seconds": 3.6,
+      "phase_keys": [
+        [
+          305.5833333333333,
+          0.06
+        ],
+        [
+          306.93333333333334,
+          0.06
+        ],
+        [
+          306.93333333333334,
+          0.06
+        ],
+        [
+          312.98333333333335,
+          0.94
+        ],
+        [
+          316.5833333333333,
+          0.94
+        ]
+      ],
+      "meaning_keys": [
+        [
+          306.813333,
+          0
+        ]
+      ]
+    }
+  },
+  {
+    "stage": "condensate_processing",
+    "a": 7598,
+    "z": 7886,
+    "k": "condensate",
+    "lines": [
+      {
+        "start": 317.933333,
+        "end": 324.013333,
+        "text": "Газовый конденсат перерабатывают отдельно. Как и нефть, его разделяют на фракции.",
+        "file": "voice/clip-21-00-speaker.wav",
+        "duration": 6.08,
+        "sha256": "1b78441aacca5f0e796edee2a3214ef4f95d0addd6749210a83b1d1a7a631ebc",
+        "alignment_status": "aligned",
+        "text_status": "matched_after_normalization",
+        "auditory_review": "not_performed",
+        "speech_start": 317.933333,
+        "speech_end": 323.933333
+      }
+    ],
+    "rhythm": {
+      "provisional": false,
+      "orientation_seconds": 1.35,
+      "result_start": 324.183333,
+      "result_hold_seconds": 4.4,
+      "phase_keys": [
+        [
+          316.5833333333333,
+          0.06
+        ],
+        [
+          317.93333333333334,
+          0.06
+        ],
+        [
+          317.93333333333334,
+          0.06
+        ],
+        [
+          324.18333333333334,
+          0.94
+        ],
+        [
+          328.5833333333333,
+          0.94
+        ]
+      ],
+      "meaning_keys": [
+        [
+          317.813333,
+          0
+        ]
+      ]
+    }
+  },
+  {
+    "stage": "visbreaking",
+    "a": 7886,
+    "z": 8198,
+    "k": "visbreak",
+    "lines": [
+      {
+        "start": 329.933333,
+        "end": 336.093333,
+        "text": "При нагреве часть длинных молекул распадается. Тяжёлое сырьё становится менее вязким.",
+        "file": "voice/clip-22-00-speaker.wav",
+        "duration": 6.16,
+        "sha256": "eacb529be91b27da5033451c3ecdceda52fc67f2db0b8369fd9edc0f8d599e00",
+        "alignment_status": "aligned",
+        "text_status": "matched_after_normalization",
+        "auditory_review": "not_performed",
+        "speech_start": 329.933333,
+        "speech_end": 336.013333
+      }
+    ],
+    "rhythm": {
+      "provisional": false,
+      "orientation_seconds": 1.35,
+      "result_start": 336.263333,
+      "result_hold_seconds": 5.32,
+      "phase_keys": [
+        [
+          328.5833333333333,
+          0.06
+        ],
+        [
+          329.93333333333334,
+          0.06
+        ],
+        [
+          329.93333333333334,
+          0.06
+        ],
+        [
+          336.2633333333333,
+          0.94
+        ],
+        [
+          341.5833333333333,
+          0.94
+        ]
+      ],
+      "meaning_keys": [
+        [
+          329.813333,
+          0
+        ]
+      ]
+    }
+  }
+]

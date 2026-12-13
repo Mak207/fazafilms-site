@@ -141,3 +141,30 @@ body.brand-taif14.embedded #workspace { height: calc(100% - 72px); }
   body.brand-taif14 .header-actions { gap: 7px; }
   body.brand-taif14 header, body.brand-taif14.embedded header { justify-content: space-between; }
 }
+
+/* v16 learning typography: enlarge the explanation before secondary chrome.
+   The existing panel keeps its bounded viewport and vertical scrolling. */
+@media (max-width:800px) {
+  body.brand-taif14 #process-panel { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  body.brand-taif14.detail #process-controls button { font-size: 14px; line-height: 1.3; min-height: 44px; }
+  body.brand-taif14 #home13 p,
+  body.brand-taif14 #process-description,
+  body.brand-taif14 #process-short { font-size: 16px; line-height: 1.5; }
+  body.brand-taif14 #home13 button,
+  body.brand-taif14 #testLab button,
+  body.brand-taif14 #process-controls button,
+  body.brand-taif14 #process-panel #process-select,
+  body.brand-taif14 #learning10 button,
+  body.brand-taif14 #onMap13,
+  body.brand-taif14 #watchScene12 { font-size: 14px; line-height: 1.3; min-height: 44px; }
+  body.brand-taif14 #report13,
+  body.brand-taif14 #routeProgress12,
+  body.brand-taif14 #routeContext12 small,
+  body.brand-taif14 #terms13 summary,
+  body.brand-taif14 #tracker13 summary { font-size: 13px; line-height: 1.4; }
+  body.brand-taif14 .route-context-cells span { font-size: 14px; line-height: 1.35; }
+  body.brand-taif14 #learning10,
+  body.brand-taif14 #lab #hydroHint { font-size: 15px; line-height: 1.5; }
+  body.brand-taif14 #home13,
+  body.brand-taif14 #process-panel :is(button,summary,p,span) { overflow-wrap: break-word; }
+}

@@ -145,3 +145,12 @@ h2{font-family:Oswald,"Arial Narrow",sans-serif;font-size:clamp(33px,4vw,56px);f
  .film-cues{grid-template-columns:repeat(2,minmax(0,1fr))}
  .film-cues button{align-items:flex-start;flex-direction:column;gap:3px;overflow-wrap:anywhere}
 }
+
+/* Readable words below the player on narrow screens; the film stays unobscured. */
+.film-transcript16{display:none}
+@media(max-width:760px){
+ .film-transcript16{display:block;min-height:3.2em;margin:12px 0 0;color:#eef0e9;font:400 16px/1.5 Arial,sans-serif;max-width:48em}
+ .film-scene-copy{font:400 15px/1.55 Arial,sans-serif}
+ .film-caption{font-size:13px;line-height:1.5}
+ .film-cues button{min-height:48px}
+}
