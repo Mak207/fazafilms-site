@@ -34,7 +34,7 @@
     if(!video.paused)video.pause();
     const command = mode==='map'?'map.show':stageId ? 'process.step' : mode === 'process' ? 'process.open' : 'process.close';
     const extra = stageId ? { stageId } : {};
-    const separate = new URL('./interactive/index.html?v=13', location.href);
+    const separate = new URL('./interactive/index.html?v=15', location.href);
     if (mode === 'process') separate.searchParams.set('mode', 'process');
     if (stageId) separate.searchParams.set(mode==='map'?'map':'stage',stageId);
     document.getElementById('openModelSeparate').href = separate.href;
@@ -199,7 +199,7 @@
       `Эпизод ${String(next + 1).padStart(2, '0')} из ${scenes.length}`;
     sceneTitle.textContent = scene.title;
     document.getElementById('filmSceneCopy').textContent = scene.copy;
-    const url = new URL('./interactive/index.html?v=13', location.href);
+    const url = new URL('./interactive/index.html?v=15', location.href);
     if (scene.stage !== 'site') {
       url.searchParams.set('mode', 'process');
       url.searchParams.set('stage', scene.stage);
