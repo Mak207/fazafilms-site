@@ -34,7 +34,7 @@
     if(!video.paused)video.pause();
     const command = mode==='map'?'map.show':stageId ? 'process.step' : mode === 'process' ? 'process.open' : 'process.close';
     const extra = stageId ? { stageId } : {};
-    const separate = new URL('./interactive/index.html?v=15', location.href);
+    const separate = new URL('./interactive/index.html?v=16', location.href);
     if (mode === 'process') separate.searchParams.set('mode', 'process');
     if (stageId) separate.searchParams.set(mode==='map'?'map':'stage',stageId);
     document.getElementById('openModelSeparate').href = separate.href;
@@ -118,6 +118,15 @@
   });
 
   const video = document.getElementById('projectFilm');
+  const transcript16=document.getElementById('filmTranscript16');
+  const track16=video.textTracks[0];
+  if(track16){
+    track16.mode='hidden';
+    track16.addEventListener('cuechange',()=>{
+      const current=Array.from(track16.activeCues||[]).map(c=>c.text).join(' ');
+      if(transcript16&&current)transcript16.textContent=current;
+    });
+  }
   const filmLaunch = document.getElementById('filmLaunch');
   const filmFallback = document.getElementById('filmFallback');
   const filmRetry = document.getElementById('filmRetry');
@@ -199,7 +208,7 @@
       `Эпизод ${String(next + 1).padStart(2, '0')} из ${scenes.length}`;
     sceneTitle.textContent = scene.title;
     document.getElementById('filmSceneCopy').textContent = scene.copy;
-    const url = new URL('./interactive/index.html?v=15', location.href);
+    const url = new URL('./interactive/index.html?v=16', location.href);
     if (scene.stage !== 'site') {
       url.searchParams.set('mode', 'process');
       url.searchParams.set('stage', scene.stage);
@@ -255,10 +264,10 @@
     video.scrollIntoView({block: 'center'});
     video.focus({preventScroll: true});
   });
-  const restore=document.querySelector('#restore13'),saveKey='taif-nk.film.13';
+  const restore=document.querySelector('#restore13'),saveKey='taif-nk.film.16';
   let savedTime=0;
   try{savedTime=Number(localStorage.getItem(saveKey))}catch{}
-  if(!initialEpisode && savedTime>=3 && savedTime<184.8){
+  if(!initialEpisode && savedTime>=3 && savedTime<Number(video.dataset.duration||300)-1){
     restore.textContent='Продолжить с '+stamp(savedTime);
     restore.hidden=false;
     restore.onclick=()=>playFilm(false,savedTime);
@@ -266,7 +275,7 @@
   video.addEventListener('play',()=>{restore.hidden=true;if(modelReady)sendCommand('process.pause')});
   function remember(){
     try{
-      if(video.ended||video.currentTime>184.8)localStorage.removeItem(saveKey)
+      if(video.ended||video.currentTime>(Number.isFinite(video.duration)?video.duration:Number(video.dataset.duration||300))-1)localStorage.removeItem(saveKey)
       else if(video.currentTime>=3&&!video.seeking)localStorage.setItem(saveKey,String(video.currentTime))
     }catch{}
   }
