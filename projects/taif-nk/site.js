@@ -136,19 +136,17 @@
 
     if(new URLSearchParams(location.search).has('still'))viewerURL.searchParams.set('still','1');
 
+    frame.loading = 'eager';
+
     frame.src = viewerURL.href;
 
     modelTimer = window.setTimeout(() => {
 
       if (!modelReady) {
 
-        if(!viewerURL.searchParams.has('still')){
+        showViewer();
 
-          viewerURL.searchParams.set('still','1');frame.src=viewerURL.href;
-
-          modelStatus.textContent='Открываем иллюстрации для вашего устройства.';
-
-        }else{showViewer();modelStatus.textContent='Откройте модель отдельно по ссылке справа.'}
+        modelStatus.textContent = 'Модель ещё загружается. Подождите или откройте её отдельно по ссылке ниже.';
 
       }
 
