@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "version": 26,
+  "duration_seconds": 295.6,
+  "frame_rate": "30/1",
+  "variants": [
+    {
+      "path": "film-v26-1440p.mp4",
+      "bytes": 893112809,
+      "sha256": "de32acd38cc66141d04ba6e05cb3b1eaeb1a5354c47b027957703b911406378b",
+      "width": 2560,
+      "height": 1440,
+      "duration_seconds": 295.6,
+      "frame_rate": "30/1",
+      "faststart": true,
+      "full_decode": true,
+      "asset_name": "taif-nk-v26-1440p-de32acd38cc6.mp4",
+      "public_url": "https://github.com/Mak207/fazafilms-site/releases/download/taif-nk-v26-tanker-motion-20261214/taif-nk-v26-1440p-de32acd38cc6.mp4"
+    },
+    {
+      "path": "film-v26-1080p.mp4",
+      "bytes": 218294146,
+      "sha256": "97751a15421b0b10b6d41179317c6fa672bd42c9607f59793106b42ad01d983a",
+      "width": 1920,
+      "height": 1080,
+      "duration_seconds": 295.6,
+      "frame_rate": "30/1",
+      "faststart": true,
+      "full_decode": true,
+      "asset_name": "taif-nk-v26-1080p-97751a15421b.mp4",
+      "public_url": "https://github.com/Mak207/fazafilms-site/releases/download/taif-nk-v26-tanker-motion-20261214/taif-nk-v26-1080p-97751a15421b.mp4"
+    },
+    {
+      "path": "film-v26-720p.mp4",
+      "bytes": 108401753,
+      "sha256": "83757ba16732bacc61de8c75e0a1db5d09530ffe18c4d9bf025b6ea5bb8041c0",
+      "width": 1280,
+      "height": 720,
+      "duration_seconds": 295.6,
+      "frame_rate": "30/1",
+      "faststart": true,
+      "full_decode": true,
+      "asset_name": "taif-nk-v26-720p-83757ba16732.mp4",
+      "public_url": "https://github.com/Mak207/fazafilms-site/releases/download/taif-nk-v26-tanker-motion-20261214/taif-nk-v26-720p-83757ba16732.mp4"
+    }
+  ],
+  "media_manifest_sha256": "82a966cb1d8961ba5f6e0d39f3cf09d5111dc17cdd7e692f78d18147cefcfa43"
+}
