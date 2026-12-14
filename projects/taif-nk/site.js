@@ -12,7 +12,7 @@
 
   const modelStatus = document.getElementById('modelStatus');
 
-  const defaultHelp = 'Нажмите на название площадки или дважды на объект, чтобы увидеть эпизод фильма.';
+  const defaultHelp = 'Метка приближает площадку. Двойной клик по объекту открывает эпизод фильма.';
 
   let modelRequested = false;
 
@@ -70,7 +70,7 @@
 
     const extra = stageId ? { stageId } : {};
 
-    const separate = new URL('./interactive/index.html?v=26', location.href);
+    const separate = new URL('./interactive/index.html?v=27', location.href);
 
     if (mode === 'process') separate.searchParams.set('mode', 'process');
 
@@ -536,7 +536,7 @@
 
     document.getElementById('filmSceneCopy').textContent = scene.copy;
 
-    const url = new URL('./interactive/index.html?v=26', location.href);
+    const url = new URL('./interactive/index.html?v=27', location.href);
 
     if (scene.stage !== 'site') {
 

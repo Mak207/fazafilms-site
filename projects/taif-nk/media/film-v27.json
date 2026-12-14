@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "version": 27,
+  "duration_seconds": 295.6,
+  "frame_rate": "30/1",
+  "variants": [
+    {
+      "path": "film-v27-1440p.mp4",
+      "bytes": 892301276,
+      "sha256": "1b1d7ee538f53b14d27c813335a9f6302df8d2436ea64fb42d89c3f07aa369bc",
+      "width": 2560,
+      "height": 1440,
+      "duration_seconds": 295.6,
+      "frame_rate": "30/1",
+      "faststart": true,
+      "full_decode": true,
+      "asset_name": "taif-nk-v27-1440p-1b1d7ee538f5.mp4",
+      "public_url": "https://github.com/Mak207/fazafilms-site/releases/download/taif-nk-v27-arrows-reference-20261215/taif-nk-v27-1440p-1b1d7ee538f5.mp4"
+    },
+    {
+      "path": "film-v27-1080p.mp4",
+      "bytes": 218434745,
+      "sha256": "e4370eac783514274bff843fee6b637f9da385823a24d20d150c328cbb64c968",
+      "width": 1920,
+      "height": 1080,
+      "duration_seconds": 295.6,
+      "frame_rate": "30/1",
+      "faststart": true,
+      "full_decode": true,
+      "asset_name": "taif-nk-v27-1080p-e4370eac7835.mp4",
+      "public_url": "https://github.com/Mak207/fazafilms-site/releases/download/taif-nk-v27-arrows-reference-20261215/taif-nk-v27-1080p-e4370eac7835.mp4"
+    },
+    {
+      "path": "film-v27-720p.mp4",
+      "bytes": 110196394,
+      "sha256": "0a60aff125ceb3335a37d650b54e7092ff8ada767783751afbcc26f199ae4f5d",
+      "width": 1280,
+      "height": 720,
+      "duration_seconds": 295.6,
+      "frame_rate": "30/1",
+      "faststart": true,
+      "full_decode": true,
+      "asset_name": "taif-nk-v27-720p-0a60aff125ce.mp4",
+      "public_url": "https://github.com/Mak207/fazafilms-site/releases/download/taif-nk-v27-arrows-reference-20261215/taif-nk-v27-720p-0a60aff125ce.mp4"
+    }
+  ],
+  "media_manifest_sha256": "a10a7ab1672d65b4eb7fb935bc86823ca5b82efa811942cbfa288d19af36d80d"
+}
