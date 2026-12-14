@@ -155,10 +155,4 @@ h2{font-family:Oswald,"Arial Narrow",sans-serif;font-size:clamp(33px,4vw,56px);f
  .film-cues button{min-height:48px}
 }
 
-/* Adaptive viewing controls, v17. */
-.film-qualitybar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 2px;color:#cfd3d8;font:inherit;font-size:14px}
-.film-qualitybar label{font-weight:600}
-.film-qualitybar select{background:#171d24;color:#fff;border:1px solid #6c7480;border-radius:9px;min-height:44px;padding:8px 13px;font:inherit;cursor:pointer}
-.film-qualitybar select:focus-visible{outline:2px solid #e8ba52;outline-offset:3px}
-.film-qualitybar span{font-size:13px;opacity:.85}
-@media(max-width:600px){.film-qualitybar{gap:9px}.film-qualitybar span{flex-basis:100%}}
+.film-qualitybar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0;color:var(--muted,#b8cad0)}.film-qualitybar label{font-weight:600}.film-qualitybar select{max-width:100%;padding:9px 14px;border:1px solid #576d75;border-radius:8px;color:#e5f3f5;background:#162c37;font:inherit}.film-qualitybar span{font-size:.875rem}@media(max-width:600px){.film-qualitybar{gap:8px}.film-qualitybar span{flex-basis:100%}}

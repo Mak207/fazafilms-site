@@ -70,7 +70,7 @@
 
     const extra = stageId ? { stageId } : {};
 
-    const separate = new URL('./interactive/index.html?v=19', location.href);
+    const separate = new URL('./interactive/index.html?v=26', location.href);
 
     if (mode === 'process') separate.searchParams.set('mode', 'process');
 
@@ -536,7 +536,7 @@
 
     document.getElementById('filmSceneCopy').textContent = scene.copy;
 
-    const url = new URL('./interactive/index.html?v=19', location.href);
+    const url = new URL('./interactive/index.html?v=26', location.href);
 
     if (scene.stage !== 'site') {
 
