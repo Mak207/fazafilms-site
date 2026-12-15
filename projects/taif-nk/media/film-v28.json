@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "version": 28,
+  "duration_seconds": 295.6,
+  "frame_rate": "30/1",
+  "variants": [
+    {
+      "path": "film-v28-1440p.mp4",
+      "bytes": 892140273,
+      "sha256": "d1e3833dfa55bfd8952ec59bc8fcf964cc819c1f32a358fc26341d9796dc7bcf",
+      "width": 2560,
+      "height": 1440,
+      "duration_seconds": 295.6,
+      "frame_rate": "30/1",
+      "faststart": true,
+      "full_decode": true,
+      "asset_name": "taif-nk-v28-1440p-d1e3833dfa55.mp4",
+      "public_url": "https://github.com/Mak207/fazafilms-site/releases/download/taif-nk-v28-gasoline-fleet-20261215/taif-nk-v28-1440p-d1e3833dfa55.mp4"
+    },
+    {
+      "path": "film-v28-1080p.mp4",
+      "bytes": 218364831,
+      "sha256": "f8ba9f708bd134ee4f46433efaf3a9c800b527b9fc606ae6a375f3b5c855d760",
+      "width": 1920,
+      "height": 1080,
+      "duration_seconds": 295.6,
+      "frame_rate": "30/1",
+      "faststart": true,
+      "full_decode": true,
+      "asset_name": "taif-nk-v28-1080p-f8ba9f708bd1.mp4",
+      "public_url": "https://github.com/Mak207/fazafilms-site/releases/download/taif-nk-v28-gasoline-fleet-20261215/taif-nk-v28-1080p-f8ba9f708bd1.mp4"
+    },
+    {
+      "path": "film-v28-720p.mp4",
+      "bytes": 110953257,
+      "sha256": "81039774a4a191e327ace00ac1dae28c1473eaa6910d9212a122fa8366630137",
+      "width": 1280,
+      "height": 720,
+      "duration_seconds": 295.6,
+      "frame_rate": "30/1",
+      "faststart": true,
+      "full_decode": true,
+      "asset_name": "taif-nk-v28-720p-81039774a4a1.mp4",
+      "public_url": "https://github.com/Mak207/fazafilms-site/releases/download/taif-nk-v28-gasoline-fleet-20261215/taif-nk-v28-720p-81039774a4a1.mp4"
+    }
+  ],
+  "media_manifest_sha256": "6c9c015dc8914980dbad8ee6895137c8f3b7e0143d23bc7caa3efad3e07889e3"
+}
