@@ -44,7 +44,22 @@
 
   <script src="./site.js?v=28" defer></script>
 
-<style>#restore13[hidden]{display:none!important}</style></head>
+<style>#restore13[hidden]{display:none!important}</style>
+<style id="taif-source-method-style">
+.source-method-section{padding:4rem 0 5rem;border-top:1px solid rgba(255,255,255,.14)}
+.source-method-section .section-heading{margin-bottom:1.5rem}
+.source-method-section h3{margin:2rem 0 1rem;font-size:clamp(1.05rem,2vw,1.3rem)}
+.source-method-intro,.source-method-precision{line-height:1.7;max-width:76rem;color:#d4dfe3}
+.source-method-precision{font-size:.92rem;margin-top:1.6rem;opacity:.92}
+.source-list{list-style:none;padding:0;display:grid;gap:.65rem}
+.source-list li{padding:.9rem 1rem;border:1px solid rgba(130,193,201,.24);border-radius:12px;display:grid;grid-template-columns:8.5rem minmax(0,1fr);gap:1.25rem;background:rgba(15,35,43,.56)}
+.src-year{font-weight:700;color:#9be0dd;white-space:nowrap}
+.source-list a{color:#c2eeff;text-decoration:underline;text-underline-offset:3px}
+.source-list a:hover,.source-list a:focus-visible{color:white}
+.source-list small{display:block;color:#cad2d8;line-height:1.5;font-size:.89rem;margin-top:.25rem}
+@media(max-width:620px){.source-list li{grid-template-columns:1fr;gap:.25rem}.source-method-section{padding:2.5rem 0}}
+</style>
+</head>
 
 <body class="taif-project14">
 
@@ -63,6 +78,8 @@
       <a href="#film">Фильм</a>
 
       <a href="#project">О проекте</a>
+
+      <a href="#sources">Источники</a>
 
     </nav>
 
@@ -362,6 +379,37 @@
 
       </details>
 
+    </section>
+
+
+    <section class="source-method-section page-width" id="sources" aria-labelledby="sources-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow"><span class="section-number">04</span> Документальная основа</p>
+          <h2 id="sources-heading">Источники открытых данных и годы выпуска</h2>
+        </div>
+      </div>
+      <p class="source-method-intro">Интерактивная модель и фильм о ТАИФ-НК созданы студией FAZA Films как <strong>инициативная демонстрационная концепция по общедоступным источникам</strong>, а не по закрытым чертежам или актуальным данным заказчика. Это не согласованный и не принятый заказчиком результат по договору, не геодезическая съёмка и не инженерная BIM-модель.</p>
+      <h3>Материалы самого АО «ТАИФ-НК» и годы</h3>
+      <ul class="source-list">
+        <li><span class="src-year">2023</span><span><a href="https://makston-engineering.ru/f/421_taif-nk_glubokaya_pererabotka_nefti.pdf" target="_blank" rel="noopener noreferrer">АО «ТАИФ-НК». «Завод по глубокой переработке тяжёлых остатков перегонки нефти» — презентация и технологические схемы</a><small>Внутренняя общая схема подписана «2022 г. / проект»; выпуск презентации — 2023 год.</small></span></li>
+        <li><span class="src-year">не указан</span><span><a href="https://taifnk.ru/production/" target="_blank" rel="noopener noreferrer">АО «ТАИФ-НК». Официальные открытые описания НПЗ, завода бензинов и КГПТО</a><small>Год публикации веб-страниц не подтверждён; описания не являются текущей инженерной исполнительной документацией.</small></span></li>
+      </ul>
+      <h3>Открытые технологические и исторические материалы</h3>
+      <ul class="source-list">
+        <li><span class="src-year">2011</span><span><a href="https://www.nitu.ru/xttm/2011-6.pdf" target="_blank" rel="noopener noreferrer">Профессиональная техническая публикация с участием авторов ТАИФ-НК, «Химическая техника» № 6</a><small>2011 — год выпуска научно-технического издания, не корпоративная презентация.</small></span></li>
+        <li><span class="src-year">не указан</span><span><a href="https://phimproject.ru/neftepererabatyvayushchaya/42-taif-nk-tekhnicheskoe-perevooruzhenie-ustanovki-elou-avt-7" target="_blank" rel="noopener noreferrer">ПРОМХИМПРОЕКТ — открытое описание модернизации ЭЛОУ-АВТ-7</a><small>Справочная информация об объектах; датировка публикации не подтверждена.</small></span></li>
+        <li><span class="src-year">не указан</span><span><a href="https://phimproject.ru/khimicheskaya/43-taif-nk-ustanovka-proizvodstva-elementarnoj-sery" target="_blank" rel="noopener noreferrer">ПРОМХИМПРОЕКТ — открытое описание производства элементарной серы</a><small>Справочная информация об объектах; датировка публикации не подтверждена.</small></span></li>
+        <li><span class="src-year">2025 (данные)</span><span><a href="https://e-nkama.ru/gorozhanam/sfery-zhizni/zhkkh-transport-i-svyaz/ekologiya/" target="_blank" rel="noopener noreferrer">Публичный экологический обзор Нижнекамского муниципального района</a><small>2025 — год приведённых данных, не установленный год выпуска отдельной презентации ТАИФ.</small></span></li>
+        <li><span class="src-year">2017</span><span><a href="https://realnoevremya.ru/galleries/2207" target="_blank" rel="noopener noreferrer">Публичная фотогалерея промплощадки — «Реальное время»</a><small>Дата публикации фотогалереи — 31 октября 2017 года.</small></span></li>
+        <li><span class="src-year">2022</span><span><a href="https://m.realnoevremya.ru/articles/260886-evolyuciya-proizvodstva-dizelnogo-topliva-na-ao-taif-nk" target="_blank" rel="noopener noreferrer">Открытая публикация о производстве дизельного топлива ТАИФ-НК — «Реальное время»</a><small>Дата публикации — 19 сентября 2022 года.</small></span></li>
+      </ul>
+      <h3>Картография и спутниковая съёмка</h3>
+      <ul class="source-list">
+        <li><span class="src-year">2023-04-07</span><span><a href="https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9" target="_blank" rel="noopener noreferrer">GeoEye-1 (код GE01), спутниковая съёмка Esri World Imagery / Vantor Vivid Advanced</a><small>Съёмка 07.04.2023, по метаданным Esri; была рабочим ориентиром для реконструкции, в опубликованные фильм и Web3D исходный снимок не включён.</small></span></li>
+        <li><span class="src-year">меняется</span><span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap — открытые контуры и ориентиры местности</a><small>Год выпуска карты не применим: база пополняется сообществом; © OpenStreetMap contributors, лицензия ODbL 1.0.</small></span></li>
+      </ul>
+      <p class="source-method-precision">Важно о датах: <strong>2023</strong> — выпуск корпоративной презентации ТАИФ-НК, но общая схема внутри неё имеет пометку <strong>«2022 г. / проект»</strong>; <strong>2011</strong> — выпуск научного журнала, <strong>2017 и 2022</strong> — даты отдельных публикаций, <strong>2025</strong> — год данных муниципального обзора, <strong>7 апреля 2023</strong> — дата съёмки GeoEye-1. Эти годы не подтверждают фактическое состояние и загрузку завода в декабре 2026 года. Спутниковая графика использовалась для ориентации при моделировании и не воспроизводится в визуализации.</p>
     </section>
 
   </main>
