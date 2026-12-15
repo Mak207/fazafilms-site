@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "version": 30,
+  "duration_seconds": 295.6,
+  "frame_rate": "30/1",
+  "variants": [
+    {
+      "path": "film-v30-1440p.mp4",
+      "bytes": 892126728,
+      "sha256": "cbf0121e5c03d71cf8d4da200fa30785bce758ec9560f4cf2a38d1b86e29a046",
+      "width": 2560,
+      "height": 1440,
+      "duration_seconds": 295.6,
+      "frame_rate": "30/1",
+      "faststart": true,
+      "full_decode": true,
+      "asset_name": "taif-nk-v30-1440p-cbf0121e5c03.mp4",
+      "public_url": "https://github.com/Mak207/fazafilms-site/releases/download/taif-nk-v30-molecular-flows-20261215/taif-nk-v30-1440p-cbf0121e5c03.mp4"
+    },
+    {
+      "path": "film-v30-1080p.mp4",
+      "bytes": 218406115,
+      "sha256": "f55ce599279444c73159db8acf5f1b320df9cb329824ec96f11a89f15879807b",
+      "width": 1920,
+      "height": 1080,
+      "duration_seconds": 295.6,
+      "frame_rate": "30/1",
+      "faststart": true,
+      "full_decode": true,
+      "asset_name": "taif-nk-v30-1080p-f55ce5992794.mp4",
+      "public_url": "https://github.com/Mak207/fazafilms-site/releases/download/taif-nk-v30-molecular-flows-20261215/taif-nk-v30-1080p-f55ce5992794.mp4"
+    },
+    {
+      "path": "film-v30-720p.mp4",
+      "bytes": 111850196,
+      "sha256": "6703fd26e702be241373a6c45233a975387452142fc897edabb8697922776049",
+      "width": 1280,
+      "height": 720,
+      "duration_seconds": 295.6,
+      "frame_rate": "30/1",
+      "faststart": true,
+      "full_decode": true,
+      "asset_name": "taif-nk-v30-720p-6703fd26e702.mp4",
+      "public_url": "https://github.com/Mak207/fazafilms-site/releases/download/taif-nk-v30-molecular-flows-20261215/taif-nk-v30-720p-6703fd26e702.mp4"
+    }
+  ],
+  "media_manifest_sha256": "32398363653746b2596a572e7c871be6c93fbe464e313d38098238f7220804cc"
+}
