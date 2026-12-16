@@ -1,0 +1,49 @@
+#hc{position:fixed;right:clamp(16px,2.4vw,48px);bottom:max(23px,env(safe-area-inset-bottom));z-index:25;font:300 18px/1.26 Gill,sans-serif}
+body:has(.hero.active) #hc,body:has(.stage.wide) #hc,body:has(nav.open) #hc{display:none}
+#hc button{transition:filter .15s,background .15s}
+#hc button:hover{filter:brightness(1.12)}
+#hcOpen{background:linear-gradient(115deg,#35312e,#242120);border:1px solid #aa92776b;border-radius:52px;color:white;display:flex;align-items:center;text-align:left;gap:14px;padding:9px 26px 9px 10px;box-shadow:0 6px 24px #19150935}
+#hcOpen i,#hcMic{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#d4b895,#8d7359);color:white;box-shadow:0 0 0 4px #fff1,inset 0 0 0 1px #fff3;flex:none}
+#hc svg{display:block;width:25px;height:25px}
+#hcOpen span{font-size:12px;letter-spacing:1.55px;font-weight:500;color:#e5cbaa;text-transform:uppercase}
+#hcOpen strong{display:block;color:white;text-transform:none;font-weight:300;font-size:19px;letter-spacing:0;margin-top:3px}
+#hcCard{width:min(394px,93vw);border-radius:16px;background:#fff;box-shadow:0 14px 70px #17100a42,0 1px 5px #1816131a;overflow:auto;max-height:min(89vh,calc(100dvh - 45px));overscroll-behavior:contain}
+.hcTop{padding:18px 26px 23px;color:white;background:radial-gradient(ellipse at 115% 140%,#846b50 0,#40362f 42%,#242323 79%)}
+.hcBar{display:flex;align-items:center;gap:10px;font:500 12px Gill,sans-serif;color:#dfc4a4;letter-spacing:1.5px}
+.hcDot{border-radius:100%;height:7px;width:7px;background:#e4c49e;box-shadow:0 0 0 5px #c0996526}
+#hcX{color:white;font:300 28px/1 Arial;width:34px;height:34px;margin:-5px -9px -4px auto}
+#hcCard h3{font-size:34px;line-height:1.09;margin:18px 0 22px;letter-spacing:-.4px}
+#hcAudio{display:flex;align-items:center;gap:18px}
+#hcMsg{font-size:17px}
+#hcWave{height:20px;display:flex;gap:4px;align-items:center;margin-top:4px}
+#hcWave i{background:#e2c29b;width:3px;border-radius:8px;height:var(--h);animation:hcSound 740ms ease-in-out infinite alternate;animation-delay:var(--d)}
+@keyframes hcSound{from{transform:scaleY(.28)}to{transform:scaleY(1.06)}}
+#hc[data-phase="ready"] #hcWave i{animation:none;transform:scaleY(.58)}
+#hc:is([data-phase="listen"],[data-phase="loading"],[data-phase="process"],[data-phase="demo"]) #hcMic svg{display:none}
+#hc:is([data-phase="listen"],[data-phase="loading"],[data-phase="process"],[data-phase="demo"]) #hcMic:before{content:'';display:block;width:14px;height:14px;background:#fff;border-radius:3px}
+#hc[data-phase="listen"] #hcMic{box-shadow:0 0 0 6px #b88f6255,0 0 0 11px #97725355}
+.hcPad{padding:22px 24px 21px}
+#hcForm{display:flex;border:1px solid #c8baaa;background:#faf9f7;border-radius:8px;align-items:center}
+#hcForm:focus-within{box-shadow:0 0 0 2px #a18b7166}
+#hcForm input{border:0;outline:0;background:transparent;min-width:0;width:100%;padding:11px 12px;font-size:18px;height:47px}
+#hcForm button{flex:none;padding:10px;color:#846849}
+#hcChips{display:flex;flex-wrap:wrap;gap:6px}
+#hcChips:not(:empty),#hcReply:not(:empty),#hcPhrase{margin-top:15px}
+#hcChips button,.hcAction{padding:6px 13px;border-radius:24px;border:1px solid #d6ccbf;font-size:16px}
+#hcChips button:hover,.hcAction:hover{background:#f6f2eb}
+#hcReply{font-weight:500;font-size:20px;overflow-wrap:anywhere}
+#hcReply small{display:block;font-weight:300;font-size:17px;color:#685949;margin:4px 0}
+#hcReply .hcAction{display:inline-block;font-weight:300;margin:10px 6px 0 0}
+#hcReply .hcAction:first-of-type{background:#967e63;color:#fff;border-color:#967e63}
+#hcPhrase{font-size:19px;color:#6b5843;overflow-wrap:anywhere}
+#hcExample{display:flex;align-items:center;gap:8px;font-size:17px;color:#785b3e;font-weight:500;margin-top:18px}
+#hcExample span{font:20px/1 Arial}
+#hcInfo{color:#736d66;font-size:14px;margin:15px 0 0;line-height:1.33}
+@media(max-width:790px){#hc{right:12px;bottom:max(14px,env(safe-area-inset-bottom))}#hcOpen{padding:8px 18px 8px 8px;gap:11px}#hcOpen i{width:43px;height:43px}#hcOpen strong{font-size:16px}#hcOpen span{font-size:10px}.hcTop,.hcPad{padding:16px 19px}#hcCard h3{font-size:29px;margin:14px 0 16px}#hcMsg{font-size:15px}#hcWave{gap:3px}#hcCard{max-height:calc(100dvh - 35px)}#hcChips button{font-size:15px;padding:6px 11px}#hc[data-compact="1"] #hcOpen{padding:6px}#hc[data-compact="1"] #hcOpen span{display:none}}
+@media(max-height:560px){#hcCard h3,#hcInfo{display:none}#hcAudio{margin-top:8px}.hcTop,.hcPad{padding:12px 19px}}
+@media(prefers-reduced-motion:reduce){#hcWave i{animation:none}}
+
+#hc[data-compact="1"] #hcOpen{padding:6px}
+#hc[data-compact="1"] #hcOpen span{display:none}
+@media(min-width:791px){#hc[data-compact="1"]{right:14px;bottom:15px}#hc[data-compact="1"] #hcOpen i{width:44px;height:44px}}
+@media(max-width:790px){#hc[data-phase="say"]:has(.hcAction) #hcInfo,#hc[data-phase="say"]:has(.hcAction) h3{display:none}#hc[data-phase="say"]:has(.hcAction) #hcAudio{margin-top:9px}#hc[data-phase="say"]:has(.hcAction) #hcPhrase{margin-top:10px}}

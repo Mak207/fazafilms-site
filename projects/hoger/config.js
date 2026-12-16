@@ -276,5 +276,18 @@ function init(){
  atlas.decode().then(()=>{refreshView();window.readyHoger=true}).catch(()=>notice('Образцы не загрузились. Обновите страницу.'));
  window.__ready=()=>window.hallReady||Promise.resolve()
 }
+// Voice and keyboard share the same validation, price rules and comparison.
+window.applyHogerIntent=action=>{
+ if(error && !action.patch?.w && !action.patch?.h && !action.patch?.count && !action.patch?.dw && !action.patch?.dh) return {error};
+ const patch=action.patch||{}, next=normalize({...s,...patch}), issue=valid(next);
+ if(issue)return {error:issue};
+ if(action.compare)snapshot=action.before?normalize({...s,...action.before}):snapshot||{...s};
+ s=next; error=''; $('#dimensions .next').disabled=false;
+ setStep(action.step??1);
+ if(action.compare){mode='duo';$('#swipe').value='50';refreshView()}
+ const current=$('#current').textContent;
+ const summary=action.step===2?money(stats.total)+' за материал':action.step===0?n(stats.area,4)+' м² · '+stats.pieces.length+' пан.':action.compare?shade(snapshot)+' и '+shade(s):current;
+ return {current,summary,metal:metals[s.m],coating:paints[s.c],f:s.f,c:s.c,k:s.k,link:link()}
+};
 init()
 })();
