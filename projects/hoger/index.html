@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="strict-origin-when-cross-origin">
+<title>HÖGER × Планари — конфигуратор стеновых панелей | Фазафилмс</title>
+<meta name="description" content="Демонстрация для HÖGER. Подберите металл и покрытие для лифтового холла, сравните отделку и получите предварительный расчёт.">
+<link rel="icon" type="image/svg+xml" href="hoger.svg"><link rel="preload" href="light.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css">
+<script defer src="data.js"></script><script defer src="hall.js"></script><script defer src="config.js"></script>
+</head>
+<body>
+<header><div class="wrap head">
+<a class="logo" href="https://hoger.pro/" aria-label="На сайт HÖGER"><img src="hoger.svg" alt="HÖGER" width="146" height="38"></a>
+<nav id="menu" aria-label="Главное меню">
+<div><a href="https://hoger.pro/services/">Направления</a><button aria-label="Раскрыть направления" class="caret">⌄</button><div class="dropdown">
+<a href="https://hoger.pro/services/wall/">Стены, потолки и колонны</a><a href="https://hoger.pro/services/frames/">Обрамления проёмов</a><a href="https://hoger.pro/services/elevator/">Лифтовые кабины</a><a href="https://hoger.pro/services/tin/">Декоративная сталь</a><a href="https://hoger.pro/services/profiles/">Плинтусы и профили</a><a href="https://hoger.pro/services/reception/">Стойки ресепшн</a><a href="https://hoger.pro/services/grille/">Декоративные решётки</a><a href="https://hoger.pro/services/">Все направления →</a></div></div>
+<div><a href="https://hoger.pro/shop/">Каталог</a><button class="caret" aria-label="Раскрыть каталог">⌄</button><div class="dropdown">
+<a href="#config">Конфигуратор панелей</a><a href="https://hoger.pro/product-category/dekorativnye-reshetki/">Декоративные решётки</a><a href="https://hoger.pro/product-category/pochtovye-yashhiki/">Почтовые ящики</a><a href="https://hoger.pro/product-category/smart-mailboxes/">Умные почтовые ящики</a><a href="https://hoger.pro/product-category/profil/">Профили</a><a href="https://hoger.pro/product-category/plintus/">Плинтусы</a><a href="https://hoger.pro/product-category/sistemy-navigaczii/">Навигация</a><a href="https://hoger.pro/product-category/panno-iz-metalla/">Панно из металла</a></div></div>
+<a href="https://hoger.pro/projects/">Проекты</a><a href="https://hoger.pro/sertifikaty/">Сертификаты</a>
+<div><a href="https://hoger.pro/contacts/">О компании</a><button aria-label="Раскрыть контакты" class="caret">⌄</button><div class="dropdown">
+<a href="https://hoger.pro/contacts/">Контакты</a><a href="https://hoger.pro/staff/">Команда</a><a href="https://hoger.pro/partners/">Партнёры</a><a href="https://hoger.pro/blog/">Журнал HÖGER</a><a href="https://hoger.pro/faq/">Вопросы и ответы</a></div></div>
+</nav>
+<div class="links"><a class="circle" href="https://t.me/hoger_support" aria-label="Телеграм"><svg viewBox="0 0 24 24"><path d="M21 3 3 10.5l6 2 9-6-7 7.5 7 5Z"/></svg></a>
+<a class="circle" href="mailto:lead@hoger.pro" aria-label="Электронная почта"><svg viewBox="0 0 24 24"><path d="M3 5.5H21V18.5H3z M3 6l9 7 9-7"/></svg></a>
+<button id="searchOpen" aria-label="Поиск по разделам"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
+<a class="tel" href="tel:+74951919878">+7 495 191 98 78</a></div>
+<button id="burger" aria-controls="menu" aria-expanded="false" aria-label="Меню">☰</button></div></header>
+<main><section class="hero" id="film"><div class="wrap intro">
+<div class="over">ПЛАНАРИ  ×  HÖGER &nbsp; / &nbsp; ДЕМОНСТРАЦИЯ</div>
+<h1>Металлические панели<br>для лифтового холла</h1>
+<p>Примерьте отделку к интерьеру и рассчитайте<br class="desk"> материал по размерам вашей стены.</p>
+<div class="actions"><a class="btn" href="#config">Настроить панели <span>↓</span></a><button class="play" id="play"><i></i> Смотреть видео <span id="duration"></span></button></div>
+</div><div class="herofoot wrap"><span>Вариант интеграции для сайта HÖGER</span><a href="https://fazafilms.ru/">Фазафилмс ↗</a></div>
+<video id="video" playsinline controls preload="metadata" poster="poster.webp" src="film.mp4" hidden><track src="film.vtt" kind="subtitles" srclang="ru" label="Русский"></video>
+<button id="closevideo" aria-label="Закрыть видео" hidden>×</button></section>
+<section class="wrap config" id="config">
+<div class="crumb"><a href="https://hoger.pro/">Главная</a> <span>›</span> <a href="https://hoger.pro/services/wall/">Облицовка стен</a> <span>›</span> Конфигуратор</div>
+<div class="sectionhead"><h2>Конфигуратор панелей</h2><button class="link" id="reset">Сбросить параметры ↺</button></div>
+<div class="work">
+<div class="preview">
+<div class="stage" id="stage">
+<canvas width="1600" height="900" id="view" aria-label="Пример применения отделки в холле"></canvas>
+<div id="schematic" hidden></div>
+<div id="compare" hidden><canvas width="1600" height="900" id="other"></canvas><div id="divider"></div><div class="leftTag"></div><div class="rightTag"></div><input aria-label="Положение границы сравнения" id="swipe" type="range" min="0" max="100" value="50"></div>
+<button id="zoom" title="Развернуть" aria-label="Развернуть изображение"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6"/></svg></button>
+</div>
+<div class="switch" id="views"><button data-view="room" class="on">Интерьер</button><button data-view="plan">Раскладка</button><button data-view="duo">Сравнение</button></div>
+<div class="under"><span id="current"></span><button id="pin" class="link">Сохранить для сравнения</button></div>
+<div class="minor" id="viewNote"></div>
+<div class="mini"><div><span>Облицовка</span><strong id="mArea"></strong></div><div><span>Панели</span><strong id="mQty"></strong></div><div><span>Материал, ориентир</span><strong id="mSum"></strong></div></div>
+</div>
+<div class="editor">
+<div class="tabs" role="group" aria-label="Шаги настройки"><button data-step="0">01 Размеры</button><button data-step="1">02 Отделка</button><button data-step="2">03 Расчёт</button></div>
+<section id="dimensions" class="pane">
+<h3>Стена и проёмы</h3>
+<div id="geo" class="fields"></div>
+<div id="warning" role="alert"></div>
+<div class="minor">Одинаковые проёмы размещаются равномерно, от пола. Схема показывает лицевые панели без загибов и монтажных швов.</div>
+<button class="btn next" data-step="1">Выбрать отделку <span>→</span></button>
+</section>
+<section id="finish" class="pane" hidden>
+<div class="caption">Материал</div><div id="metals" class="opts"></div>
+<div class="caption">Покрытие</div><div id="coats" class="opts"></div>
+<div id="steelPanel"><label for="surface" class="caption">Фактура</label><select id="surface"></select>
+<div id="pvd"><div class="caption">Цвет PVD <strong id="colorName"></strong></div><div id="colors"></div></div></div>
+<div id="paintPanel" hidden><div class="caption">Система цвета</div><div class="opts" id="systems"></div>
+<div id="ralBox"><label class="caption" for="ral">Цвет RAL Classic</label><div class="ralRow"><span></span><select id="ral"></select></div></div>
+<div id="ncsBox"><label class="caption" for="ncs">Код NCS и экранный образец</label><div class="ralRow"><input type="color" aria-label="Образец для визуализации" id="customColor"><input id="ncs" placeholder="Например, S 4005-Y20R" maxlength="24"></div><div class="minor">Образец для экрана задаётся вручную. Точный цвет согласуется по вееру NCS.</div></div>
+<div class="opts" id="effects"></div></div>
+<label id="afpRow" class="check"><input type="checkbox" id="afp">Защита от отпечатков пальцев (AFP)</label>
+<div class="nexts"><button class="outline" data-step="0">Размеры</button><button class="btn" data-step="2">К расчёту <span>→</span></button></div>
+</section>
+<section id="cost" class="pane" hidden>
+<h3>Предварительный расчёт</h3><div id="estimate"></div>
+<div class="minor">Ориентир по ценам аналогов. Не является предложением HÖGER. Изготовление, крепёж, доставка и монтаж рассчитываются отдельно.</div>
+<button id="prices" class="link">Цены и источники ↗</button>
+<div class="nexts"><button id="download" class="btn">Скачать расчёт ↓</button><button id="copy" class="outline">Ссылка</button></div>
+<div class="nexts"><button id="print" class="link">Печать / PDF</button><a id="email" class="link">Подготовить письмо ↗</a></div>
+<div class="minor">В почтовой программе откроется черновик с параметрами. Отправку подтверждаете вы.</div>
+</section></div></div>
+<div id="summary" class="summary"><details><summary>Спецификация панелей и раскрой</summary><div id="cut"></div></details><details><summary>Как формируется стоимость</summary><div id="formula"></div></details></div>
+</section>
+<section class="more"><div class="wrap">
+<div class="sectionhead"><h2>Отделка в проектах HÖGER</h2><a class="link" href="https://hoger.pro/projects/">Все проекты ↗</a></div>
+<div class="examples" id="presets"></div>
+<div class="minor">Выбор проекта переносит в конфигуратор пример покрытия. Размеры стены остаются вашими.</div></div></section>
+</main>
+<footer><div class="wrap"><div class="foot"><a href="https://hoger.pro/"><img src="hoger.svg" alt="HÖGER"></a>
+<div><a href="https://hoger.pro/services/tin/">Коллекция PVD</a><a href="https://hoger.pro/services/wall/">Стеновые панели</a><a href="https://hoger.pro/services/frames/">Лифтовые порталы</a></div>
+<div><a href="https://hoger.pro/contacts/">Контакты HÖGER</a><a href="tel:+74951919878">+7 495 191 98 78</a><a href="mailto:lead@hoger.pro">lead@hoger.pro</a></div>
+<div><a href="https://planari.ru/biznes.html">Планари для бизнеса ↗</a><a href="https://fazafilms.ru/">Фазафилмс ↗</a><a href="#film">К видео ↑</a></div></div>
+<p>Демонстрационный проект Планари на сайте Фазафилмс. Образцы и названия отделок взяты из открытого каталога HÖGER. Изображения передают цвет приблизительно. Наличие и итоговую стоимость уточняйте у производителя.</p></div></footer>
+<dialog id="dialog"><button class="close" aria-label="Закрыть">×</button><div id="dialogBody"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<noscript>Для расчёта включите JavaScript в браузере.</noscript>
+</body></html>
