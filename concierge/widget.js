@@ -1,3 +1,4 @@
+import {localSpeech} from '/concierge/voice17/rescue.js';
 /* FAZA concierge: in-memory guest session, bounded mic, checked PCM stream. */
 import {PcmStreamPlayer} from './pcm_stream_player_guest_v01.js?v=20261206-48b';
 import {applySiteNavigation} from './site_bridge.js?v=20261204-41a';
@@ -30,6 +31,7 @@ if (!document.getElementById('faza-concierge-launcher')) {
   const dockObserver=typeof ResizeObserver==='function'?new ResizeObserver(layoutDock):null;
   dockObserver?.observe(dock);link.addEventListener('load',layoutDock);window.addEventListener('resize',layoutDock,{passive:true});layoutDock();
 
+  const local=localSpeech('faza',dock,status);
   let opened=false, connected=false, busy=false, recording=null, speaking=false, voiceReady=false, asrReady=false, speechEpoch=0, micEpoch=0;
   let micCapture=null,micBusyEpoch=null,lastMicMetricsEpoch=0;
   let autoTurn=null,turnSerial=0,greeting=null,chatSerial=0,chatController=null;
@@ -43,7 +45,7 @@ if (!document.getElementById('faza-concierge-launcher')) {
   const REPORT_POLL_MS=1800,REPORT_POLL_LIMIT=7,REPORT_POLL_WINDOW_MS=14000;
   // Energy-based endpointing, not semantic speech detection. Sustained noise
   // can reach the 15-second ASR boundary; empty recognition never starts chat.
-  const VAD={windowSeconds:.02,onsetSeconds:.24,minSpeechSeconds:.3,pauseSeconds:1.2,noSpeechMs:8000,maxMs:15000,floorRms:.0015};
+  const VAD={windowSeconds:.02,onsetSeconds:.12,minSpeechSeconds:.2,pauseSeconds:1.2,noSpeechMs:8000,maxMs:15000,floorRms:.0005};
   const uuid=()=>crypto.randomUUID();
   const player=new PcmStreamPlayer({workletURL:ASSETS+'pcm_queue_worklet_v02.js',getGuestToken:()=>guestToken,onEvent(event){
     const active=activeSpeechRecord;if(!active||event.request_id!==active.requestId)return;
@@ -231,38 +233,41 @@ if (!document.getElementById('faza-concierge-launcher')) {
   }
   async function connect(freshGreeting=false,announce=true,signal){
     if(connected&&performance.now()<sessionExpiresAt&&!freshGreeting)return greeting;
-    const session=await api('/session',{},signal,10000);
+    let session;
+    try{session=await api('/session',{},signal,10000)}
+    catch(e){
+      if(signal?.aborted||!(e instanceof TypeError||e.status>=500))throw e;
+      await new Promise(resolve=>setTimeout(resolve,480));
+      if(signal?.aborted)return;
+      session=await api('/session',{},signal,10000)
+    }
     if(typeof session.token!=='string'||!/^[A-Za-z0-9_-]{32,512}$/.test(session.token)||!Number.isFinite(session.expires_in)||session.expires_in<=0)throw new Error('Не удалось подключить консьержа. Нажмите на шар ещё раз.');
     guestToken=session.token;sessionExpiresAt=performance.now()+Math.min(session.expires_in,86400)*1000;greeting=session.greeting||null;connected=true;
     healthPollCount=0;await refreshHealth(announce);return greeting;
   }
   async function stopResources(){
-    const local=player.stop();
+    const queueStop=player.stop();
     // Every restart shares the same session-wide cancellation in flight.
     // A faster second cancel must not let a late first one hit new speech.
     if(!stopBarrier){
       let barrier;barrier=(async()=>{try{if(connected)await api('/cancel',{},undefined,2500);return true;}catch(_){return false;}})().finally(()=>{if(stopBarrier===barrier)stopBarrier=null;});
       stopBarrier=barrier;
     }
-    const results=await Promise.allSettled([local,stopBarrier]);
+    const results=await Promise.allSettled([queueStop,stopBarrier]);
     return results.every(result=>result.status==='fulfilled'&&result.value!==false&&result.value?.queue_cleared!==false);
   }
   async function stopSpeech(){
-    const epoch=++speechEpoch;const confirmed=await stopResources();if(epoch===speechEpoch){speaking=false;updateControls();}return confirmed;
+    local.stop();const epoch=++speechEpoch;const confirmed=await stopResources();if(epoch===speechEpoch){speaking=false;updateControls();}return confirmed;
   }
   async function speak(reply,{turn=null}={}){
-    if(!voiceReady||!reply?.reply_id)return 'unavailable';
-    const epoch=++speechEpoch;const stopped=await stopResources();if(epoch!==speechEpoch||!opened||!voiceReady||(turn&&!currentTurn(turn)))return 'stopped';
-    if(!stopped){status.textContent='Остановка звука не подтверждена. Попробуйте ещё раз.';return 'error';}
-    speaking=true;updateControls();status.textContent=turn?.phase==='greeting'?'Сейчас поздороваюсь…':'Готовлю голосовой ответ…';
-    try{const id=uuid();activeSpeechRecord={requestId:id,phase:turn?.phase||'manual',epoch,turn};const result=await player.play({endpoint:activeBase+'/speech',requestId:id,body:{reply_id:reply.reply_id,request_id:id}});
-      if(epoch!==speechEpoch||!opened||(turn&&!currentTurn(turn)))return 'stopped';
-      if(result.status==='complete'&&!turn)status.textContent='Готов к следующему вопросу';return result.status;
-    }catch(error){if(epoch===speechEpoch)status.textContent=error.status===429?'Сейчас голос занят. Попробуйте ещё раз.':'Голос пока недоступен. Попробуйте ещё раз.';return 'error';}
-    finally{if(epoch===speechEpoch){speaking=false;updateControls();}}
+    const active=()=>opened&&(!turn||currentTurn(turn));
+    if(!active())return 'stopped';
+    speaking=true;updateControls();
+    try{return await local.speak(reply,turn,active)}
+    finally{speaking=false;updateControls()}
   }
   async function stopAll(text='Остановлено. Нажмите для нового вопроса.'){
-    const turn=autoTurn;autoTurn=null;opened=false;clearTimeout(turn?.deadlineTimer);turn?.controller.abort();chatSerial++;chatController?.abort();chatController=null;
+    local.clear();const turn=autoTurn;autoTurn=null;opened=false;clearTimeout(turn?.deadlineTimer);turn?.controller.abort();chatSerial++;chatController?.abort();chatController=null;
     if(reportSending&&reportOperation&&!reportOperation.complete)reportOperation.uncertain=true;
     reportController?.abort();reportController=null;reportSending=false;hideEmail();reportLink.hidden=true;
     stopHealthPolling();cancelMicrophone();setBusy(false);phase('idle',text);dock.setAttribute('data-dialog-state','stopped');await Promise.all([stopSpeech(),requestDialogueStop()]);
@@ -272,7 +277,7 @@ if (!document.getElementById('faza-concierge-launcher')) {
     const nativeRecorder=document.getElementById('recBtn');
     if(nativeRecorder?.classList.contains('rec')||nativeRecorder?.disabled){phase('idle','Сначала завершите действие в форме заявки.');return;}
     hideEmail();reportLink.hidden=true;
-    opened=true;healthPollCount=0;
+    local.clear();local.prepare();opened=true;healthPollCount=0;
     const turn={id:++turnSerial,controller:new AbortController(),phase:'preparing',rounds:0,started:performance.now()};autoTurn=turn;turnPhase(turn,'preparing','Подключаюсь…');
     turn.deadlineTimer=setTimeout(()=>{if(currentTurn(turn))stopAll('Сделаем паузу. Нажмите на шар, чтобы продолжить.');},MAX_DIALOG_MS);
     // Both output and capture contexts are unlocked in this click.
@@ -280,6 +285,19 @@ if (!document.getElementById('faza-concierge-launcher')) {
   };
   async function submitText(text,{turn}={}){
     if(!currentTurn(turn))return;
+    const topic=(String(text)+' '+(turn.partialTopic||'')).toLowerCase().replace(/ё/g,'е');
+    const target=/конф[ие]гур|конф[ие] гур|конфиг ура|подбор материал|калькулятор|калькуляц/.test(topic)?'configurators':
+      /консьерж|конс[ьи]ер|голосов|помощник/.test(topic)?'concierge':
+      /интерактив|виртуальн.{1,6}тур/.test(topic)?'presentations':null;
+    if(target&&document.getElementById(target)){
+      const message={configurators:'По вашему каталогу клиент выбирает материалы, вводит размеры и получает расчёт.',presentations:'Зритель может выбирать фрагменты фильма и рассматривать проект в 3D.',concierge:'Посетитель задаёт вопрос голосом. Консьерж открывает нужный раздел или подбирает товар.'}[target];
+      document.getElementById(target).scrollIntoView({block:'center',behavior:'smooth'});
+      dock.dataset.navigationStatus='applied';dock.dataset.localTopic=target;
+      turnPhase(turn,'speaking','Открываю раздел…');
+      await speak({answer:message,voiceClip:target==='configurators'?'panels':'interactive'},{turn});
+      if(currentTurn(turn))endTurn(turn,'Раздел открыт. Нажмите для следующего вопроса');
+      return
+    }
     const serial=++chatSerial,controller=new AbortController(),requestId=uuid();chatController=controller;setBusy(true);let reply=null,failure='',presentation=null;
     const preparing=player.prepare().catch(()=>null);
     const valid=()=>serial===chatSerial&&currentTurn(turn);
@@ -323,9 +341,9 @@ if (!document.getElementById('faza-concierge-launcher')) {
   }
   function finishAutomatic(r,reason){
     if(recording!==r||!currentTurn(r.turn))return;
-    if(reason==='silence'||(reason==='limit'&&r.vad.started&&r.vad.voiced>=VAD.minSpeechSeconds)){r.vad.finishReason=reason;finishRecording(true,reason);return;}
+    if(reason==='silence'||((reason==='limit'||reason==='no_speech')&&r.peak>.0004&&r.vad.voiced>=.08)){r.vad.finishReason=reason;finishRecording(true,reason);return;}
     r.cancelPhase=reason;micMetrics(r,reason);
-    stopAll(reason==='no_pcm'?'Микрофон не передаёт звук. Проверьте подключение.':r.peak<.001?'Не слышу вас. Проверьте микрофон и нажмите на шар.':'Не услышал вопрос. Нажмите на шар и повторите.');
+    stopAll(reason==='no_pcm'?'Микрофон не передаёт звук. Проверьте подключение.':r.peak<.00015?'Нет звука. Включите микрофон в системе и проверьте выбранный вход.':'Не услышал вопрос. Нажмите на шар и повторите.');
   }
 
   function pcmWav(samples,rate){
@@ -350,6 +368,7 @@ if (!document.getElementById('faza-concierge-launcher')) {
   function recordingStatus(r){
     if(recording!==r)return;
     if(performance.now()-r.lastFrameAt>=2000){finishAutomatic(r,'no_pcm');return;}
+    if(r.peak<.00015&&r.count/r.rate>2){turnPhase(r.turn,'listening','Пока нет звука. Проверьте, включён ли микрофон.');micMetrics(r,'recording');return;}
     const text=r.vad.started?(r.vad.quiet>.3?'Завершайте ответ паузой…':'Слушаю вас…'):r.turn?.rounds?'Слушаю ваш ответ…':'Слушаю. Задайте ваш вопрос.';
     turnPhase(r.turn,'listening',text);micMetrics(r,'recording');
   }
@@ -371,10 +390,19 @@ if (!document.getElementById('faza-concierge-launcher')) {
       if(r.epoch!==micEpoch||!opened){micMetrics(r,'cancelled');return;}
       if(samples.length<r.rate*.3){micMetrics(r,'too_short');throw new Error('Запись слишком короткая. Попробуйте ещё раз.');}
       // Only a completely zero PCM is rejected here. Quiet speech is left to ASR.
-      if(r.peak===0){micMetrics(r,'silent');throw new Error('Не слышу микрофон. Проверьте его и повторите.');}
+      if(r.peak<.00015){micMetrics(r,'silent');throw new Error('Не слышу микрофон. Проверьте его и повторите.');}
       if(r.turn)turnPhase(r.turn,'transcribing','Распознаю ваш вопрос…');else status.textContent='Распознаю запись…';micMetrics(r,'transcribing');await connect();
       if(r.epoch!==micEpoch||!opened){micMetrics(r,'cancelled');return;}
-      r.controller=new AbortController();const result=await api('/transcribe',{request_id:uuid(),wav_base64:pcmWav(samples,r.rate)},r.controller.signal,40000);
+      r.controller=new AbortController();let result=null;
+      const valid=()=>r.epoch===micEpoch&&opened&&!r.controller.signal.aborted;
+      if(asrReady){
+        try{result=await api('/transcribe',{request_id:uuid(),wav_base64:pcmWav(samples,r.rate)},r.controller.signal,40000);dock.dataset.asrPath='server'}catch(e){if(!valid())throw e}
+      }
+      if(!result?.text?.trim()&&valid()){
+        if(r.turn)turnPhase(r.turn,'transcribing','Распознаю на устройстве. При первом запуске до 46 МБ…');
+        result={text:await local.transcribe(samples,r.rate,valid)};
+        if(valid()&&r.turn)r.turn.partialTopic=/конф[ие]гур/i.test(status.textContent)?'конфигуратор':'';
+      }
       if(r.epoch!==micEpoch||!opened){micMetrics(r,'cancelled');return;}
       const text=typeof result.text==='string'?result.text.trim():'';
       if(!text||text.length>800){micMetrics(r,'empty_transcript');throw new Error('Не расслышал. Нажмите на шар и повторите.');}
@@ -397,8 +425,8 @@ if (!document.getElementById('faza-concierge-launcher')) {
       if(initial&&!dialogStopConfirmed){if(!await requestDialogueStop())throw new Error('Не удалось завершить предыдущий разговор. Нажмите на шар ещё раз.');if(!currentTurn(turn)||epoch!==micEpoch)return;}
       if(context.state!=='running')throw new Error('MIC_CONTEXT_NOT_RUNNING');
       const welcome=await connect(initial,!turn,turn?.controller.signal);if(epoch!==micEpoch||!opened){micMetrics(r,'cancelled');return;}
-      if(!asrReady)throw new Error('Распознавание пока недоступно. Попробуйте позже.');
-      if(turn&&(!voiceReady||(initial&&!welcome?.reply_id)))throw new Error('Голос подготавливается. Попробуйте чуть позже.');
+      if(!asrReady)local.warm();
+      if(!currentTurn(turn))return;
       stream=await requestMicStream(r);
       r.stream=stream;
       if(epoch!==micEpoch||!opened){micMetrics(r,'cancelled');return;}
