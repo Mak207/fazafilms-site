@@ -71,3 +71,7 @@ body:has(.hero.active) #hc,body:has(.stage.wide) #hc,body:has(nav.open) #hc{disp
  #hcCard h3{font-size:22px;margin:0 0 13px}
  .hcTop,.hcPad{padding:12px 19px}
 }
+
+#hcOpen .hcHint{position:absolute;right:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:nowrap;display:block;padding:7px 13px;border-radius:20px;background:#fffdf6f5;color:#302b24;box-shadow:0 2px 12px #23190925;font:400 14px/1.35 Arial,sans-serif;letter-spacing:0;text-transform:none;cursor:pointer}
+@media (max-width:680px){.hero .herofoot{display:none}#hcOpen .hcHint{font-size:12px;padding:6px 10px;right:calc(100% + 6px)}}
+@media (max-width:289px){#hcOpen .hcHint{white-space:normal;width:calc(100vw - 103px)}}
