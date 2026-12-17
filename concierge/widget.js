@@ -283,9 +283,109 @@ if (!document.getElementById('faza-concierge-launcher')) {
     // Both output and capture contexts are unlocked in this click.
     const preparing=player.prepare();return startRecording(turn,preparing,{initial:true});
   };
+  // Three published films cut across two site categories. Keep their public IDs
+  // together so a construction request never falls into generic service scrolling.
+  const films22=[
+    ['1049147150','ЖК «Квартал Чехова»','Строительная площадка и будущий квартал'],
+    ['1181093198','Фарпост · Стройка','Реклама строительных материалов'],
+    ['897094902','ЖК «Сады Маковского»','Двор и детская площадка жилого комплекса']
+  ];
+  const shelfAnchor='#construction-films';
+  const shelvesCSS="html.f22-modal,html.f22-modal body{overflow:hidden;overscroll-behavior:none}\n.f22-films{width:min(1088px,94vw);max-width:94vw;max-height:92vh;max-height:92dvh;background:var(--bg-2,#141417);color:var(--text,#fafafa);border:1px solid #ffffff25;border-radius:22px;box-shadow:0 20px 70px #000b;padding:0;margin:auto;overflow:auto;overscroll-behavior:contain;font-family:Inter,Arial,sans-serif}\n.f22-films::backdrop{background:#050506cb;backdrop-filter:blur(8px)}\n.f22-films [hidden]{display:none!important}.f22-films button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;text-align:left}\n.f22-films :is(button,a,video):focus-visible{outline:2px solid #ff9854;outline-offset:3px}\n.f22-inner{padding:clamp(16px,3vw,38px);padding-top:18px}\n.f22-row,.f22-info{display:flex;align-items:center;justify-content:space-between;gap:12px}\n.f22-eyebrow{font-size:12px;color:#ff9959;letter-spacing:.16em;font-weight:700}\n.f22-films .f22-close{position:relative;font-size:30px;line-height:1;width:42px;height:42px;display:grid;place-items:center;border:1px solid #ffffff42;border-radius:50%;background:#ffffff08}\n.f22-close:hover{background:#ffffff20}\n.f22-title h2{font:600 clamp(32px,4.6vw,58px)/1.15 Oswald,Inter,Arial,sans-serif;letter-spacing:-.02em;margin:8px 0 14px}\n.f22-title p,.f22-warning{color:#d1d1d8;line-height:1.55;font-size:clamp(15px,1.4vw,18px);max-width:740px}\n.f22-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.5vw,19px);margin-top:24px}\n.f22-films .f22-card{display:flex;flex-direction:column;align-items:stretch;overflow:hidden;border-radius:14px;background:#202025;border:1px solid #ffffff18;transition:border-color .15s}\n.f22-films .f22-card:is(:hover,:focus-visible){border-color:#ff9353}\n.f22-thumb{display:block;position:relative;overflow:hidden;width:100%;aspect-ratio:16/9;background:#080809}\n.f22-loop{display:block;object-fit:cover;width:100%;height:100%;pointer-events:none}\n.f22-play{position:absolute;bottom:12px;left:12px;width:42px;height:42px;border-radius:50%;background:var(--accent-grad,#ff8a3d);display:grid;place-items:center;box-shadow:0 1px 9px #0005}\n.f22-play:before{content:'';margin-left:3px;border-left:13px solid #161414;border-top:8px solid transparent;border-bottom:8px solid transparent}\n.f22-copy{padding:16px;display:grid;gap:7px}.f22-copy strong{font:600 clamp(17px,1.55vw,21px)/1.23 Inter,Arial,sans-serif;letter-spacing:-.02em}.f22-copy>span{font-size:14px;line-height:1.45;color:#c5c5ce}\n.f22-main{display:block;width:100%;max-height:57vh;max-height:57dvh;aspect-ratio:16/9;object-fit:contain;background:#000;border-radius:10px}\n.f22-now{font-size:clamp(18px,2vw,24px);line-height:1.2}.f22-info{margin-top:16px;flex-wrap:wrap}\n.f22-films .f22-back,.f22-ext{font-size:15px;color:#ffad70;font-weight:600}.f22-films .f22-back{padding:7px 0 14px}\n@media(max-width:740px){\n.f22-films{border-radius:16px}.f22-inner{padding:13px 15px 19px}.f22-title h2{font-size:clamp(25px,6.7vw,34px);margin:7px 0 10px}\n.f22-list{grid-template-columns:1fr;gap:10px;margin-top:16px}\n.f22-films .f22-card{display:grid;grid-template-columns:38% 1fr;align-items:stretch}\n.f22-copy{padding:13px 11px;gap:5px;align-content:center}.f22-copy strong{font-size:16px}.f22-copy>span{font-size:13px;line-height:1.25}\n.f22-thumb{height:100%;aspect-ratio:auto;min-height:94px}.f22-loop{position:absolute;inset:0}.f22-play{bottom:7px;left:7px;width:32px;height:32px}\n.f22-play:before{border-left-width:10px;border-top-width:6px;border-bottom-width:6px}\n.f22-info{gap:7px}.f22-eyebrow{font-size:11px}.f22-title p{font-size:15px;line-height:1.4}}\n@media(max-height:500px){.f22-inner{padding:10px 14px 18px}.f22-title h2{font-size:27px;margin:0 0 8px}.f22-list{margin-top:12px}.f22-title p{font-size:14px;max-width:96%}.f22-main{max-height:56dvh}.f22-films .f22-back{padding:0 0 5px}.f22-info{margin-top:7px}}";
+  let filmShelf=null;
+  function constructionRequest(topic){
+    if(/сколько стоит|стоимост|прайс|цен[уыа]|бюджет|заказать|закажу|не (о |про )?строит|позвон|связаться|отправ[ьи]|на почту/.test(topic))return false;
+    return /строительств|строител[ьяеи]|стройк[аиуеой]|стройке|стройматериал|стройплощад|застройщи|девелопер|жил[а-я]+ комплекс|жил[а-я]+ дом|недвижимост|(?:^|[\s.,])ж\s?к(?:$|[\s.,])|квартал[ае]? чехова|сады маковского/.test(topic)
+  }
+  function showConstruction(topic=''){
+    if(filmShelf?.open)return;
+    const d=el('dialog','f22-films');filmShelf=d;
+    d.id='faza-construction-films';d.setAttribute('aria-labelledby','f22-caption');d.setAttribute('aria-describedby','f22-intro');
+    const style=el('style','',shelvesCSS),box=el('div','f22-inner');
+    const row=el('div','f22-row'),label=el('span','f22-eyebrow','ФАЗА  /  ПОРТФОЛИО');
+    const close=el('button','f22-close','×');close.type='button';close.setAttribute('aria-label','Закрыть подборку');row.append(label,close);
+    const top=el('div','f22-title');
+    const title=el('h2','', 'Ролики о строительстве');title.id='f22-caption';
+    const intro=el('p','','Здесь реклама жилых комплексов и строительных материалов. Нажмите на обложку, чтобы посмотреть ролик.');intro.id='f22-intro';
+    top.append(title,intro);
+    const list=el('div','f22-list'),stage=el('div','f22-player');stage.hidden=true;
+    const media=el('video','f22-main');media.controls=true;media.playsInline=true;media.preload='none';
+    const info=el('div','f22-info'),back=el('button','f22-back','←  К подборке');back.type='button';
+    const name=el('h3','f22-now'),ext=el('a','f22-ext','Открыть на Vimeo ↗');ext.target='_blank';ext.rel='noopener noreferrer';
+    const warning=el('p','f22-warning','Видео не загрузилось. Откройте ролик на Vimeo.');warning.hidden=true;
+    warning.setAttribute('role','status');
+    info.append(name,ext);stage.append(back,media,info,warning);
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches||navigator.connection?.saveData;
+    const thumbs=[];
+    let activeButton=null;
+    const stopPreviews=()=>thumbs.forEach(m=>m.pause());
+    function preview(v){
+      if(reduced||!list.isConnected||list.hidden||!d.open)return;
+      stopPreviews();v.muted=true;
+      if(!v.hasAttribute('src'))v.src=v.dataset.preview;
+      v.play().catch(()=>{});
+    }
+    const stopMovie=()=>{media.pause();media.removeAttribute('src');media.load()};
+    const finishVoice=()=>{local.stop();if(autoTurn&&dock.dataset.localTopic==='construction')endTurn(autoTurn,'Нажмите для быстрого ответа')};
+    const showList=()=>{
+      stopMovie();stage.hidden=true;top.hidden=false;list.hidden=false;
+      d.scrollTop=0;activeButton?.focus({preventScroll:true});
+      if(activeButton)activeButton.scrollIntoView({block:'nearest',behavior:'instant'});
+    };
+    back.onclick=showList;
+    media.addEventListener('error',()=>{if(media.hasAttribute('src'))warning.hidden=false});
+    const ordered=films22.slice();
+    if(/стройматериал|материал|фарпост|металлопрокат/.test(topic))ordered.unshift(ordered.splice(1,1)[0]);
+    if(/маковского|детск[а-я]+ площад/.test(topic))ordered.unshift(ordered.pop());
+    for(const [id,titleText,desc]of ordered){
+      const btn=el('button','f22-card');btn.type='button';btn.dataset.film=id;
+      btn.setAttribute('aria-label','Смотреть ролик «'+titleText+'». '+desc);
+      const poster='/assets/posters/'+id+'.webp',thumb=el('span','f22-thumb');
+      const v=el('video','f22-loop');v.muted=true;v.defaultMuted=true;v.playsInline=true;v.preload='none';v.poster=poster;v.setAttribute('aria-hidden','true');
+      v.dataset.preview='/assets/previews/'+id+'.mp4';thumbs.push(v);
+      const play=el('span','f22-play');play.setAttribute('aria-hidden','true');thumb.append(v,play);
+      const copy=el('span','f22-copy');copy.append(el('strong','',titleText),el('span','',desc));
+      btn.append(thumb,copy);
+      btn.onmouseenter=()=>preview(v);btn.onfocus=()=>preview(v);
+      btn.onclick=()=>{
+        finishVoice();stopPreviews();activeButton=btn;
+        list.hidden=true;top.hidden=true;stage.hidden=false;warning.hidden=true;
+        name.textContent=titleText;ext.href='https://vimeo.com/'+id;
+        media.setAttribute('aria-label',titleText);media.poster=poster;media.src='/assets/construction/'+id+'.mp4';
+        d.scrollTop=0;back.focus({preventScroll:true});
+        media.play().catch(()=>{if(media.error)warning.hidden=false});
+      };
+      list.append(btn);
+    }
+    function dismiss(){
+      if(!d.open)return;finishVoice();stopMovie();stopPreviews();d.close();
+      document.documentElement.classList.remove('f22-modal');
+      if(location.hash===shelfAnchor)history.replaceState(history.state,'',location.pathname+location.search);
+      d.remove();filmShelf=null;
+      launcher.focus({preventScroll:true});
+    }
+    close.onclick=dismiss;d.addEventListener('cancel',e=>{e.preventDefault();if(!stage.hidden)showList();else dismiss()});
+    d.addEventListener('click',e=>{if(e.target===d)dismiss()});
+    box.append(row,top,list,stage);d.append(style,box);document.body.append(d);
+    document.documentElement.classList.add('f22-modal');
+    d.showModal();close.focus({preventScroll:true});preview(thumbs[0]);
+    const metrics={status:'applied',section:'portfolio',filter:'construction',visible_count:ordered.length};
+    dock.dataset.navigationStatus='applied';dock.dataset.localTopic='construction';dock.dataset.navigationMetrics=JSON.stringify(metrics);
+    window.dispatchEvent(new CustomEvent('faza:concierge-navigation-applied',{detail:metrics}));
+  }
+  const routeFilms=()=>{if(location.hash===shelfAnchor&&!filmShelf?.open&&!autoTurn)showConstruction()};
+  window.addEventListener('hashchange',routeFilms);
+  routeFilms();
   async function submitText(text,{turn}={}){
     if(!currentTurn(turn))return;
     const topic=(String(text)+' '+(turn.partialTopic||'')).toLowerCase().replace(/ё/g,'е');
+    if(constructionRequest(topic)){
+      showConstruction(topic);
+      turnPhase(turn,'speaking','Показываю три ролика…');
+      await speak({voiceClip:'construction22'},{turn});
+      if(currentTurn(turn))endTurn(turn,'Нажмите для быстрого ответа');
+      return
+    }
     const target=/конф[ие]гур|конф[ие] гур|конфиг ура|подбор материал|калькулятор|калькуляц/.test(topic)?'configurators':
       /консьерж|конс[ьи]ер|голосов|помощник/.test(topic)?'concierge':
       /интерактив|виртуальн.{1,6}тур/.test(topic)?'presentations':null;
