@@ -4,7 +4,7 @@ const $=s=>document.querySelector(s),box=document.createElement('aside');
 box.id='hc';box.setAttribute('aria-label','Подбор материалов');
 const mic='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="8.5" y="2" width="7" height="13" rx="3.5"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M9 22h6"/></svg>';
 box.innerHTML=`
-<button id="hcOpen" type="button" aria-controls="hcCard" aria-haspopup="dialog" aria-expanded="false" aria-label="Подобрать материалы голосом. После вопроса включится микрофон"><span class="fc-orb" aria-hidden="true"><span class="fc-orb-flow"></span><span class="fc-orb-light"></span><span class="fc-orb-core"></span></span></button>
+<button id="hcOpen" type="button" aria-controls="hcCard" aria-haspopup="dialog" aria-expanded="false" aria-label="Нажмите для быстрого ответа"><span class="hcHint" aria-hidden="true">Нажмите для быстрого ответа</span><span class="fc-orb" aria-hidden="true"><span class="fc-orb-flow"></span><span class="fc-orb-light"></span><span class="fc-orb-core"></span></span></button>
 <section id="hcCard" hidden role="dialog" aria-label="Какие материалы вы ищете?">
 <div class="hcTop"><div class="hcBar"><h3>Какие материалы<br>вы ищете?</h3><button id="hcX" aria-label="Закрыть подбор материалов">×</button></div>
 <div id="hcAudio"><button id="hcMic" aria-label="Включить микрофон">${mic}</button><div><div id="hcMsg" role="status"></div><div id="hcWave" role="meter" aria-label="Уровень микрофона" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div></div></div>
