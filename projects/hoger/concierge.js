@@ -1,24 +1,22 @@
 (()=>{
 'use strict';
 const $=s=>document.querySelector(s),box=document.createElement('aside');
-box.id='hc';box.setAttribute('aria-label','Консьерж Планари');
+box.id='hc';box.setAttribute('aria-label','Подбор материалов');
 const mic='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="8.5" y="2" width="7" height="13" rx="3.5"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M9 22h6"/></svg>';
 box.innerHTML=`
-<button id="hcOpen" aria-controls="hcCard" aria-expanded="false" aria-label="ИИ-консьерж. Какие материалы вы ищете?"><i>${mic}</i><span>ИИ-консьерж<strong>Какие материалы вы ищете?</strong></span></button>
-<section id="hcCard" hidden>
-<div class="hcTop"><div class="hcBar"><span class="hcDot"></span> ИИ-КОНСЬЕРЖ &nbsp; / &nbsp; ПЛАНАРИ <button id="hcX" aria-label="Закрыть консьержа">×</button></div>
-<h3>Какие материалы<br>вы ищете?</h3>
+<button id="hcOpen" type="button" aria-controls="hcCard" aria-haspopup="dialog" aria-expanded="false" aria-label="Подобрать материалы голосом. После вопроса включится микрофон"><span class="fc-orb" aria-hidden="true"><span class="fc-orb-flow"></span><span class="fc-orb-light"></span><span class="fc-orb-core"></span></span></button>
+<section id="hcCard" hidden role="dialog" aria-label="Какие материалы вы ищете?">
+<div class="hcTop"><div class="hcBar"><h3>Какие материалы<br>вы ищете?</h3><button id="hcX" aria-label="Закрыть подбор материалов">×</button></div>
 <div id="hcAudio"><button id="hcMic" aria-label="Включить микрофон">${mic}</button><div><div id="hcMsg" role="status"></div><div id="hcWave" role="meter" aria-label="Уровень микрофона" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div></div></div>
 <label id="hcSource" hidden>Микрофон<select id="hcDevice" aria-label="Выберите микрофон"><option value="">Системный по умолчанию</option></select></label></div>
 <div class="hcPad">
-<form id="hcForm"><input type="text" id="hcInput" placeholder="Напишите, что подобрать" maxlength="220" autocomplete="off" aria-label="Запрос консьержу"><button aria-label="Найти"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 12h16M13 5l7 7-7 7"/></svg></button></form>
+<form id="hcForm"><input type="text" id="hcInput" placeholder="Напишите, что подобрать" maxlength="220" autocomplete="off" aria-label="Что подобрать"><button aria-label="Найти"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 12h16M13 5l7 7-7 7"/></svg></button></form>
 <div id="hcPhrase" hidden></div>
 <div id="hcReply" aria-live="polite"></div><div id="hcChips"></div>
 <button id="hcExample"><span>▷</span> Послушать пример разговора</button>
 <p id="hcInfo">Голос распознаётся на устройстве. При первом запуске загрузится модель, около 46 МБ.</p>
 </div></section>`;
 document.body.appendChild(box);
-const compact=()=>box.dataset.compact=scrollY>360?'1':'0'; window.addEventListener('scroll',compact,{passive:true});compact();
 const open=$('#hcOpen'),card=$('#hcCard'),msg=$('#hcMsg'),reply=$('#hcReply'),input=$('#hcInput'),key=$('#hcMic'),chips=$('#hcChips'),sample=$('#hcExample'),phrase=$('#hcPhrase');
 let epoch=0,ctx,player,decoder,micStop,micSend,timeout,worklet,killTimer;
 const device=$('#hcDevice'),sourcePicker=$('#hcSource'),meter=$('#hcWave');
@@ -30,7 +28,10 @@ const file=k=>voices[k]||(voices[k]=fetch(k+'.mp3').then(r=>{if(!r.ok)throw Erro
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 async function talk(name,id){
  if(!ctx||!alive(id))return;
- const buffer=await file(name);if(!buffer||!alive(id)||ctx.state!=='running')return;
+ const buffer=await Promise.race([file(name),delay(6000)]);
+ if(!buffer||!alive(id))return;
+ if(ctx.state==='suspended')await Promise.race([ctx.resume().catch(()=>{}),delay(1000)]);
+ if(!alive(id)||ctx.state!=='running')return;
  const src=ctx.createBufferSource();src.buffer=buffer;src.connect(ctx.destination);player=src;
  await new Promise(resolve=>{src.onended=resolve;src.start();setTimeout(resolve,buffer.duration*1000+700)});
  if(player===src)player=null;
@@ -38,7 +39,7 @@ async function talk(name,id){
 function phase(state,line){
  box.dataset.phase=state;msg.textContent=line;
  if(state!=='listen')level(0);
- key.setAttribute('aria-label',state==='listen'?'Завершить запись':state==='loading'||state==='demo'||state==='process'?'Прервать':'Включить микрофон');
+ key.setAttribute('aria-label',state==='listen'?'Завершить запись':state==='question'?'Прервать вопрос и отменить запись':state==='loading'||state==='demo'||state==='process'?'Прервать':'Включить микрофон');
 }
 function cancel(){
  epoch++;clearTimeout(timeout);clearTimeout(killTimer);if(player){try{player.stop()}catch{}player=null}
@@ -57,15 +58,14 @@ function choices(items){
 }
 function start(){resetAnswer();choices(['Бронза','Плинтусы','Зеркальная сталь','Расчёт'])}
 function ready(id){if(alive(id))phase('ready','Нажмите на микрофон и говорите')}
-open.onclick=async()=>{
- const id=cancel();setup();if(!$('#video').hidden)$('#closevideo').click();
- card.hidden=false;open.hidden=true;open.setAttribute('aria-expanded','true');start();
- loadCapture();if(granted)listInputs(id);
- phase('say','Нажмите на микрофон и говорите');await talk('hello',id);ready(id)
+open.onclick=()=>{
+ if(!$('#video').hidden)$('#closevideo').click();
+ card.hidden=false;open.hidden=true;open.setAttribute('aria-expanded','true');
+ card.scrollTop=0;listen(false,true);key.focus({preventScroll:true})
 };
 $('#hcX').onclick=()=>{hide();open.focus({preventScroll:true})};
 $('#play').addEventListener('click',hide);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!card.hidden)hide()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!card.hidden)$('#hcX').click()});
 window.addEventListener('pagehide',hide);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!card.hidden)hide()});
 document.addEventListener('pointerdown',e=>{if(!card.hidden&&!box.contains(e.target))hide()});
@@ -196,7 +196,7 @@ async function record(id){
  const audio={channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true};
  if(device.value)audio.deviceId={exact:device.value};
  phase('loading','Разрешите доступ к микрофону');
- // Ask for input on the user gesture, without waiting for any network resource.
+ // Capture does not depend on the speech model being ready.
  const stream=await navigator.mediaDevices.getUserMedia({audio,video:false});
  const release=()=>stream.getTracks().forEach(t=>t.stop());
  if(!alive(id)){release();return}
@@ -264,24 +264,30 @@ async function record(id){
   source?.disconnect();node?.disconnect()
  }
 }
-async function listen(demo=false){
- if(!demo&&micSend){micSend();return}
- if(!demo&&['loading','demo','process'].includes(box.dataset.phase)){stop();return}
- const id=cancel();resetAnswer();sample.hidden=true;input.value='';setup();
+async function listen(demo=false,ask=false){
+ if(!demo&&!ask&&micSend){micSend();return}
+ if(!demo&&!ask&&['question','loading','demo','process'].includes(box.dataset.phase)){stop();return}
+ const id=cancel();setup();start();sample.hidden=demo;input.value='';
  try{
-  if(!ctx||!window.WebAssembly)throw Error('unavailable');
-  const capture=demo?null:record(id);
-  const loading=loadModel().catch(()=>null);
+  if(!ctx)throw Error('unavailable');
+  if(ask)phase('question','Микрофон включится после вопроса');
+  const question=ask?talk('question-hoger',id):null;
+  loadCapture();if(granted)listInputs(id);
+  const loading=window.WebAssembly?loadModel().catch(()=>null):null;
+  // Keep the spoken question out of the recording. A stop, typed reply or
+  // closed dialog invalidates this turn before any microphone request.
+  if(question){await question;if(!alive(id))return}
+  if(!loading)throw Error('unavailable');
   let clip,quiet=false;
   if(!demo){
-   const rec=await capture;if(!alive(id)||!rec)return;
+   const rec=await record(id);if(!alive(id)||!rec)return;
    clip=rec;quiet=rec.quiet;
    phase('loading','Запрос записан. Загружаю распознавание…')
   }else phase('loading','Загружаю распознавание…');
   const model=await loading;if(!alive(id))return;
   if(!model)throw Error('model');
   if(demo){
-   phase('demo','Консьерж · приветствие');await talk('hello',id);if(!alive(id))return;
+   phase('demo','Пример вопроса');await talk('question-hoger',id);if(!alive(id))return;
    const buf=await file('sample');if(!buf)throw Error('audio');
    clip={pcm:buf.getChannelData(0),rate:buf.sampleRate};
    phase('demo','Пример · голос посетительницы');await talk('sample',id)
